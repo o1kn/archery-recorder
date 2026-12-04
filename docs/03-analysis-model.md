@@ -8,7 +8,7 @@ Boundary objects take requests, control objects coordinate one use case, and ent
 
 ### Context and external boundaries
 
-A1 (Results Officer), A2 (Scorekeeper) and A3 (Judge) are the only concrete external user classes. No other system exchanges data with ARS. A1 uploads the entry file and downloads result files, so files appear as labels on the A1 association. Signed paper is evidence that people inspect, not an actor.
+A1 (Results Manager), A2 (Scorer) and A3 (Judge) are the only external users of ARS. The Results Manager imports entry lists and exports published results. Athletes and Team Managers supply signed scorecards and written notices through these users; neither they nor the director of shooting need an account. No external system exchanges results with ARS.
 
 ![Software system context](../diagrams/analysis/context.png)
 
@@ -22,53 +22,30 @@ Figure 2. External and boundary classes. [Open image](../diagrams/analysis/exter
 
 ### Entity classes
 
-![Entity relationship overview](../diagrams/analysis/entity-classes-p1.png)
+![Connected entity class diagram](../diagrams/analysis/entity-classes.png)
 
-Figure 3a. Entity relationships by subject. Each row shows one relationship; repeated names denote the same class. [Open image](../diagrams/analysis/entity-classes-p1.png).
+Figure 3. Entity classes, attributes and relationships. [Open image](../diagrams/analysis/entity-classes.png).
 
-![Scorecard ownership detail](../diagrams/analysis/entity-classes-p2.png)
+Read each association name from source to target: the triangle points along the reading direction (▶ for right or down, ◀ for left or up). A filled diamond marks the owner in a composition. A slash marks a derived attribute.
 
-Figure 3b. Each scorecard belongs to one target assignment or one match side, never both. [Open image](../diagrams/analysis/entity-classes-p2.png).
+| Class | Purpose | Key attributes |
+|---|---|---|
+| Tournament | Provides the heading and dates for the competition. | name, venue, startDate, endDate |
+| Event | Groups entries and rounds for one competition category. | division, gender, type, status |
+| Round | Specifies what the entrants shoot. | kind, stage, distanceM, endCount, arrowsPerEnd |
+| MemberAssociation | Identifies the association that registers an athlete. | code, name |
+| Athlete | Identifies a competitor on the roster. | athleteNo, name, gender |
+| Entry | Registers one athlete, two Mixed Team members or three team members in an event. | entryNo, status, statusNote |
+| Match | Identifies the contestants and, once resolved, the winner. | matchNo, status, outcome |
+| Scorecard | Records one entry’s arrows for a round and, in match play, a match. | cardNo, targetButt, position, cardPair, status, writtenTotal, written10s, writtenXs, written9s, athleteSigned, scorerSigned, /total, /tens, /xs, /nines |
+| End | Groups regular or shoot-off arrows; a regular end in the set system earns set points. | endNo, kind, /endTotal, /setPoints |
+| Arrow | Keeps the recorded value even if its score is lost. | seq, value, forfeited, closestRank |
+| Correction | Records who approved a change to a verified arrow and why. | reason, oldValue, newValue, correctedAt |
+| Ranking | Identifies a qualification or final ranking version, including whether it has been published. | kind, status, version, publishedAt |
+| RankingEntry | Gives an entry’s placing and counted cards, or its reason for having no place. | rank, total, tens, xs, nines, status |
+| User | Identifies an operator who can enter, verify or approve a change according to role. | name, role |
 
-![Competition setup entities](../diagrams/analysis/entity-classes-p3.png)
-
-Figure 3c. Events own rule versions and rounds. Each target assignment belongs to one round.
-
-![Participant and entry entities](../diagrams/analysis/entity-classes-p4.png)
-
-Figure 3d. Individual entries represent athletes. Team entries own lineup versions.
-
-![Ranking and publication entities](../diagrams/analysis/entity-classes-p5.png)
-
-Figure 3e. A ranking pins its counted card revisions. Each issued edition keeps its own placings.
-
-![Match play entities](../diagrams/analysis/entity-classes-p6.png)
-
-Figure 3f. A shoot-off belongs to a match. Its arrows can exist before the official match result.
-
-![Scoring entities](../diagrams/analysis/entity-classes-p7.png)
-
-Figure 3g. A scorecard owns its ends, scoring calls, penalties and make-up records.
-
-![Decision and amendment entities](../diagrams/analysis/entity-classes-p8.png)
-
-Figure 3h. A decision identifies one entry or one match side. An amendment corrects a card or revises a decision.
-
-![Access and audit entities](../diagrams/analysis/entity-classes-p9.png)
-
-Figure 3i. Accounts have scoped duties. Audit entries identify the actor, target and change.
-
-| Classes | Persistent fact and relationship |
-|---|---|
-| Tournament, CompetitionEvent, RuleSet, Round | A tournament contains events; an event owns rule versions and rounds. |
-| Athlete, Delegation, Entry, IndividualEntry, TeamEntry | A delegation registers athletes; an event entry is one athlete or a team. |
-| TargetAssignment, Match, MatchSide, Lineup | A slot places an athlete at a target and session; a team side uses a versioned lineup. |
-| Scorecard, End, Arrow | A card belongs to one slot or one match side; ends own arrow positions. |
-| ScoringCall, Penalty, MakeUpRecord | A call records the end, both values, judge and rule; penalties stay separate. |
-| RankingTable, RankingRow | Before its first successful computation, an open table has no computation time or rows. A successful computation timestamps the table, populates rows and records the rule and card revisions used; status-only rows carry no rank. |
-| MatchSet, MatchResult, ShootOff, ShootOffArrow, Decision | Set scores and tie evidence support the outcome; a decision names its affected side. |
-| Amendment, ResultEdition, FinalPlacing | A correction preserves history; an edition records its scope and predecessor. |
-| UserAccount, Duty, UserSession, AuditEntry | Identity and duties limit access; audit entries name who changed what. |
+Audit history is specified in the design under BR-00 and NFR-08. It is not an analysis entity.
 
 ### Control hierarchy
 
@@ -77,6 +54,56 @@ The tree classifies every non-entity, non-boundary class from the interactions. 
 ![Control class hierarchy](../diagrams/analysis/control-classes.png)
 
 Figure 4. Control class hierarchy. [Open image](../diagrams/analysis/control-classes.png).
+
+### Algorithm specifications
+
+Each «algorithm» class in Figure 4 returns a value; the calling control stores it. Calculations during entry and verification can use draft values. Rankings and scored match outcomes use verified cards. In F-01 to F-14, a is an arrow, e an end, c a scorecard, #{…} a count, and up3(x) means round upwards to three decimal places.
+
+**ScoreCalculator.calculate (UC-04, UC-05).** Turns the recorded arrow values of one card into totals. An empty cell is not a value: the card is incomplete and has no total.
+
+| No. | Formula or rule | Source |
+|---|---|---|
+| F-01 | v(a) = 0 for M; v(a) = n for n = 1…10; v(a) = 10 for X. | WA Book 3 Art. 12.2, 12.2.8; BR-05 |
+| F-02 | For an arrow whose score is lost under Art. 13.3, retain its recorded value and mark it forfeited as initialled by the judge. Its credited value is M (zero), including for countback. | Art. 13.3; BR-16 |
+| F-03 | E(e) = sum of the credited values in e. T(c) = sum of E(e) over played regular ends. Keep shoot-off ends separate: they decide a tie but do not add to the qualification or regular match total. | Art. 12.1.2, 12.5.2 |
+| F-04 | Among credited regular arrows, X(c) counts X, Ten(c) counts 10 and X, and Nine(c) counts 9. Compare with writtenXs, written10s and written9s as applicable to the distance. | Art. 12.4, 12.5.1 |
+
+**ScoreCalculator.reconcile (UC-05).** Decides which figures become official when the two records of a card disagree. W is a total written on paper and signed; T is the total calculated by F-03.
+
+| No. | Formula or rule | Source |
+|---|---|---|
+| F-05 | ElectronicAndPaper: take the paper value where arrow values differ, then recalculate T. Use the electronic total only if the paper card carries a writtenTotal. Register the calculated 10s and Xs (9s at short distances) only when the applicable counts are written on paper. A missing written count is not a recorded zero. | Art. 12.4.1; BR-13, BR-14 |
+| F-06 | TwoPaper: take the lower value for each disputed arrow. If 10 and X differ, use 10 rather than crediting an inner 10. Recalculate T and take min(W₁, W₂, T), where W₁ and W₂ are the two written totals. Example: 57, 60 and 58 yield 57. A missing total requires review, not substitution of a calculated value. | Art. 12.4.1; NFR-01 |
+
+**RankingCalculator.rank (UC-06).** Builds a Qualification Ranking from verified scores (BR-06). A RankingEntry for a withdrawn or disqualified entry or a short team carries its status, without rank or total.
+
+| No. | Formula or rule | Source |
+|---|---|---|
+| F-07 | Sort descending by the key K: (T, X, Ten) at long distances; (T, Ten, Nine) at 18 m and 25 m. T is the reconciled total; the other fields are the credited counts for the shooting distance. | Art. 12.5.1; BR-07 |
+| F-08 | Rank(c) = 1 + #{c′ : K(c′) > K(c)}. Entries with equal K share a rank (1, 2, 2, 4). | Art. 12.5.1 |
+| F-09 | At an elimination cutoff N (including the top eight on the applicable 104- or 24-place chart), let b be the number with strictly higher totals and g the size of the equal-total group. If b < N < b + g, use a shoot-off to resolve entry across that boundary; do not use Xs, 10s or 9s. Store the deciding arrows in shoot-off ends. | Art. 12.5.2, 12.5.2.1; BR-07 |
+
+**SeedCalculator.seed (UC-06).** Gives each team its qualification score from its members' individual results.
+
+| No. | Formula or rule | Source |
+|---|---|---|
+| F-10 | Team: sum the three highest official totals of eligible athletes of the same Member Association, division and gender. Mixed Team: use the highest eligible man and woman of the same Member Association and division. Sum the applicable counts from those same cards and link the cards to the RankingEntry. Insufficient eligible members gives ShortTeam and no seed; otherwise apply F-07 to F-09. | Art. 11.4.5; BR-03, BR-04 |
+
+**MatchScoringPolicy.decide (UC-07).** Proposes a scored outcome from two verified cards. The Book 3 format for the event determines set points or cumulative score. A forfeit or bye records the outcome and winner without inventing arrow values.
+
+| No. | Formula or rule | Source |
+|---|---|---|
+| F-11 | Set system: for each set s, with end totals E_A(s) and E_B(s), set points p_A(s) = 2 if E_A(s) > E_B(s), 1 if equal, 0 otherwise (and the same for B). SP_A = Σ p_A(s). The first side to reach 6 (individual) or 5 (team, mixed team) wins; the remaining sets are not shot. At 5–5 after five sets, or 4–4 after four team sets, a shoot-off decides (F-13). | Art. 12.1.4.1, 12.1.4.2; BR-17 |
+| F-12 | Cumulative: T_A = Σ E_A(e) over 5 ends (individual) or 4 ends (team, mixed team). The higher total wins; equal totals go to a shoot-off (F-13). | Art. 12.1.4.3, 12.1.4.4; BR-17 |
+| F-13 | For a shoot-off, record an End of kind ShootOff for each side. Individuals shoot one arrow each; the higher value wins. If tied, use the judge’s closestRank; equal distance or two misses means shoot again. A team shoots one arrow per member; compare sums, then arrows nearest the centre in order. Repeat if still tied. A side absent at the announcement forfeits the shoot-off. | Art. 12.5.2.2 to 12.5.2.4; BR-18 |
+
+**FinalRankingCalculator.compile (UC-09).** Builds the Final Ranking for one event from official qualification positions and finalized matches.
+
+| No. | Formula or rule | Source |
+|---|---|---|
+| F-14 | Places 1–4 come from the medal matches. Group the other match-play entries by the round in which they lost; later rounds rank higher. Within a group, compare the one-arrow averages from the losing round: A = up3(sum of credited arrow scores ÷ number of arrows shot). Equal averages share a place. Without any scored arrows there is no average; do not invent one for a forfeit. Non-qualifiers follow in qualification order. Disqualified entries have no place. | Art. 12.6, 13.1, 13.5; BR-20 |
+
+**ImpactAnalyzer.analyze (UC-08).** Preview which RankingEntry records count the corrected card. Recompute candidate team totals for the same Member Association, division and applicable gender so a change to a previously uncounted card can also change the seed. Include final rankings that depend on the changed qualification positions or match evidence. Flag affected finalized matches for review without replacing their outcomes. On approval, start a new Provisional version for each affected Official Ranking; its published predecessor remains available unchanged.
 
 ## 3. Dynamic model
 
@@ -89,16 +116,15 @@ The two views use the same message numbers. Read them in ascending order, skippi
 | [UC-03 Prepare scorecards](#uc-03-prepare-scorecards) | [Sequence](../diagrams/analysis/sequence/UC-03-prepare-scorecards.png) | [Communication](../diagrams/analysis/communication/UC-03-prepare-scorecards.png) |
 | [UC-04 Enter scorecard](#uc-04-enter-scorecard) | [Sequence](../diagrams/analysis/sequence/UC-04-enter-scorecard-p1.png) | [Communication](../diagrams/analysis/communication/UC-04-enter-scorecard-p1.png) |
 | [UC-05 Verify scorecard](#uc-05-verify-scorecard) | [Sequence](../diagrams/analysis/sequence/UC-05-verify-scorecard-p1.png) | [Communication](../diagrams/analysis/communication/UC-05-verify-scorecard.png) |
-| [UC-06 Finalize qualification result](#uc-06-finalize-qualification-result) | [Sequence](../diagrams/analysis/sequence/UC-06-finalize-qualification-result.png) | [Communication](../diagrams/analysis/communication/UC-06-finalize-qualification-result.png) |
+| [UC-06 Finalize Qualification Ranking](#uc-06-finalize-qualification-ranking) | [Sequence](../diagrams/analysis/sequence/UC-06-finalize-qualification-ranking.png) | [Communication](../diagrams/analysis/communication/UC-06-finalize-qualification-ranking.png) |
 | [UC-07 Finalize match result](#uc-07-finalize-match-result) | [Sequence](../diagrams/analysis/sequence/UC-07-finalize-match-result.png) | [Communication](../diagrams/analysis/communication/UC-07-finalize-match-result.png) |
-| [UC-08 Amend verified result](#uc-08-amend-verified-result) | [Sequence](../diagrams/analysis/sequence/UC-08-amend-verified-result.png) | [Communication](../diagrams/analysis/communication/UC-08-amend-verified-result.png) |
+| [UC-08 Correct Verified Score](#uc-08-correct-verified-score) | [Sequence](../diagrams/analysis/sequence/UC-08-correct-verified-score.png) | [Communication](../diagrams/analysis/communication/UC-08-correct-verified-score.png) |
 | [UC-09 Publish official results](#uc-09-publish-official-results) | [Sequence](../diagrams/analysis/sequence/UC-09-publish-official-results.png) | [Communication](../diagrams/analysis/communication/UC-09-publish-official-results.png) |
 | [UC-10 Look up published results](#uc-10-look-up-published-results) | [Sequence](../diagrams/analysis/sequence/UC-10-look-up-published-results.png) | [Communication](../diagrams/analysis/communication/UC-10-look-up-published-results.png) |
-| [UC-11 Confirm team lineup](#uc-11-confirm-team-lineup) | [Sequence](../diagrams/analysis/sequence/UC-11-confirm-team-lineup.png) | [Communication](../diagrams/analysis/communication/UC-11-confirm-team-lineup.png) |
 
 ### UC-01 Configure event
 
-The coordinator checks new parameters before saving the event or a new rule version; existing results keep their applied rules.
+The Results Manager configures an event and its rounds. RuleValidator checks division, gender, event type, distance, ends and arrows per end before the coordinator saves them.
 
 ![UC-01 sequence: Configure event](../diagrams/analysis/sequence/UC-01-configure-event.png)
 
@@ -110,7 +136,7 @@ Figure 6. UC-01 communication: Configure event. [Open image](../diagrams/analysi
 
 ### UC-02 Record entries
 
-The validator reports invalid identities, duplicates and eligibility conflicts before A1 confirms the accepted rows.
+EntryValidator checks identities, Member Association, duplicates and team eligibility before the Results Manager accepts the entries. In the Substitution flow, the Results Manager records when the Team Manager’s written notice was received. Before the team’s first match-play card exists, the validator permits a replacement who shot the Qualification Round for the same Member Association and division (Art. 11.4.5). The qualification scores used for seeding do not change.
 
 ![UC-02 sequence: Record entries](../diagrams/analysis/sequence/UC-02-record-entries.png)
 
@@ -122,7 +148,7 @@ Figure 8. UC-02 communication: Record entries. [Open image](../diagrams/analysis
 
 ### UC-03 Prepare scorecards
 
-A team match needs both lineups before assigned cards are issued; an explicit bye advances a side without a card.
+The Results Manager assigns a target butt, position and scorer to each numbered card. Qualification cards name an entry and round; match cards also name the match. A recorded bye advances the sole entry without a card.
 
 ![UC-03 sequence: Prepare scorecards](../diagrams/analysis/sequence/UC-03-prepare-scorecards.png)
 
@@ -134,7 +160,7 @@ Figure 10. UC-03 communication: Prepare scorecards. [Open image](../diagrams/ana
 
 ### UC-04 Enter scorecard
 
-A partial save keeps a returned card Returned with its reason; submission needs both signatures and every played end. Missing written figures are flagged for review.
+The Scorer enters arrow values for each played end, marks any judge-initialled forfeited arrow, and transcribes the written total and applicable 10s, Xs or 9s. A draft can be incomplete. Submission requires all played ends and both signatures; missing written figures are flagged for the judge.
 
 ![UC-04 sequence overview](../diagrams/analysis/sequence/UC-04-enter-scorecard-p1.png)
 
@@ -166,7 +192,7 @@ Figure 17. UC-04 communication: check and submit the signed card. [Open image](.
 
 ### UC-05 Verify scorecard
 
-The assigned judge must not be the card’s enterer. For PaperFallback, the screen shows both references and the judge compares the signed originals. The calculator reconciles the recorded figures and caps the sum at the lower written total. A missing written total cannot be supplied by calculation.
+The assigned Judge must be independent of the Scorer. The Judge compares the two records under F-05 or F-06 and verifies, returns or holds the card. Before verification, a judge-decided arrow value is re-entered as decided. After verification, the value may change only through UC-08.
 
 ![UC-05 sequence overview](../diagrams/analysis/sequence/UC-05-verify-scorecard-p1.png)
 
@@ -174,7 +200,7 @@ Figure 18. UC-05 sequence overview: open, review and decide. [Open image](../dia
 
 ![UC-05 sequence: Open card](../diagrams/analysis/sequence/UC-05-verify-scorecard-p2.png)
 
-Figure 19. UC-05 sequence: check the judge’s duty and open the submitted revision. [Open image](../diagrams/analysis/sequence/UC-05-verify-scorecard-p2.png).
+Figure 19. UC-05 sequence: check the Judge’s authorization and open the submitted card. [Open image](../diagrams/analysis/sequence/UC-05-verify-scorecard-p2.png).
 
 ![UC-05 sequence: Review signed evidence](../diagrams/analysis/sequence/UC-05-verify-scorecard-p3.png)
 
@@ -182,27 +208,27 @@ Figure 20. UC-05 sequence: inspect the signed evidence and reconcile the recorde
 
 ![UC-05 sequence: Record disposition](../diagrams/analysis/sequence/UC-05-verify-scorecard-p4.png)
 
-Figure 21. UC-05 sequence: verify, return, rescore or hold the card. [Open image](../diagrams/analysis/sequence/UC-05-verify-scorecard-p4.png).
+Figure 21. UC-05 sequence: verify, return or hold the card. [Open image](../diagrams/analysis/sequence/UC-05-verify-scorecard-p4.png).
 
 ![UC-05 communication: Verify scorecard](../diagrams/analysis/communication/UC-05-verify-scorecard.png)
 
 Figure 22. UC-05 communication: Verify scorecard. [Open image](../diagrams/analysis/communication/UC-05-verify-scorecard.png).
 
-### UC-06 Finalize qualification result
+### UC-06 Finalize Qualification Ranking
 
-Every required entry needs a verified card or an official disposition, including after a correction. Status-only rows have no total, rank or seed. A3 certifies scores, resolves boundary ties and then finalizes.
+The Judge records withdrawals or disqualifications, checks the required verified cards, and computes the Qualification Ranking. Boundary ties require shoot-off ends before the Judge can make the Ranking Official.
 
-![UC-06 sequence: Finalize qualification result](../diagrams/analysis/sequence/UC-06-finalize-qualification-result.png)
+![UC-06 sequence: Finalize Qualification Ranking](../diagrams/analysis/sequence/UC-06-finalize-qualification-ranking.png)
 
-Figure 23. UC-06 sequence: Finalize qualification result. [Open image](../diagrams/analysis/sequence/UC-06-finalize-qualification-result.png).
+Figure 23. UC-06 sequence: Finalize Qualification Ranking. [Open image](../diagrams/analysis/sequence/UC-06-finalize-qualification-ranking.png).
 
-![UC-06 communication: Finalize qualification result](../diagrams/analysis/communication/UC-06-finalize-qualification-result.png)
+![UC-06 communication: Finalize Qualification Ranking](../diagrams/analysis/communication/UC-06-finalize-qualification-ranking.png)
 
-Figure 24. UC-06 communication: Finalize qualification result. [Open image](../diagrams/analysis/communication/UC-06-finalize-qualification-result.png).
+Figure 24. UC-06 communication: Finalize Qualification Ranking. [Open image](../diagrams/analysis/communication/UC-06-finalize-qualification-ranking.png).
 
 ### UC-07 Finalize match result
 
-A numbered forfeit, no-show or DSQ needs no verified card; otherwise both cards must be verified before scoring. A3 resolves any tie and confirms both sides’ outcomes.
+The Judge confirms the outcome and winning entry. A scored match requires two verified cards and, if tied, shoot-off arrows and the relevant proximity order. A forfeit or bye advances the winner without requiring two verified cards.
 
 ![UC-07 sequence: Finalize match result](../diagrams/analysis/sequence/UC-07-finalize-match-result.png)
 
@@ -212,21 +238,21 @@ Figure 25. UC-07 sequence: Finalize match result. [Open image](../diagrams/analy
 
 Figure 26. UC-07 communication: Finalize match result. [Open image](../diagrams/analysis/communication/UC-07-finalize-match-result.png).
 
-### UC-08 Amend verified result
+### UC-08 Correct Verified Score
 
-A3 previews a documented correction before deciding. Cancellation changes nothing. Approval marks affected rankings for recomputation and current editions as under amendment. A finalized match is flagged for review; its result stands.
+The Judge proposes a replacement arrow value and reason, then reviews the affected cards, rankings, team seeds and finalized matches. Cancellation changes nothing. Approval records the Correction, keeps both values and starts a new Provisional version of each affected Official Ranking. Finalized matches are flagged for review; their results stand.
 
-![UC-08 sequence: Amend verified result](../diagrams/analysis/sequence/UC-08-amend-verified-result.png)
+![UC-08 sequence: Correct Verified Score](../diagrams/analysis/sequence/UC-08-correct-verified-score.png)
 
-Figure 27. UC-08 sequence: Amend verified result. [Open image](../diagrams/analysis/sequence/UC-08-amend-verified-result.png).
+Figure 27. UC-08 sequence: Correct Verified Score. [Open image](../diagrams/analysis/sequence/UC-08-correct-verified-score.png).
 
-![UC-08 communication: Amend verified result](../diagrams/analysis/communication/UC-08-amend-verified-result.png)
+![UC-08 communication: Correct Verified Score](../diagrams/analysis/communication/UC-08-correct-verified-score.png)
 
-Figure 28. UC-08 communication: Amend verified result. [Open image](../diagrams/analysis/communication/UC-08-amend-verified-result.png).
+Figure 28. UC-08 communication: Correct Verified Score. [Open image](../diagrams/analysis/communication/UC-08-correct-verified-score.png).
 
 ### UC-09 Publish official results
 
-At preview and release the server checks that qualification is final, contested matches are Finalized and every bye is recorded. Release locks the scope and replaces the predecessor in one transaction; a failure leaves the old label intact.
+The Results Manager selects an Official Ranking to publish. A final ranking also requires completed match play, including recorded byes, and uses F-14. Publication sets publishedAt on the approved version. After a correction, the replacement is published under the next version number; the previous publication is not overwritten.
 
 ![UC-09 sequence: Publish official results](../diagrams/analysis/sequence/UC-09-publish-official-results.png)
 
@@ -238,7 +264,7 @@ Figure 30. UC-09 communication: Publish official results. [Open image](../diagra
 
 ### UC-10 Look up published results
 
-A1 selects a numbered edition. A download combines its frozen snapshot with its current status, including UnderAmendment or Superseded; it never recalculates results.
+The Results Manager selects a published ranking version to view or download as PDF or CSV. Lookup reads that version without recalculating results.
 
 ![UC-10 sequence: Look up published results](../diagrams/analysis/sequence/UC-10-look-up-published-results.png)
 
@@ -248,18 +274,6 @@ Figure 31. UC-10 sequence: Look up published results. [Open image](../diagrams/a
 
 Figure 32. UC-10 communication: Look up published results. [Open image](../diagrams/analysis/communication/UC-10-look-up-published-results.png).
 
-### UC-11 Confirm team lineup
-
-The qualification seed and its contributors do not change. A substitution is measured from when the designated official received notice, not when A1 confirmed it.
-
-![UC-11 sequence: Confirm team lineup](../diagrams/analysis/sequence/UC-11-confirm-team-lineup.png)
-
-Figure 33. UC-11 sequence: Confirm team lineup. [Open image](../diagrams/analysis/sequence/UC-11-confirm-team-lineup.png).
-
-![UC-11 communication: Confirm team lineup](../diagrams/analysis/communication/UC-11-confirm-team-lineup.png)
-
-Figure 34. UC-11 communication: Confirm team lineup. [Open image](../diagrams/analysis/communication/UC-11-confirm-team-lineup.png).
-
 ## 4. State-dependent control
 
 A failed guard leaves the state unchanged.
@@ -268,76 +282,55 @@ A failed guard leaves the state unchanged.
 
 ![ScorecardControl lifecycle](../diagrams/analysis/state/scorecard.png)
 
-Figure 35. ScorecardControl lifecycle. [Open image](../diagrams/analysis/state/scorecard.png).
+Figure 33. ScorecardControl lifecycle. [Open image](../diagrams/analysis/state/scorecard.png).
 
 | From | Trigger and guard | Destination and effect |
 |---|---|---|
 | Initial | UC-03 accepts a valid assignment | NotEntered; create a numbered blank. |
-| NotEntered or Draft | Assigned A2 saves partial values at the current revision | Draft; keep the saved values. |
-| Returned | Assigned A2 saves partial values at the current revision | Returned; retain the return reason. |
-| NotEntered, Draft, Returned | A2 submits every played end with both signatures | Submitted; keep paper evidence and flags. |
-| Submitted | Independent A3 verifies the card after reconciling the evidence | Verified; record verifier and time, then lock the card. |
-| Submitted | A3 returns the card for correction or places it on hold | Returned or OnHold; record the reason and show it to A2 on return. |
-| OnHold | A3 releases the hold | Submitted; review resumes. |
-| Submitted | A judge records a reasoned rescore | Submitted; recompute totals. |
-| Verified | A3 approves a documented amendment | Verified; new revision, old values kept. |
+| NotEntered or Draft | Assigned Scorer saves partial values | Draft; keep entered values. |
+| Returned | Assigned Scorer saves partial values | Returned; keep the reason visible until resubmission. |
+| NotEntered, Draft or Returned | Scorer submits all played ends with both signatures | Submitted; retain the recorded evidence. |
+| Submitted | Judge re-enters a decided arrow value before verification | Submitted; recalculate totals and reconcile again. |
+| Submitted | Independent Judge reconciles both records and accepts | Verified; link the verifier and lock the card against ordinary edits. |
+| Submitted | Judge requests a change or pauses verification | Returned or OnHold; record the reason. |
+| OnHold | Judge releases the hold | Submitted; resume review. |
+| Verified | Judge approves a Correction in UC-08 | Verified; retain old and new values and apply the reviewed impact. |
 
 ### MatchControl
 
 ![MatchControl lifecycle](../diagrams/analysis/state/match.png)
 
-Figure 36. MatchControl lifecycle. [Open image](../diagrams/analysis/state/match.png).
+Figure 34. MatchControl lifecycle. [Open image](../diagrams/analysis/state/match.png).
 
 | From | Trigger and guard | Destination and effect |
 |---|---|---|
-| Supplied pairing | A1 records an official bye | Bye; the present side advances without cards. |
-| Supplied team pairing | Required lineup missing | AwaitingLineup; UC-11 records confirmations only. |
-| Eligible pairing | Individual match, or both lineups confirmed and A1 assigns | Ready; both cards issued. |
-| Ready | First submission accepted | Scoring. |
-| Scoring | Both cards verified | ReadyToFinalize; propose the outcome from the verified scores. |
-| AwaitingLineup, Ready, Scoring | A3 records a numbered decision resolving both sides | ReadyToFinalize; no two verified cards needed. |
-| ReadyToFinalize | Tied at match end | ShootOffPending. |
-| ShootOffPending | `shootOffRecorded`: A3 records the deciding arrows and closest order | ReadyToFinalize; propose the outcome. |
-| ShootOffPending | `decisionRecorded`: A3 records a numbered shoot-off forfeit | ReadyToFinalize; propose the outcome without inventing arrow scores. |
-| ReadyToFinalize | A3 finalizes the resolved outcome | Finalized; save the official result once and record eligible placings if this is a medal match. |
-| Finalized | `amendmentApproved`: A3 approves a correction affecting the match | Internal transition: mark affected editions. The match stays Finalized; its official result stands. |
+| Supplied pairing | Results Manager records a bye | Bye; record outcome Bye and the advancing entry, without issuing cards. |
+| Supplied pairing | Two eligible entries are assigned cards | Ready; issue both numbered cards. |
+| Ready | First card submitted | Scoring. |
+| Scoring | Both cards verified | ReadyToFinalize; compare their scores. |
+| Ready or Scoring | Judge records a forfeit | ReadyToFinalize; identify the winning entry without requiring two verified cards. |
+| ReadyToFinalize | Regular scores tie | ReadyToFinalize; record shoot-off ends until the tie is resolved, or the Judge records a forfeit. |
+| ReadyToFinalize | Judge confirms the resolved outcome | Finalized; record outcome and winner. |
+| Finalized | Judge approves a correction affecting this match | Finalized; flag it for review without changing its result. |
 
 ### RankingControl
 
-![RankingControl lifecycle](../diagrams/analysis/state/qualification-ranking.png)
+![RankingControl lifecycle](../diagrams/analysis/state/ranking.png)
 
-Figure 37. RankingControl lifecycle. [Open image](../diagrams/analysis/state/qualification-ranking.png).
-
-| From | Trigger and guard | Destination and effect |
-|---|---|---|
-| Open or NeedsRecompute | A required entry has neither a verified card nor an official disposition | No advance; list missing evidence and compute nothing. |
-| Open or NeedsRecompute | A3 requests computation; every required entry has a verified card or an official disposition | Computed; keep counted revisions. |
-| Computed | A3 certifies scores | ScoresOfficial; name unresolved boundary ties. |
-| ScoresOfficial | Equal totals straddle a configured boundary | TiePending; no final positions. |
-| TiePending | A3 records the official tie resolution | ScoresOfficial; check remaining boundaries. |
-| ScoresOfficial | No unresolved boundary; A3 finalizes | Finalized; positions and seeds available. |
-| Any active state | Approved correction changes inputs | NeedsRecompute; the old table is history. |
-
-### EditionControl
-
-![EditionControl lifecycle](../diagrams/analysis/state/result-edition.png)
-
-Figure 38. EditionControl lifecycle. [Open image](../diagrams/analysis/state/result-edition.png).
+Figure 35. RankingControl lifecycle. [Open image](../diagrams/analysis/state/ranking.png).
 
 | From | Trigger and guard | Destination and effect |
 |---|---|---|
-| Initial | No trigger | Unissued; no edition has been issued for this request. |
-| Unissued | A1 requests publication; qualification and all contested matches in scope are finalized, and all byes are recorded | Preview; build the preview without issuing an edition. |
-| Unissued | A1 requests publication but a scope check fails | Unissued; list the blockers. |
-| Preview | A1 cancels | End; nothing saved. |
-| Preview | A1 approves; file ready; eligibility, sources and base edition rechecked under lock | Published; supersede the predecessor and insert in one transaction. |
-| Preview | Source changed or release fails | Unissued; discard the preview. The prior edition stays valid. |
-| Published | A3 approves a UC-08 correction to this edition | UnderAmendment; keep snapshot and PDF; no new approval. |
-| Published or UnderAmendment | Replacement released for the same scope | Superseded; keep for lookup. |
-| Any released state | A1 looks up or exports the edition | Unchanged; return contents and current label. |
+| Open | Required evidence missing | Open; list missing verified cards or unresolved entry statuses. No Ranking exists yet. |
+| Open | Required evidence available | Provisional; compute the first Ranking and its RankingEntry records. |
+| Provisional | Boundary tie or changed input | Provisional; resolve the tie or recompute the affected positions. |
+| Provisional | Judge confirms the ranking and all boundary ties are resolved | Official; this version is eligible for publication. |
+| Official | Results Manager publishes this version | Official; set publishedAt. |
+| Official | Judge approves a correction that affects this ranking | Provisional for the next version; preserve the prior Official version and its publication time. |
 
 ## References
 
 - [Software requirements: use cases and business rules](02-software-requirements.md).
+- World Archery, [Book 3: Target Archery, 27 January 2026](https://extranet.worldarchery.sport/documents/index.php/Rules/Rule_Book_versions/2026-01-27/EN-Book_3_-_2026-01-27_Version.pdf), Arts. 11–15.
 - Hassan Gomaa, *Software Modeling and Design: UML, Use Cases, Patterns, and Software Architectures*, Cambridge University Press, 2011.
 - Object Management Group, [Unified Modeling Language 2.5.1](https://www.omg.org/spec/UML/2.5.1/).

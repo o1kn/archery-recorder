@@ -34,7 +34,7 @@ HEADING = re.compile(r'^(#{1,6}) (.+)$')
 IMAGE = re.compile(r'^!\[([^]]*)\]\(([^)]+)\)$')
 LINK = re.compile(r'\[([^\]]+)\]\([^)]+\)')
 FIG = re.compile(r'^Figure\s+([\d]+[a-zA-Z]?(?:[.\-][\da-zA-Z]+)*)\.\s+(.*)')
-ORG = ('Results Officer', 'Scorekeeper', 'Judge')
+ORG = ('Results Manager', 'Scorer', 'Judge')
 UC_FIELDS = ('Owner', 'Primary actor', 'Secondary actors', 'Description', 'Trigger', 'Preconditions',
              'Postconditions', 'Normal flow', 'Alternative flows', 'Exceptions', 'Priority', 'Business rules')
 
@@ -629,31 +629,24 @@ def dictionary(book, analysis, design):
     seen = set()
     rows, bands = [['Attribute','Type','Size','Description']], []
     book.para('Size denotes a suggested character allowance for identifiers and free text, not a database constraint.')
-    for names, _ in groups:
+    for names, _, _ in groups:
         for name in names.split(', '):
             ent = entities[name]
             seen.add(name)
             bands.append(len(rows))
             rows.append([name, supported.get(name) or domains[name]])
-            # The two concrete entry types also expose their parent’s attributes.
-            attrs = [(ent, a) for a in ent.attributes]
-            if name in ('TeamEntry','IndividualEntry'):
-                attrs = [(entities['Entry'], a) for a in entities['Entry'].attributes] + attrs
-            for owner, declaration in attrs:
-                attributes, typ = declaration.split(': ',1)
-                for attr in attributes.split(', '):
-                    desc = DESCRIPTIONS.get(owner.name + '.' + attr) or DESCRIPTIONS[attr]
-                    base = typ.split()[0]
-                    size = ('20' if base.endswith('Id') else
-                            '255' if base=='Text' else
-                            '100' if base=='String' and 'name' in attr.lower() else
-                            '20' if base=='String' and attr in ('code','matchNo','decisionNo','reportNo') else
-                            '100' if base=='String' else '')
-                    display_type = typ
-                    if ' | ' in typ:
-                        display_type = 'Enum'
-                        desc += ' Values: ' + typ + '.'
-                    rows.append([attr, display_type, size, desc + (' (Inherited from Entry.)' if owner != ent else '')])
+            for declaration in ent.attributes:
+                attr, typ = declaration.split(': ',1)
+                desc = DESCRIPTIONS.get(name + '.' + attr) or DESCRIPTIONS[attr]
+                base = typ.split()[0]
+                size = ('255' if base=='Text' else
+                        '20' if base=='String' and attr in ('code','matchNo') else
+                        '100' if base=='String' else '')
+                display_type = typ
+                if '|' in typ:
+                    display_type = 'Enum'
+                    desc += ' Values: ' + typ + '.'
+                rows.append([attr, display_type, size, desc])
     book.grid(rows,'Data Description (Data dictionary)',bands=bands,size=12,after=5,prototype='dictionary')
     if seen != set(entities):
         raise ValueError(f'Unmapped dictionary entities: {set(entities)-seen}')
@@ -714,7 +707,7 @@ def build():
     h('External Users',4)
     b.num_list([f'**{actor}:** {work} {restriction}' for actor,work,restriction in table_rows(srs.get('2.2 User classes and permissions').lines)[1:]])
     h('External Systems',4)
-    b.para('None. No external system exchanges data with ARS directly. The Results Officer uploads the entry file and downloads result files (IF-13, IF-14).')
+    b.para('None. ARS has no direct connection to another results system. The Results Manager uploads approved entry files and downloads published rankings as PDF or CSV (IF-13, IF-14).')
     h('Stakeholders and operating constraints',4); sec(business,'Stakeholders'); sec(srs,'2.3 Operating environment and constraints'); sec(srs,'2.4 Assumptions and limitations')
     h('I.4 Nonfunction Requirements',2)
     quality = srs.get('3.5 Non-functional requirements')
@@ -741,9 +734,11 @@ def build():
     h('I.5.3 Activity diagrams',3)
     sec(business,'Business process',height_limit=166)
     layout_section('I.6 Data Requirements',2,wide=True)
-    b.markdown(analysis, entity.lines, tables=False)
+    cut = next(i for i,l in enumerate(entity.lines) if l.startswith('Figure ')) + 1
+    b.markdown(analysis, entity.lines[:cut], tables=False)
     b.layout(False)
-    b.grid(table_rows(entity.lines),'Entity relationships',widths=(2.8,5.8))
+    b.markdown(analysis, entity.lines[cut:], tables=False)
+    b.grid(table_rows(entity.lines),'Entity classes',widths=(2.2,3.0,3.4))
     h('Data dictionary',4)
     b.grid(table_rows(srs.get('3.6 Data requirements summary').lines), 'Data requirements by record group', widths=(2.8,5.8))
     dictionary(b,analysis,design)
@@ -751,6 +746,7 @@ def build():
     h('II. Analysis models',1); h('II.1 Interaction diagrams',2)
     sec(analysis,'1. Object structuring')
     h('Control class hierarchy',4); sec(analysis,control.title)
+    h('Algorithm specifications',4); sec(analysis,'Algorithm specifications','Algorithm formulas')
     sec(analysis,'3. Dynamic model', tables=False)
     for i,uc in enumerate(dynamic):
         figs = figures_in(analysis,uc)

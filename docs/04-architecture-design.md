@@ -4,7 +4,7 @@ This page turns the [analysis model](03-analysis-model.md) into an architecture 
 
 ## 1. From communication diagrams to architecture
 
-The overview groups links from all eleven use cases by subsystem. The four detail pages show which participants share each link. For example, ScorecardControl serves both entry and review, but only review checks that the judge did not enter the card.
+The overview groups links from all ten use cases by subsystem. The four detail pages show which participants share each link. ScorecardControl serves both entry and review, but only review checks that the judge did not enter the card.
 
 Figure 2 groups actor-facing screens into one browser application, the coordinators and controls into one application server, and every module onto the same database.
 
@@ -14,7 +14,7 @@ Figure 1a. Subsystem links and their use cases. [Open image](../diagrams/design/
 
 ![Setup collaborations](../diagrams/design/integrated-communication-p2.png)
 
-Figure 1b. Event setup, entries and lineups (UC-01, UC-02, UC-11).
+Figure 1b. Event setup and entries, including substitution (UC-01, UC-02).
 
 ![Scorecard collaborations](../diagrams/design/integrated-communication-p3.png)
 
@@ -24,9 +24,9 @@ Figure 1c. Scorecard setup, entry and independent review (UC-03–05).
 
 Figure 1d. Qualification rankings and match results (UC-06, UC-07).
 
-![Amendment and edition collaborations](../diagrams/design/integrated-communication-p5.png)
+![Correction and publication collaborations](../diagrams/design/integrated-communication-p5.png)
 
-Figure 1e. Amendment, publication and lookup (UC-08–10).
+Figure 1e. Correction, publication and lookup (UC-08–10).
 
 ![Preliminary architecture derived from shared participants](../diagrams/design/preliminary-architecture.png)
 
@@ -37,28 +37,28 @@ Figure 2. Preliminary architecture derived from shared participants. [Open image
 | ID | Decision | Alternative considered | Rationale |
 |---|---|---|---|
 | DD-01 | One role-aware browser application calls one modular server. | One application per role. | A1, A2 and A3 share records but not permissions. |
-| DD-02 | The server checks session, duty, target and transition. | Trust screen controls. | A direct request must not bypass duty or self-verify. |
+| DD-02 | The server checks the session, role, card assignment and requested transition. | Trust screen controls. | A direct request must not bypass assignment or allow a judge to verify their own entry. |
 | DD-03 | Lock the card and compare its expected revision. | Accept the last arrival. | One stale submission must not overwrite another person’s values. |
 | DD-04 | Write the BR-00 audit row in the same transaction. | Write it after commit. | A failed audit write after commit would leave a change with no audit record. |
-| DD-05 | Query the database when an authorized list opens or reloads. | Trust the last displayed list. | Duties, submitted cards and edition labels change. |
-| DD-06 | Prepare the PDF first, then supersede the predecessor and insert the successor under the scope lock. | Insert the new edition before superseding. | The unique current-edition index rejects two current editions; rollback restores the predecessor. |
-| DD-07 | Keep the issued snapshot and PDF unchanged and render downloads from that snapshot. | Recalculate from live scores. | A superseded edition stays readable and keeps its figures. |
+| DD-05 | Query the database when an authorized list opens or reloads. | Trust the last displayed list. | Assignments, submitted cards and available ranking versions change. |
+| DD-06 | Prepare the PDF, lock the event and recheck the preview’s inputs before publishing. | Publish the preview without rechecking. | A correction or another publication can make the preview stale. Set `publishedAt`, save the snapshot and append the audit row in one transaction. |
+| DD-07 | Read PDF and CSV from the selected published ranking version. | Recalculate from live scores. | A later correction must not change results that a reader already downloaded. |
 
 | Analysis artifact | Design transformation | Result |
 |---|---|---|
 | External and boundary classes | One authenticated command or query per screen. | Browser screens and server interfaces. |
 | Entity diagram | Map ownership and versions to keys and constraints. | Design classes and database schema. |
-| Four control statecharts | Guard each operation with the persisted state and the applicable score policy. | Lifecycle controls and policy classes. |
-| UC-04, UC-05, UC-08 and UC-09, UC-10 communications | Carry the target and expected revision; split evaluation, issuance and retrieval. | Conflict rejection (DD-03); versioned editions (DD-05–07). |
+| Three control statecharts | Guard scorecard, match and ranking transitions by role, state and the applicable Book 3 policy. | ScorecardControl, MatchControl and RankingControl. |
+| UC-04, UC-05 and UC-08–10 communications | Compare the expected revision on writes; separate correction, publication and retrieval. | Conflicting writes are rejected (DD-03). Earlier published versions remain readable (DD-05–07). |
 
 ## 3. Design evaluation and improved architecture
 
 | Scenario | Problem found | Improvement |
 |---|---|---|
 | Two UC-04 changes cite one revision (NFR-02). | One must lose; the two sets of arrows cannot merge. | DD-03 rejects the stale write for that card only. |
-| A judge tries to verify a card they entered, and A2 requests an edition by ID (NFR-07). | Neither request may be served. | DD-02 checks identity and duty at the server, not in the menu. |
-| A3 changes an input after an officer previews it (NFR-01). | Releasing the stale preview would publish wrong figures. | DD-06 compares sources and base edition under the lock and rejects. |
-| PDF rendering or the release transaction fails (NFR-08). | No partial file, edition or supersession may appear. | Output is prepared first and the release rolls back. |
+| A judge tries to verify a card they entered, or A2 requests a published ranking by ID (NFR-07). | Neither request may be served. | DD-02 checks identity, role and assignment at the server. |
+| A3 corrects a score after A1 previews a ranking (NFR-01). | Releasing the stale preview would publish wrong figures. | DD-06 compares the ranking version and its sources under the event lock and rejects the preview. |
+| PDF rendering or the publication transaction fails (NFR-08). | A reader must not see a partial publication. | Render before commit. Roll back the snapshot, timestamp and audit row together; the prior published version remains available. |
 
 ![Improved architecture with guarded writes and atomic release](../diagrams/design/improved-architecture.png)
 
@@ -68,7 +68,7 @@ Figure 3. Improved architecture with guarded writes and atomic release. [Open im
 
 ### Logical and structural view
 
-Views require session, command and edition-read contracts. Application services provide those contracts and use file adapters and an edition repository. Calculation policies cannot accept a result.
+The browser uses separate interfaces for sessions, commands and published ranking queries. The server checks access and calls the file adapters or ranking repository. Calculation policies return figures; only the authorized control accepts them.
 
 ![Logical component dependencies](../diagrams/design/components.png)
 
@@ -92,7 +92,7 @@ Figure 8. Boundaries and interfaces. [Open image](../diagrams/design/design-clas
 
 ### Dynamic view
 
-The [UC-09 publication interaction](03-analysis-model.md#uc-09-publish-official-results) shows what A1 sees when the sources change after preview. Figure 3 shows where the server compares those sources under the scope lock.
+The [UC-09 publication interaction](03-analysis-model.md#uc-09-publish-official-results) shows what A1 sees when the sources change after preview. Figure 3 shows where the server rechecks those sources under the event lock.
 
 ### Deployment view
 
@@ -108,94 +108,86 @@ Figure 9. Browser, application server and database server. [Open image](../diagr
 
 | Signature | Purpose |
 |---|---|
-| `EventConfigCoordinator.saveEvent`, `changeRules` | Save settings; a justified change adds a rule version. |
-| `EntryCoordinator.checkEntries`, `saveEntries` | Preview row errors; save only confirmed valid rows. |
-| `ScorecardSetupCoordinator.createCards` | One card per valid slot or side; a bye needs none. |
-| `LineupCoordinator.eligibleAthletes`, `confirmLineup` | Confirm eligible members; a substitution needs timely documented receipt. |
-| `AmendmentCoordinator.preview`, `apply` | Preview impact; approval revises sources and editions, never replaying matches. |
-| `LookupCoordinator.find`, `detail`, `export` | A1 searches, reads and exports released editions; no previews. |
+| `EventConfigCoordinator.saveEvent` | Save the event and its rounds: division, gender, event type, distance, number of ends and arrows per end. Book 3 supplies the scoring rules. |
+| `EntryCoordinator.checkEntries`, `saveEntries`, `substitute` | Report row errors before saving. For a substitution, check the replacement and the Team Manager’s written notice before changing the team members. |
+| `ScorecardSetupCoordinator.createCards` | Assign a numbered card, target butt, position and scorer to each entry in the round or match. An official bye advances without a card. |
+| `CorrectionCoordinator.preview`, `apply` | Preview downstream changes first. On judge approval, record the reason and old and new value for each verified arrow corrected. |
+| `PublicationCoordinator.preview`, `publish` | Preview an Official Qualification ranking or compile the Final ranking under F-14. Recheck the approved version and its sources before publication. |
+| `LookupCoordinator.find`, `detail`, `export` | A1 searches published ranking versions, views one snapshot and downloads its PDF or CSV. No calculation is run. |
 
 ### Lifecycle controls
 
-Every ScorecardControl operation checks the assigned duty and compares `expectedVersion` with the stored revision under the card lock.
+ScorecardControl checks role and card assignment. Each write compares `expectedVersion` with the stored revision under the card lock. Reassignment does not change the identity of the scorer who submitted the card.
 
 #### ScorecardControl
 
 | Operation | Allowed when | Result |
 |---|---|---|
-| `saveDraft` | A2; NotEntered, Draft or Returned. | Draft saved; a Returned card keeps its reason. |
-| `submit` | A2; same states; values valid for all played ends. | Submitted with both signatures and paper evidence; missing written figures flagged. |
+| `saveDraft` | Assigned A2; NotEntered, Draft or Returned. | NotEntered becomes Draft. A saved Returned card keeps its status and reason until resubmitted. |
+| `submit` | Assigned A2; same states; values valid for all played ends. | Submitted with signed evidence, written total and counts of 10s and Xs or 9s. Flag missing written figures for review. |
 | `verify` | A3, not the enterer; Submitted; signed evidence reconciled (BR-14). | Verified and locked; judge and server time recorded. |
-| `returnCard` | A3; Submitted; a correction reason is given. | Returned; the scorekeeper sees the reason. |
+| `returnCard` | A3; Submitted; a reason is given. | Returned; the scorer sees the reason. |
 | `hold` | A3; Submitted; a reason for holding is given. | OnHold; the card contributes no score. |
 | `release` | A3; OnHold. | Submitted for another review; release does not verify. |
-| `rescoreArrow` | A3; Submitted; end, values, reason and rule are given. | The judge’s call is recorded and totals recalculated; stays Submitted. |
+| `enterDecidedValue` | Independent A3; Submitted; the judge has determined the final arrow value. | Re-enter the value and recalculate; the card remains Submitted. After verification, use UC-08 instead. |
 
 #### RankingControl
 
 | Operation | Allowed when | Result |
 |---|---|---|
-| `compute` | A3; Open or NeedsRecompute; every required entry has a verified card or an official disposition. | Verified scores ranked and seeded, then status-only entries listed below. |
-| `certifyScores` | A3; Computed; counted revisions checked. | Scores certified; unresolved boundary ties reported. |
-| `recordShootOff` | A3; scores certified; a boundary tie awaits a decision. | The official resolution is recorded; countback cannot settle a boundary tie. |
-| `finalize` | A3; certified, with no unresolved boundary. | Finalized with rule version, positions and eligible seeds. |
-| `invalidate` | A3 approved a UC-08 change to an input. | NeedsRecompute; the previous version stays as history. |
+| `compute` | A3; Open; each required entry has verified inputs or a recorded status. | Create a Provisional Qualification ranking with scores and seeds. Open describes the control before a ranking exists. |
+| `recordTieEnds` | A3; Provisional; a tie crosses a qualification boundary. | Record shoot-off ends and compare their arrows. Keep the ranking Provisional until all boundary ties are resolved. |
+| `finalize` | A3; Provisional; inputs current and no unresolved boundary tie. | Make the ranking Official. Withdrawn, disqualified and short-team rows have no rank. |
+| `nextVersion` | A3 approves a correction affecting an Official ranking. | Start a new Provisional version. Leave the prior Official version, including its published snapshot, unchanged. |
 
 #### MatchControl
 
 | Operation | Allowed when | Result |
 |---|---|---|
-| `open` | A3; contested match; verified cards are not required. | Sides, evidence and any decision shown; a bye needs no UC-07. |
-| `recordDecision` | A3; numbered forfeit, no-show or DSQ, with grounds. | The side is resolved without inventing arrow scores. |
-| `recordShootOff` | A3; verified scores tied, shoot-off pending. | Arrow evidence recorded; an unresolved attempt blocks finalization. |
-| `finalize` | A3; ReadyToFinalize through a decision or resolved scored cards. | Both outcomes and applied rules recorded; only eligible placings kept. |
+| `open` | A3; a contested Match exists. | Show the contestants and their cards. A1 records a bye in UC-03; the sole contestant advances without scoring. |
+| `recordForfeit` | A3; a contestant has forfeited. | Record the forfeit and winner without requiring scores for unplayed ends. |
+| `recordTieEnds` | A3; ReadyToFinalize; both verified scores tie. | Record each shoot-off as an End and its arrows. Compare scores, then the arrows closest to the centre; repeat if still tied. |
+| `finalize` | A3; ReadyToFinalize; the scoring policy or a forfeit determines the winner. | Set Match.status to Finalized and record the outcome and winner. Later corrections flag the match for review without changing its outcome. |
 
-#### EditionControl
-
-| Operation | Allowed when | Result |
-|---|---|---|
-| `checkScope` | A1; qualification finalized, contested matches Finalized, byes recorded. | A preview pinned to sources and base edition, or a list of blockers. |
-| `publish` | A1 approved a preview; input checks repeat under the scope lock. | The old edition is superseded, then the new edition and audit inserted. |
-| `markUnderAmendment` | A3 approved an in-scope correction to the current edition. | UnderAmendment; the snapshot and issued PDF stay unchanged. |
+Publication is a coordinator operation, not a fourth lifecycle. For Qualification, UC-09 selects the Official version approved in UC-06. For Final, all relevant match outcomes and review flags must be settled before the ranking is made Official. Publication sets `publishedAt` on that version; lookup ignores versions without it.
 
 ### Validators and calculation policies
 
 | Class | Operation | Purpose |
 |---|---|---|
-| RuleValidator | `validate` | Check settings in the tournament context; creates no version. |
-| EntryValidator | `validate` | Check IDs, duplicates and eligibility; report errors per row. |
-| AssignmentValidator | `check` | Detect duplicate slots and incompatible duties. |
-| LineupValidator | `check` | Check composition, eligibility and the substitution notice by the cutoff. |
-| AuthorizationPolicy | `mayVerify` | Check duty and enterer; reassignment never authorizes self-verification. |
-| ImpactAnalyzer | `analyze` | Find the tables, matches and editions a change affects. |
-| ScoreCalculator | `calculate`, `reconcile` | Score arrows; X is ten points with its own count; paper uses the lower total. |
-| PenaltyApplier | `apply` | Apply a recorded penalty to the named end. |
-| RankingCalculator | `rank` | Order verified scores under the rules; flag boundary ties. |
-| SeedCalculator | `seed` | Count three per team; one man and one woman for mixed. |
-| MatchScoringPolicy | `decide` | Decide both sides from two verified cards and any tie. |
-| SetSystemPolicy | `decide` | Decide by set points; raw totals do not decide. |
-| CumulativeScorePolicy | `decide` | Compare aggregate scores at the configured length. |
-| FinalRankingCalculator | `compile` | Compile placings under BR-20; a DSQ removes the place. |
+| RuleValidator | `validate` | Check event settings and positive round dimensions. Scoring method, thresholds and tie order come from Book 3, not user settings. |
+| EntryValidator | `validate`, `checkSubstitution` | Check identifiers and team composition. Before the team’s first match-play card exists, a replacement must have shot Qualification for the same Member Association and division. Record the Team Manager’s written notice time (Art. 11.4.5; BR-08). |
+| AssignmentValidator | `check` | Reject duplicate target butt and position in the same detail, mismatched entries and cards for a bye. |
+| AuthorizationPolicy | `mayVerify` | Check role, scope and original enterer. Reassignment cannot authorize self-verification. |
+| ScoreCalculator | `calculate`, `reconcile` | Score arrows and total regular ends (F-01–04). A judge-initialled forfeited arrow retains its value but counts as M. Reconcile electronic and paper scorecards under F-05; for two paper scorecards use F-06. |
+| RankingCalculator | `rank` | Order verified qualification scores by the distance-specific counts (F-07–09). Equal keys share a rank; a boundary tie needs a shoot-off. |
+| SeedCalculator | `seed` | Sum the three highest eligible totals for a Team, or the highest eligible man and woman for a Mixed Team (F-10). Mark a short team rather than inventing a seed. |
+| MatchScoringPolicy | `decide` | Choose the policy by division and event type (F-11–12). Both policies use the same shoot-off comparison (F-13). |
+| SetSystemPolicy | `decide` | Award 2 set points for a won end and 1 to each contestant for a tied end. The winning threshold is 6 for Individual or 5 for Team and Mixed Team (F-11). |
+| CumulativeScorePolicy | `decide` | Compare scores over five ends for Individual or four for Team and Mixed Team (F-12). |
+| FinalRankingCalculator | `compile` | Use medal matches for places 1–4. Rank other eliminated entries by round and one-arrow average, rounded up to three decimals. Use Qualification rank for non-advancers; a disqualified entry has no place (F-14). |
+| ImpactAnalyzer | `analyze` | Trace counted cards and reconsider eligible members who could enter or leave a team seed. Identify affected rankings and finalized matches for review (UC-08). |
 
 ### Domain classes
 
 | Class | Key operations | Effect |
 |---|---|---|
-| CompetitionEvent | `currentRules` | Exposes its own current rules. |
-| RuleSet | `nextVersion` | A validated change adds a version; earlier rules stay. |
-| RankingTable | `certifyScores`, `finalize` | Needs verified counted revisions; finalize also needs certification. |
-| RankingRow | `hasBoundaryTie` | Uses the applied chart; status-only rows have no rank. |
-| TargetAssignment | `matches` | Links a qualification card to its athlete and slot. |
-| Scorecard | `submit`, `verify` | One owner per card; controls check authority, state and revision. |
-| End | `sumArrows` | Sums scored arrows; an absent arrow is not a miss. |
-| Arrow | `rescore` | Authorized, reasoned change only; the prior value stays in history. |
-| Match | `finalize` | Records both outcomes; an explicit bye ends without a result. |
-| MatchSide | `isBye` | Checks the official bye; a team side pins its lineup version. |
-| MatchResult | `appliedRules` | Keeps the rules and the scored elimination-loss evidence. |
-| Lineup | `contains` | Membership is per version; later substitutions do not rewrite earlier versions. |
-| ResultEdition | `markUnderAmendment`, `supersede` | The status changes; snapshot and issued PDF never do. |
-| FinalPlacing | `describeBasis` | Explains the place; a disqualified place is not kept. |
-| AuditEntry | `changes` | Append-only evidence of a committed change (BR-00). |
+| Tournament | `covers` | Supplies the tournament name, venue and dates for the results header. |
+| Event | `open` | Groups entries and rounds for one division, gender and event type. |
+| Round | `isMatchPlay` | Distinguishes the Qualification Round from stages of the Match Play Round; supplies distance, ends and arrows per end. |
+| MemberAssociation | `identifies` | Identifies the association registering an athlete. |
+| Athlete | `matches` | Identifies a competitor by athlete number. |
+| Entry | `replaceMember` | Holds one to three athletes and an entry status. Replacement is allowed only under UC-02. |
+| Match | `finalize` | Links the winning entry to the match and records score, shoot-off, forfeit or bye. |
+| Scorecard | `verify` | Identifies an entry and round, optionally a match. Keeps the signed written figures separate from calculated totals. |
+| End | `sumArrows` | Holds regular or shoot-off arrows. End total and, in set play, set points are derived. |
+| Arrow | `scoredValue` | Converts the entered value to points. An unentered arrow is not a miss. A forfeited arrow counts as M. |
+| Correction | `apply` | Changes one verified arrow and retains its old value, new value, reason, time and approving judge. |
+| Ranking | `makeOfficial` | Holds Qualification or Final rows for one event and version. Only an Official version may be published. |
+| RankingEntry | `isRanked` | Records the entry’s rank, total and counts or its status. Links to the counted scorecards. |
+| User | `hasRole` | Identifies the Results Manager, Scorer or Judge; card assignments and approvals are associations. |
+
+`AuditEntry` is a design record, not a fifteenth domain entity. It records the actor, time, target and change in the same transaction as the command (BR-00; NFR-08). `SessionService` manages sign-in and expiry; a session is not a competition record.
 
 ### Server contracts and file boundaries
 
@@ -204,14 +196,15 @@ Each interface is a stateless contract; the provider holds the signature.
 | Interface | Provider |
 |---|---|
 | ICommand | CommandGateway |
-| IEditionRead | LookupCoordinator |
+| IRankingRead | LookupCoordinator |
 | ISession | SessionService |
 | IEntryFile | EntryFileReader |
 | IExport | ResultExportWriter |
+| IRankingRepository | Ranking repository (published queries only) |
 
 ## 6. Database design
 
-Figure 10 shows how a ranking refers to one card revision and a match side to one lineup version.
+Figure 10 maps the fourteen domain classes to tables. Two link tables represent team membership and counted scorecards. A separate audit table records committed changes.
 
 ![Selected PostgreSQL tables, keys and constraints](../diagrams/design/database-schema.png)
 
@@ -219,13 +212,16 @@ Figure 10. Selected PostgreSQL tables, keys and constraints. [Open image](../dia
 
 | Tables | Keys and integrity boundary |
 |---|---|
-| competition_event, rule_set | Rules are keyed by event and version; results cite the applied pair. |
-| scorecard, scorecard_revision, arrow_value | One owner per card; revisions keyed by (card, version); NULL is not M; the verifier differs from the enterer. |
-| ranking_table, ranking_input, match_result | A ranking input pins the counted revision; one official result per match; the loss average rounds up to three decimals. |
-| lineup, lineup_member, match_side | A lineup is keyed by (team, version); a team side cites the confirmed lineup version used for its cards; notice receipt differs from confirmation. |
-| decision, scoring_call | Each decision targets exactly one record. Qualification status, eligibility and entry DSQ name an entry. Forfeit (including shoot-off forfeit), no-show and match DSQ name a match side. A scoring call keeps the judge, end, values, reason and rule. |
-| audit_entry | Append-only, written under BR-00 and DD-04. |
-| publication_scope, result_edition, final_placing | Unique by scope and version; a partial unique index allows one current edition per scope; equal ranks are valid. |
+| `tournament`, `event`, `round` | Each event belongs to a tournament; each round belongs to an event. Positive distance, end count and arrows per end define the round. |
+| `member_association`, `athlete` | Each athlete references the registering Member Association. |
+| `entry`, `entry_member` | An entry belongs to an event. The link key is `(entry_id, athlete_id)`. EntryValidator checks member count, eligibility and substitution timing. The membership change and written notice time are audited. |
+| `match` | A round and match number identify the pairing within that round. A contested match has two distinct entries; a bye has one. The winner must be one of them. `review_required` does not overwrite a finalized outcome. |
+| `user`, `scorecard` | A numbered card identifies a round, entry, scorer and optional match. The server checks role and assignment; verifier and original enterer must differ. A revision protects against stale writes. Signed original evidence supports F-05/F-06. |
+| `end`, `arrow`, `correction` | Each end belongs to a card, each arrow to an end. Values, forfeiture, judge initials and closest rank stay on the arrow; off-card audit is not a substitute for evidence. Each approved correction references the arrow and its judge. |
+| `ranking`, `ranking_entry`, `ranking_entry_card` | `(event_id, kind, version)` is unique; equal ranks are valid. Row-to-card links record the counted revision. A correction allocates the next version once. Re-publication freezes that version, its rows and PDF; it does not increment it a second time. |
+| `audit_entry` | Append-only BR-00 evidence. Write with the domain change or roll both back. |
+
+SQL statements quote reserved identifiers such as `"user"` and `"end"`. The card’s computed total, counts, end totals and set points are derived from scoring evidence; ranking rows store snapshot figures. Only Official versions with `published_at` set are available to UC-10.
 
 ## 7. PIM and PSM grouping
 
@@ -233,8 +229,8 @@ A PIM describes behavior or logical structure without a runtime. A PSM binds the
 
 | Group | Contents |
 |---|---|
-| PIM | Use case and business process; context, class, sequence, communication and state diagrams; integrated communication, preliminary and improved architecture, components, packages and design classes. |
-| PSM | Deployment (browser, application server, database server over HTTPS and SQL) and the PostgreSQL database schema. |
+| PIM | Ten use cases and the business process; actor boundaries, fourteen domain classes, interaction diagrams and the three lifecycle controls; integrated communication, architecture, components, packages and design classes. |
+| PSM | The browser, application server and database nodes; HTTPS and SQL paths; PostgreSQL tables, keys, revision checks and transaction locks. |
 
 ## References
 

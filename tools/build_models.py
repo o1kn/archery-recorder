@@ -1,6 +1,6 @@
 """Analysis control classes, external boundaries and state machines."""
 from pathlib import Path
-from diagram_lib import Page, ports, state, initial, final, trans, ASSOC, FONT, INK, ACCENT
+from diagram_lib import Page, ports, state, initial, trans, ASSOC, FONT, INK, ACCENT
 
 OUT = Path(__file__).resolve().parents[1] / "diagrams/analysis"
 TITLE = f"text;html=1;fontSize=15;fontStyle=1;align=left;verticalAlign=middle;fontColor={INK};{FONT}"
@@ -23,15 +23,15 @@ def sm_scorecard():
     p.vertex("Scorecard: statechart of «state dependent control» ScorecardControl (UC-03, UC-04, UC-05, UC-08)",
              20, 6, 1100, 26, TITLE, kind='title')
     initial(p, "i", 174, 44)
-    state(p, "ne", "Not entered", 100, 110, body="card created, no value")
+    state(p, "ne", "NotEntered", 100, 110, body="numbered card; no values")
     state(p, "dr", "Draft", 480, 70, body="values saved, not submitted")
-    state(p, "su", "Submitted", 470, 300, w=190, h=70, body="listed for assigned judge<br>locked for scorekeeper")
-    state(p, "re", "Returned", 900, 300, w=190, h=70, body="entry / show reason to scorekeeper")
-    state(p, "oh", "On hold", 60, 300, w=190, h=70, body="not usable for results")
+    state(p, "su", "Submitted", 470, 300, w=190, h=70, body="awaiting judge review")
+    state(p, "re", "Returned", 900, 300, w=190, h=70, body="show reason to scorer")
+    state(p, "oh", "OnHold", 60, 300, w=190, h=70, body="not usable for results")
     state(p, "ve", "Verified", 470, 580, w=190, h=70, body="entry / lock card<br>usable for results (BR-06)")
     trans(p, "i", "ne", "/ create card (UC-03)", style_extra="align=left;spacingLeft=40;")
-    trans(p, "ne", "dr", "saveDraft<br>[assigned scorekeeper]")
-    trans(p, "dr", "dr", "saveDraft<br>[assigned scorekeeper]", points=[(750, 85), (750, 115)], style_extra=ports(1, 0.25, 1, 0.75))
+    trans(p, "ne", "dr", "saveDraft<br>[assigned scorer]")
+    trans(p, "dr", "dr", "saveDraft<br>[assigned scorer]", points=[(750, 85), (750, 115)], style_extra=ports(1, 0.25, 1, 0.75))
     submit = "submit [signed; played ends complete]<br>/ compute totals; record enterer"
     trans(p, "ne", "su", submit, style_extra=ports(0.7, 1, 0.1, 0))
     trans(p, "dr", "su", submit, style_extra=ports(0.5, 1, 0.75, 0))
@@ -41,116 +41,65 @@ def sm_scorecard():
     trans(p, "re", "su", submit, style_extra=ports(0, 0.8, 1, 0.8) + BELOW)
     trans(p, "su", "oh", "hold(reason)<br>[assigned judge]", style_extra=ports(0, 0.2, 1, 0.2) + ABOVE)
     trans(p, "oh", "su", "release<br>[assigned judge]", style_extra=ports(1, 0.8, 0, 0.8) + BELOW)
-    trans(p, "su", "su", "rescoreArrow(value, reason)<br>[assigned independent judge]<br>/ recompute totals; audit",
+    trans(p, "su", "su", "re-enter arrow as decided<br>[independent judge]<br>/ recompute totals",
           points=[(498, 420), (440, 420), (440, 365)], style_extra=ports(0.15, 1, 0, 0.93))
     trans(p, "su", "ve", "verify [assigned independent judge,<br>paper evidence reconciled]<br>/ record verifier and time",
           style_extra=ports(0.4, 1, 0.4, 0))
-    trans(p, "ve", "ve", "amend(values, report no.)<br>[approved in UC-08]<br>/ new card version;<br>mark affected results",
+    trans(p, "ve", "ve", "correct verified arrow<br>[judge approves UC-08]<br>/ record Correction;<br>review affected results",
           points=[(400, 595), (400, 635)], style_extra=ports(0, 0.2, 0, 0.8))
-    p.vertex("Server checks duty, identity, state and revision. A2 saves or submits only assigned cards. "
-             "A3 cannot verify their own entry. Unplayed sets remain absent.<br>"
-             "A paired card without a written total may be submitted but must be returned or held. "
-             "PaperFallback submission requires references to two distinct signed originals. A3 reviews both; "
-             "the recorded total is the lesser of the lower written total and the reconciled arrow sum.",
+    p.vertex("The server checks role, assignment, identity and revision. A judge cannot verify a card they entered. "
+             "A forfeited arrow keeps its value and the judge’s initials but counts as M. "
+             "Verify the electronic and paper scorecard using F-05. For two signed paper scorecards use F-06. "
+             "An unplayed end is not a zero-scoring end.",
              755, 520, 390, 162, NOTE, kind='note')
     return p
 
 
 def sm_match():
-    p = Page("MatchControl statechart", 1180, 780)
-    p.vertex("Match: statechart of «state dependent control» MatchControl (UC-03, UC-07, UC-08, UC-11)",
-             20, 6, 1100, 26, TITLE, kind='title')
-    initial(p, "i", 30, 266)
-    choice(p, "c", 100, 264)
-    state(p, "aw", "Awaiting lineup", 220, 60, body="contested team or mixed match")
-    state(p, "rd", "Ready", 220, 250, body="both assigned cards exist")
-    state(p, "by", "Bye", 220, 610, body="official bye; no card")
-    state(p, "sc", "Scoring", 540, 250, body="cards being entered or verified")
-    state(p, "rf", "Ready to finalize", 530, 450, w=205, h=68, body="entry / propose winner (BR-10, BR-17)")
-    state(p, "so", "Shoot-off pending", 965, 450, h=68, body="tie at match end (BR-18)")
-    state(p, "fi", "Finalized", 480, 650, w=290, h=75, body="amendmentApproved / mark affected editions")
-    final(p, "f", 291, 730)
+    p = Page("MatchControl statechart", 1170, 635)
+    p.vertex("MatchControl · Match Play Round (UC-03, UC-07, UC-08)", 20, 6, 1100, 28, TITLE, kind='title')
+    initial(p, "i", 22, 144)
+    choice(p, "c", 92, 142)
+    state(p, "rd", "Ready", 245, 122, w=180, body="two entries; cards prepared")
+    state(p, "by", "Bye", 245, 378, w=180, body="one entry advances; no cards")
+    state(p, "sc", "Scoring", 598, 122, w=195, body="cards being entered or verified")
+    state(p, "rf", "ReadyToFinalize", 575, 365, w=225, h=80, body="compare verified scores or record forfeit")
+    state(p, "fi", "Finalized", 932, 365, w=200, h=80, body="winner and outcome recorded")
     trans(p, "i", "c", "")
-    trans(p, "c", "aw", "[team / mixed;<br>lineup outstanding]", points=[(113, 89)])
-    trans(p, "c", "rd", "[two sides;<br>lineups ready or<br>not required]<br>/ create both cards", style_extra=ABOVE)
-    trans(p, "c", "by", "[A1 records official bye]", points=[(113, 639)])
-    trans(p, "aw", "rd", "UC-03 creates both assigned cards<br>[both lineups confirmed]")
-    trans(p, "aw", "rf", "decisionRecorded<br>[numbered decision resolves both sides]",
-          points=[(765, 89), (765, 390), (635, 390)], style_extra=ports(1, .5, .55, 0))
-    trans(p, "rd", "sc", "firstCardSubmitted")
-    trans(p, "sc", "rf", "cardVerified<br>[both cards verified]", style_extra=ports(0.3, 1, 0.3, 0))
-    trans(p, "sc", "rf", "decisionRecorded<br>[decision number given]", style_extra=ports(0.9, 1, 0.9, 0))
-    trans(p, "rd", "rf", "decisionRecorded<br>[decision number given]<br>(forfeit, no-show, DQ)", points=[(305, 480)], style_extra=ports(0.5, 1, 0, 0.5))
-    trans(p, "rf", "so", "evaluate [tied at match end]", style_extra=ports(1, .23, 0, .23) + ABOVE)
-    trans(p, "so", "rf", "shootOffRecorded [decided under BR-18]", style_extra=ports(0, .78, 1, .78) + BELOW)
-    trans(p, "so", "rf", "decisionRecorded<br>[numbered shoot-off forfeit]",
-          points=[(1050, 568), (707, 568)], style_extra=ports(.5, 1, .86, 1))
-    trans(p, "rf", "fi", "finalize [winner determined]<br>/ save official result;<br>record eligible placings if medal match",
-          style_extra=ports(.34, 1, .41, 0))
-    p.vertex("BR-17 · Set play: use RuleSet.setPointsToWin (individual 6; team or mixed 5). "
-             "Cumulative play: compare totals after RuleSet.matchEnds (individual 5; team or mixed 4). "
-             "<br>A recorded forfeit bypasses arrow scoring (BR-19).", 855, 185, 310, 88, NOTE, kind='note')
-    trans(p, "by", "f", "/ other side advances")
-    p.vertex("UC-11 records a default or eligible substituted lineup. It creates no cards. An incomplete pairing is not a bye.",
-             925, 625, 245, 86, NOTE, kind='note')
+    trans(p, "c", "rd", "[two entries]", style_extra=ABOVE)
+    trans(p, "c", "by", "[official bye]<br>/ set winner and outcome Bye", points=[(105, 407)])
+    trans(p, "rd", "sc", "first card entered")
+    trans(p, "rd", "rf", "judge records forfeit", points=[(335, 252), (614, 252)], style_extra=ports(.5, 1, .17, 0))
+    trans(p, "sc", "rf", "both cards verified<br>or judge records forfeit", style_extra=ports(.65, 1, .65, 0))
+    trans(p, "rf", "rf", "record shoot-off end [tied]<br>/ evaluate score, then closestRank;<br>repeat if still tied",
+          points=[(607, 527), (767, 527)], style_extra=ports(.14, 1, .85, 1) + BELOW)
+    trans(p, "rf", "fi", "finalize [winner known]<br>/ set outcome and winner", style_extra=ABOVE)
+    trans(p, "fi", "fi", "correction affects a card<br>/ flag for judge review;<br>keep recorded outcome",
+          points=[(960, 265), (1105, 265)], style_extra=ports(.14, 0, .86, 0) + ABOVE)
+    p.vertex("F-11 to F-13: select set points or cumulative score by division and event type. A judge may record a forfeited match without inventing arrow scores.",
+             35, 515, 430, 82, NOTE, kind='note')
     return p
 
 
 def sm_ranking():
-    p = Page("RankingControl statechart", 1600, 680)
-    p.vertex("Qualification ranking (UC-06, UC-08)", 20, 6, 1000, 26, TITLE, kind='title')
-    initial(p, "i", 95, 68)
-    state(p, "op", "Open", 25, 170, body="round running")
-    state(p, "co", "Computed", 350, 170, body="rank entries; seed teams")
-    state(p, "of", "Scores official", 700, 170, body="list unresolved boundary ties")
-    state(p, "ti", "Tie pending", 1150, 55, body="certified; boundary unresolved")
-    state(p, "fi", "Finalized", 1380, 170, body="official ranking available")
-    state(p, "nr", "Needs recompute", 655, 565, w=260, h=76, body="discard certification and tie decisions;<br>previous table is read-only history")
+    p = Page("RankingControl statechart", 1050, 500)
+    p.vertex("RankingControl · Ranking versions (UC-06, UC-08, UC-09)", 20, 6, 1000, 28, TITLE, kind='title')
+    initial(p, "i", 30, 197)
+    state(p, "op", "Open", 110, 173, w=160, h=70, body="no ranking computed")
+    state(p, "pr", "Provisional", 440, 173, w=180, h=70, body="review version and ties")
+    state(p, "of", "Official", 810, 173, w=180, h=70, body="approved for publication")
     trans(p, "i", "op", "")
-    coverage = "[every required entry has<br>a verified card or an<br>official disposition]"
-    trans(p, "op", "co", "compute<br>" + coverage)
-    trans(p, "co", "of", "certify scores")
-    trans(p, "of", "ti", "[unresolved boundary tie]", points=[(785, 85)])
-    trans(p, "ti", "of", "record shoot-off / re-rank", points=[(1235, 145), (840, 145)], style_extra=ports(.5, 1, .82, 0))
-    trans(p, "of", "fi", "finalize [no unresolved boundary tie]")
-    for key, port, level in [('op', .06, 370), ('co', .25, 325), ('of', .5, 290), ('ti', .75, 325), ('fi', .94, 370)]:
-        x = {'op': 110, 'co': 435, 'of': 785, 'ti': 1286, 'fi': 1465}[key]
-        trans(p, key, 'nr', 'input corrected', points=[(x, level), (655 + 260 * port, level)],
-              style_extra=ports(.8 if key == 'ti' else .5, 1, port, 0) + ABOVE)
-    trans(p, 'nr', 'co', 'recompute<br>' + coverage, points=[(552, 603), (552, 256), (486, 256)],
-          style_extra=ports(0, .5, .8, 1))
-    p.vertex("An approved score change or disqualification invalidates affected inputs. Status-only rows follow ranked rows and have no rank or seed.",
-             965, 565, 430, 74, NOTE, kind='note')
+    trans(p, "op", "pr", "compute [inputs ready]<br>/ build rows", style_extra=ABOVE)
+    trans(p, "pr", "pr", "record boundary shoot-off<br>/ re-rank tied entries", points=[(460, 100), (600, 100)],
+          style_extra=ports(.12, 0, .89, 0) + ABOVE)
+    trans(p, "pr", "of", "finalize [inputs current;<br>no unresolved ties]", style_extra=ABOVE)
+    trans(p, "of", "pr", "approve correction affecting this ranking<br>/ create next version; retain prior snapshot",
+          points=[(900, 318), (530, 318)], style_extra=ports(.5, 1, .5, 1) + BELOW)
+    p.vertex("Open is a control state, not a stored ranking status. Publication sets publishedAt on the Official version. "
+             "Lookup selects a published version without recalculating it.", 195, 395, 655, 66, NOTE, kind='note')
     return p
 
 
-def sm_edition():
-    p = Page("EditionControl statechart", 1510, 480)
-    p.vertex("Result edition: statechart of «state dependent control» EditionControl (UC-08, UC-09, UC-10)",
-             20, 6, 1100, 26, TITLE, kind='title')
-    initial(p, "i", 20, 127)
-    state(p, "un", "Unissued", 85, 109, w=140, body="no edition for this request")
-    choice(p, "c", 405, 125)
-    state(p, "pv", "Preview", 690, 109, body="entry / build preview")
-    state(p, "pu", "Published", 1050, 103, w=190, h=70, body="numbered immutable snapshot")
-    state(p, "ua", "Under amendment", 1050, 325, w=190, body="still the valid edition, labelled")
-    state(p, "sp", "Superseded", 1320, 225, body="kept for lookup")
-    final(p, "f", 762, 330)
-    trans(p, "i", "un", "")
-    trans(p, "un", "c", "publishRequest", style_extra=ABOVE)
-    trans(p, "c", "pv", "[qualification finalized,<br>contested matches finalized,<br>byes recorded]")
-    trans(p, "c", "un", "[else] / list blockers", points=[(418, 237), (191, 237)],
-          style_extra=ports(.5, 1, .76, 1))
-    trans(p, "pv", "pu", "issue [scope and versions current]<br>/ save edition; supersede predecessor")
-    trans(p, "pv", "un", "stale preview or release failed<br>/ discard preview; keep prior edition",
-          points=[(724, 290), (120, 290)], style_extra=ports(.2, 1, .25, 1))
-    trans(p, "pv", "f", "cancel")
-    trans(p, "pu", "ua", "amendmentApproved (UC-08)")
-    trans(p, "pu", "sp", "new edition issued<br>[same scope]", points=[(1405, 138)])
-    trans(p, "ua", "sp", "new edition issued<br>[same scope]", points=[(1405, 354)])
-    p.vertex("UC-10 shows the version and state label for Published, Under amendment and Superseded editions only.",
-             1045, 418, 445, 48, NOTE, kind='note')
-    return p
 
 
 def control_tree():
@@ -209,21 +158,20 @@ def class_context():
 
     # Within a signed-in session, each open view has a single user.
     for role, uis, y in [
-        ("Results Officer", ["EventConfigUI", "EntryListUI", "ScorecardSetupUI", "LineupUI", "PublicationUI", "LookupUI"], 144),
-        ("Scorekeeper", ["ScoreEntryUI"], 535),
-        ("Judge", ["VerificationUI", "RankingUI", "MatchResultUI", "AmendmentUI"], 666),
+        ("ResultsManager", ["EventConfigUI", "EntryListUI", "ScorecardSetupUI", "PublicationUI", "LookupUI"], 144),
+        ("Scorer", ["ScoreEntryUI"], 535),
+        ("Judge", ["VerificationUI", "RankingUI", "MatchResultUI", "CorrectionUI"], 666),
     ]:
-        cid = role.replace(" ", "")
+        cid = role
         h = (len(uis) - 1) * 54 + 42
         class_box(cid, "external user", role, 20, y, 145, h, True)
         for i, name in enumerate(uis):
             class_box(name, "user interaction", name, 340, y + 54 * i, 210, 42)
             link(cid, name, ports(1, (21 + 54 * i) / h, 0, 0.5), "1", "0..*", 0.86)
-    p.vertex("«external user»<br><b><i>System user</i></b>", 20, 480, 145, 42, box + "fillColor=#edf3f6;",
-             cid="SystemUser", kind="class", meta=dict(name="System user", stereotype="external user", abstract=True))
-    class_box('LoginUI', 'user interaction', 'LoginUI', 340, 480, 210, 42)
-    link('SystemUser', 'LoginUI', ports(1, .5, 0, .5), '1', '0..*', .86)
-    p.vertex("System user is the common type of Results Officer, Scorekeeper and Judge. Each login view serves one user in one role.",
+    class_box('LoginUI', 'user interaction', 'LoginUI', 340, 461, 210, 42)
+    for role, sy, dy in [('ResultsManager', 1, .15), ('Scorer', .5, .5), ('Judge', 0, .85)]:
+        link(role, 'LoginUI', ports(1, sy, 0, dy), '1', '0..*', .78)
+    p.vertex("All three roles sign in. Athletes, the Team Manager and the director of shooting have no account.",
              715, 470, 285, 66, NOTE, kind='note')
 
     for i, (proxy_type, proxy) in enumerate([
@@ -231,7 +179,7 @@ def class_context():
         ('output file boundary', 'ResultExportWriter'),
     ]):
         class_box(proxy, proxy_type, proxy, 730, 144 + 103 * i, 250, 52)
-    p.vertex("The Results Officer supplies or receives the files. Application coordinators use the file boundaries; views do not call them directly.",
+    p.vertex("The Results Manager supplies or receives the files. Application coordinators use the file boundaries; views do not call them directly.",
              715, 360, 285, 84, kind='note', meta={'text': 'files'})
 
     return p
@@ -240,7 +188,7 @@ def class_context():
 def build():
     return [(OUT / name, pages) for name, pages in [
         ("state/scorecard", [sm_scorecard()]), ("state/match", [sm_match()]),
-        ("state/qualification-ranking", [sm_ranking()]), ("state/result-edition", [sm_edition()]),
+        ("state/ranking", [sm_ranking()]),
         ("control-classes", [control_tree()]), ("external-boundary-classes", [class_context()]),
     ]]
 

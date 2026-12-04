@@ -19,51 +19,28 @@ PALETTE = {'actor': '#e9edf5', 'user interaction': '#e8f2ff', 'coordinator': '#d
 # A transition on an entity-only lifeline is a lifecycle consequence, not a new call.
 STATE = {
     'UC-03': ('ScorecardControl · MatchControl', {
-        '14': '/ create card → Not entered', '4c.1': '[team match without confirmed lineup] → Awaiting lineup',
-        '14.1': '[two-sided pairing, required lineups and both cards] → Ready',
-        '6b.3': '[official bye recorded] advance present side; no cards'}),
+        '7': 'Bye: advance the entry without scoring',
+        '11': 'issued scorecard → NotEntered', '12': 'paired match with two cards → Ready'}),
     'UC-04': ('ScorecardControl · MatchControl', {
-        '5a.2': 'saveDraft: Not entered or Draft → Draft; Returned → Returned with reason retained',
-        '8a.4': 'saveDraft retains signature flags and any return reason',
-        '10.3': 'valid signed submission → Submitted; first submission moves a Ready match to Scoring'}),
+        '7.3': 'save draft; returned card retains its return reason',
+        '11': 'signed submission → Submitted; first submitted match card moves Ready → Scoring'}),
     'UC-05': ('ScorecardControl · MatchControl', {
-        '13': '[assigned independent judge, complete evidence] → Verified; both verified → match Ready to finalize',
-        '4a.3': 'return(reason) → Returned',
-        '4b.4': 'rescoreArrow(value, reason) → Submitted',
-        '4c.3': 'hold(reason) → On hold', '4c.8': 'release → Submitted'}),
+        '9.4': 're-entered value: card remains Submitted',
+        '13': 'verify → Verified; both match cards verified → ReadyToFinalize',
+        '16': 'return → Returned', '19': 'hold → OnHold', '22': 'release → Submitted'}),
     'UC-06': ('RankingControl', {
-        '9.1': 'after seeding, append DNS, DNF, DSQ and short teams without total, rank or seed',
-        '10': 'compute [every required entry has a verified card or an official disposition] → Computed from Open or Needs recompute',
-        '2a.1': 'missing entry evidence blocks computation; state unchanged',
-        '14': 'certify → Scores official', '15': '[boundary unresolved] → Tie pending',
-        '8a.4': 'record adjudicated boundary result and update positions',
-        '18': '[no pending boundary shoot-off] → Finalized'}),
+        '11': 'compute → Provisional', '18': 'resolve boundary places within Provisional',
+        '21': 'approve → Official', '22': 'pending boundary tie blocks approval'}),
     'UC-07': ('MatchControl', {
-        '6': 'evaluate [tied at match end] → Shoot-off pending',
-        '3a.2': 'decisionRecorded [numbered shoot-off forfeit] → Ready to finalize',
-        '3a.6': 'shootOffRecorded [decided under BR-18] → Ready to finalize; unresolved tie stays pending',
-        '3b.0': 'decisionRecorded [decision number given] → Ready to finalize',
-        '3b.2': 'decisionRecorded [decision number given] → Ready to finalize',
-        '10': 'finalize [winner determined] / save official result → Finalized',
-        '11': 'medal match: assign a placing only to each eligible side; DSQ has a disposition, not a placing'}),
-    'UC-08': ('ScorecardControl · RankingControl · MatchControl · EditionControl', {
-        'D9': 'invalidate affected active rankings → NeedsRecompute; previous table is history',
-        'D10': 'amendmentApproved → Under amendment (published editions in scope)',
-        '14': 'amend(values, report no.) [approved in UC-08] → Verified / new card version; mark affected results',
-        '15': 'score correction → NeedsRecompute; previous table is history',
-        '16': 'amendmentApproved → Under amendment (published editions in scope)',
-        '10.1': 'preview only: identify affected finalized matches; no state changes',
-        '16a': 'Finalized, internal: amendmentApproved / mark affected editions; keep the match result'}),
-    'UC-09': ('EditionControl', {
-        '2': 'Unissued: publishRequest → eligibility check',
-        '4.3': '[qualification finalized, contested matches finalized, byes recorded] → Preview',
-        '2a.1': 'otherwise list blockers; stay Unissued', '5b.1': 'cancel → final (no publication)',
-        '9': 'issue approved snapshot → Published',
-        '5a.1': 'previous current edition of the same scope → Superseded'}),
-    'UC-10': ('EditionControl (state filter only)', {
-        '3': 'read only: Published, Under amendment or Superseded; no state transition'}),
-    'UC-11': ('Lineup eligibility', {
-        '16': 'confirmed lineup satisfies one side only; UC-03 checks both sides and creates cards'}),
+        '4': 'Bye stands without scores', '7': 'forfeit → Finalized',
+        '19': 'verified scores and a determined winner → Finalized'}),
+    'UC-08': ('RankingControl · MatchControl', {
+        '6': 'preview has no effect', '11': 'Official → new Provisional version',
+        '12': 'Finalized stays Finalized during review'}),
+    'UC-09': ('Ranking publication', {
+        '12': 'publish Official version; preserve earlier snapshots'}),
+    'UC-10': ('Ranking publication', {
+        '3': 'read only: Official versions with a publication time'}),
 }
 STATE = {uc: (owner, dict(sorted(((STEP[uc][key], value) for key, value in events.items()),
                                  key=lambda item: int(item[0]))))
@@ -155,18 +132,13 @@ def communication_layout(uc, parts, links, captions):
     hub_rank = 2
     rank = {k: hub_rank + 1 for k, _, _ in parts}
     rank.update({actor: 0, 'ui': 1, ctl: hub_rank})
-    rank.update({'UC-02': {'file': 2},
-                 'UC-08': {'imp': 4}, 'UC-11': {'rs': 4, 'mt': 4}}.get(uc, {}))
     # Each connection owns a clear horizontal shelf. Only the short sloping
     # stretches beside the object boxes fan in/out; no text is put on a bend.
     stacks, lanes = {}, {}
     for (a, b), messages in links.items():
         left, right = sorted((a, b), key=rank.get)
         stacks[left, right] = label_stack(messages, left, captions)
-        lane = right
-        if right in ('ctl', 'imp') and left in ('calc', 'rctl', 'ed'):
-            lane = left
-        lanes[left, right] = lane
+        lanes[left, right] = right
     bounds = {k: [NODE_H/2, NODE_H/2] for k in rank}
     for pair, lane in lanes.items():
         _, above, below = stacks[pair]
@@ -179,22 +151,14 @@ def communication_layout(uc, parts, links, captions):
             cursor += top + bottom + 24
         return centers
     y = {actor: 0, 'ui': 0, ctl: 0}
-    if uc == 'UC-02':
-        y['file'] = -bounds[ctl][0] - 26 - bounds['file'][1]
     leaves = [k for k in rank if rank[k] == hub_rank + 1]
     # A note attached below a leaf needs an unobstructed route to the footer.
-    footer_owner = {'UC-03': 'sc', 'UC-10': 'ed', 'UC-11': 'lu'}.get(uc)
+    footer_owner = {'UC-03': 'sc', 'UC-09': 'rt', 'UC-10': 'rt'}.get(uc)
     if footer_owner:
         leaves = [k for k in leaves if k != footer_owner] + [footer_owner]
-    if uc == 'UC-08':
-        leaves = [k for k in leaves if k not in ('rctl', 'ed')] + ['ed', 'imp', 'rctl']
     centers = band(leaves)
     mid = (centers[leaves[0]] + centers[leaves[-1]]) / 2
     y.update({k: v - mid for k, v in centers.items()})
-    if uc == 'UC-11':
-        centers = band(('rs', 'mt'))
-        mid = sum(centers.values()) / 2
-        y.update({k: v - mid + y['val'] for k, v in centers.items()})
     dy = 110 - min(y[k] - bounds[k][0] for k in y)
     coords = {k: (32 + rank[k] * COLUMN, yy + dy) for k, yy in y.items()}
     bottom = max(coords[k][1] + bounds[k][1] for k in coords)
@@ -254,13 +218,13 @@ def communication(uc, title, parts, rows):
         owners, events = STATE[uc]
         # Some scenarios observe/affect an entity without messaging its state
         # controller. Attach that note to the real participant, never a fake one.
-        owner = {'UC-03': 'sc', 'UC-08': 'rctl', 'UC-10': 'ed', 'UC-11': 'lu'}.get(uc, ctl)
+        owner = {'UC-03': 'sc', 'UC-08': 'rctl', 'UC-09': 'rt', 'UC-10': 'rt'}.get(uc, ctl)
         cx = coords[owner][0] + NODE_W/2
         width = 670
         x = min(cx - width/2, p.width - width - 32)
         note, h = notes(p, f'Lifecycle conditions  |  {owners}',
                         (f'{n}: {effect}' for n, effect in events.items()), x, y, width)
-        if uc != 'UC-08':  # UC-08 lists effects on four participants, keyed to their messages.
+        if uc != 'UC-08':  # The correction note applies to both state controllers.
             p.edge('', f'exitX=.5;exitY=1;exitPerimeter=0;entryX={(cx-x)/width};entryY=0;entryPerimeter=0;',
                    source=owner, target=note, kind='anchor')
         p.height = max(p.height, y + h)
@@ -281,10 +245,10 @@ def subsystem(role):
 
 def integrated():
     groups = (
-        ('Event setup and registration', ('UC-01', 'UC-02', 'UC-11')),
+        ('Event setup and registration', ('UC-01', 'UC-02')),
         ('Scorecard preparation and review', ('UC-03', 'UC-04', 'UC-05')),
         ('Qualification and match results', ('UC-06', 'UC-07')),
-        ('Amendment and publication', ('UC-08', 'UC-09', 'UC-10')),
+        ('Correction and publication', ('UC-08', 'UC-09', 'UC-10')),
     )
     inventory = {}
     roles = {}

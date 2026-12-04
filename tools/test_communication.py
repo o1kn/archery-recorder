@@ -28,15 +28,15 @@ class CommunicationTests(unittest.TestCase):
         pair = [row for row in messages('UC-01') if row[1] in ('1', '2')]
         self.assertEqual(len({row[0] for row in pair}), 1)
         self.assertCountEqual([row[1:] for row in pair], [
-            ('1', ('a1', 'ui'), ' [G1]: Add event request'),
-            ('2', ('ui', 'a1'), ' [G1]: return Event form'),
+            ('1', ('a1', 'ui'), ': Add event request'),
+            ('2', ('ui', 'a1'), ': return Event form'),
         ])
 
     def test_nested_guard_keeps_its_parent_in_the_legend_only(self):
         pages = communication_pages('UC-04', *SEQ['UC-04'])
         page = pages[0]
         body = next(rest for _, _, ends, rest in messages('UC-04')
-                    if ends == ('ctl', 'ui') and 'Show stored return reason' in rest)
+                    if ends == ('ctl', 'ui') and 'Show return reason' in rest)
         self.assertTrue(body.startswith(' [G3]:'))
         legend = next(item['meta']['text'] for item in page.items
                       if item['kind'] == 'note' and 'Guard key' in item['meta']['text'])
@@ -60,10 +60,10 @@ class CommunicationTests(unittest.TestCase):
                 self.assertEqual([int(n) for n in message_ids], list(range(1, len(message_ids) + 1)))
                 self.assertLessEqual(set(STATE.get(uc, ('', {}))[1]), set(message_ids))
 
-    def test_tie_resolution_and_supersession_follow_their_prerequisites(self):
+    def test_tie_resolution_and_publication_follow_their_prerequisites(self):
         for uc, before, after in (
             ('UC-06', 'List pending boundary ties', 'Enter shoot-off result'),
-            ('UC-09', 'Render PDF synchronously', 'Earlier edition state Superseded'),
+            ('UC-09', 'Render PDF from approved ranking', 'Save Official ranking with publishedAt'),
         ):
             with self.subTest(uc=uc):
                 labels = [(int(n), rest) for _, n, _, rest in messages(uc)]

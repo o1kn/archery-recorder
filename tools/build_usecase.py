@@ -1,4 +1,4 @@
-"""Actor participation in the eleven modeled interactions."""
+"""Actor participation in the ten modeled interactions."""
 from pathlib import Path
 from build_sequences import SEQ
 from diagram_lib import Page
@@ -11,8 +11,8 @@ def build():
     for uid, (_, participants, *_) in SEQ.items():
         aid, role, _ = participants[0]
         actors.setdefault((aid.upper(), role), []).append(uid)
-    p = Page('Archery Recorder use cases', 1000, 850)
-    p.vertex('Archery Recorder', 210, 32, 545, 720, cid='system', kind='boundary')
+    p = Page('Archery Recorder use cases', 1000, 670)
+    p.vertex('Archery Recorder', 210, 32, 545, 600, cid='system', kind='boundary')
     for ((aid, role), ids), x, top, side in zip(sorted(actors.items()), [124,870,870],[85,85,270], ['left','right','right']):
         cx = 255 if side == 'left' else 526
         row_h = 102 if side == 'left' else 91
