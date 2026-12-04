@@ -56,7 +56,7 @@ Figure 1 separates recording a score (A2), accepting a result (A3) and issuing i
 
 ![Three actors and the eleven Archery Recorder use cases](../diagrams/requirements/use-case.png)
 
-Figure 1. Actor participation in Archery Recorder. [Diagram source](../diagrams/requirements/use-case.drawio)
+Figure 1. Actor participation in Archery Recorder. [Open image](../diagrams/requirements/use-case.png)
 
 The owner is the coursework member responsible for the specification, not a software permission.
 
@@ -626,7 +626,7 @@ NFR-04 through NFR-06 and NFR-10 are retired identifiers and have not been reass
 | Qualification ranking and match result | Name the counted cards, seed contributors, tie decisions, status-only entries and each side's outcome and placing basis. |
 | Edition and audit history | Keep scoped, numbered snapshots and supersession history, linked to the operator and the affected record. |
 
-See the [analysis entity diagram](../diagrams/analysis/entity-classes.drawio), [entity overview](../diagrams/analysis/entity-classes-p1.png) and [scorecard ownership detail](../diagrams/analysis/entity-classes-p2.png).
+See the [entity overview](../diagrams/analysis/entity-classes-p1.png) and [scorecard ownership detail](../diagrams/analysis/entity-classes-p2.png).
 
 ## References
 

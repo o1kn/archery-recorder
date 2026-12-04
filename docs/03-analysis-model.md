@@ -12,23 +12,23 @@ A1 (Results Officer), A2 (Scorekeeper) and A3 (Judge) are the only concrete exte
 
 ![Software system context](../diagrams/analysis/context.png)
 
-Figure 1. Software system context. [Draw.io source](../diagrams/analysis/context.drawio).
+Figure 1. Software system context. [Open image](../diagrams/analysis/context.png).
 
 Role-specific screens collect requests. EntryFileReader parses an uploaded list and ResultExportWriter prepares the requested file; neither decides what is official.
 
 ![External and boundary classes](../diagrams/analysis/external-boundary-classes.png)
 
-Figure 2. External and boundary classes. [Draw.io source](../diagrams/analysis/external-boundary-classes.drawio).
+Figure 2. External and boundary classes. [Open image](../diagrams/analysis/external-boundary-classes.png).
 
 ### Entity classes
 
 ![Entity relationship overview](../diagrams/analysis/entity-classes-p1.png)
 
-Figure 3a. Entity relationships by subject. Each row shows one relationship; repeated names denote the same class. [Draw.io source for Figures 3a–3i](../diagrams/analysis/entity-classes.drawio).
+Figure 3a. Entity relationships by subject. Each row shows one relationship; repeated names denote the same class. [Open image](../diagrams/analysis/entity-classes-p1.png).
 
 ![Scorecard ownership detail](../diagrams/analysis/entity-classes-p2.png)
 
-Figure 3b. Each scorecard belongs to one target assignment or one match side, never both. [Draw.io source](../diagrams/analysis/entity-classes.drawio).
+Figure 3b. Each scorecard belongs to one target assignment or one match side, never both. [Open image](../diagrams/analysis/entity-classes-p2.png).
 
 ![Competition setup entities](../diagrams/analysis/entity-classes-p3.png)
 
@@ -72,11 +72,11 @@ Figure 3i. Accounts have scoped duties. Audit entries identify the actor, target
 
 ### Control hierarchy
 
-Coordinators handle setup, registration, lineup, amendment and lookup. Four lifecycle controls check state; validators and policies return decisions without changing it.
+The tree classifies every non-entity, non-boundary class from the interactions. Control classes split into coordinators, which run one use case, and state-dependent controls, which guard a lifecycle. Application-logic classes split into business logic, which checks rules, and algorithms, which calculate. None of the application-logic classes changes state.
 
-![Control classes by COMET category](../diagrams/analysis/control-classes.png)
+![Control class hierarchy](../diagrams/analysis/control-classes.png)
 
-Figure 4. Control classes by COMET category. [Draw.io source](../diagrams/analysis/control-classes.drawio).
+Figure 4. Control class hierarchy. [Open image](../diagrams/analysis/control-classes.png).
 
 ## 3. Dynamic model
 
@@ -84,17 +84,17 @@ The two views use the same message numbers. Read them in ascending order, skippi
 
 | Use case and discussion | Sequence drawing | Communication drawing |
 |---|---|---|
-| [UC-01 Configure event](#uc-01-configure-event) | [Sequence](../diagrams/analysis/sequence/UC-01-configure-event.drawio) | [Communication](../diagrams/analysis/communication/UC-01-configure-event.drawio) |
-| [UC-02 Record entries](#uc-02-record-entries) | [Sequence](../diagrams/analysis/sequence/UC-02-record-entries.drawio) | [Communication](../diagrams/analysis/communication/UC-02-record-entries.drawio) |
-| [UC-03 Prepare scorecards](#uc-03-prepare-scorecards) | [Sequence](../diagrams/analysis/sequence/UC-03-prepare-scorecards.drawio) | [Communication](../diagrams/analysis/communication/UC-03-prepare-scorecards.drawio) |
-| [UC-04 Enter scorecard](#uc-04-enter-scorecard) | [Sequence](../diagrams/analysis/sequence/UC-04-enter-scorecard.drawio) | [Communication](../diagrams/analysis/communication/UC-04-enter-scorecard.drawio) |
-| [UC-05 Verify scorecard](#uc-05-verify-scorecard) | [Sequence](../diagrams/analysis/sequence/UC-05-verify-scorecard.drawio) | [Communication](../diagrams/analysis/communication/UC-05-verify-scorecard.drawio) |
-| [UC-06 Finalize qualification result](#uc-06-finalize-qualification-result) | [Sequence](../diagrams/analysis/sequence/UC-06-finalize-qualification-result.drawio) | [Communication](../diagrams/analysis/communication/UC-06-finalize-qualification-result.drawio) |
-| [UC-07 Finalize match result](#uc-07-finalize-match-result) | [Sequence](../diagrams/analysis/sequence/UC-07-finalize-match-result.drawio) | [Communication](../diagrams/analysis/communication/UC-07-finalize-match-result.drawio) |
-| [UC-08 Amend verified result](#uc-08-amend-verified-result) | [Sequence](../diagrams/analysis/sequence/UC-08-amend-verified-result.drawio) | [Communication](../diagrams/analysis/communication/UC-08-amend-verified-result.drawio) |
-| [UC-09 Publish official results](#uc-09-publish-official-results) | [Sequence](../diagrams/analysis/sequence/UC-09-publish-official-results.drawio) | [Communication](../diagrams/analysis/communication/UC-09-publish-official-results.drawio) |
-| [UC-10 Look up published results](#uc-10-look-up-published-results) | [Sequence](../diagrams/analysis/sequence/UC-10-look-up-published-results.drawio) | [Communication](../diagrams/analysis/communication/UC-10-look-up-published-results.drawio) |
-| [UC-11 Confirm team lineup](#uc-11-confirm-team-lineup) | [Sequence](../diagrams/analysis/sequence/UC-11-confirm-team-lineup.drawio) | [Communication](../diagrams/analysis/communication/UC-11-confirm-team-lineup.drawio) |
+| [UC-01 Configure event](#uc-01-configure-event) | [Sequence](../diagrams/analysis/sequence/UC-01-configure-event.png) | [Communication](../diagrams/analysis/communication/UC-01-configure-event.png) |
+| [UC-02 Record entries](#uc-02-record-entries) | [Sequence](../diagrams/analysis/sequence/UC-02-record-entries.png) | [Communication](../diagrams/analysis/communication/UC-02-record-entries.png) |
+| [UC-03 Prepare scorecards](#uc-03-prepare-scorecards) | [Sequence](../diagrams/analysis/sequence/UC-03-prepare-scorecards.png) | [Communication](../diagrams/analysis/communication/UC-03-prepare-scorecards.png) |
+| [UC-04 Enter scorecard](#uc-04-enter-scorecard) | [Sequence](../diagrams/analysis/sequence/UC-04-enter-scorecard-p1.png) | [Communication](../diagrams/analysis/communication/UC-04-enter-scorecard-p1.png) |
+| [UC-05 Verify scorecard](#uc-05-verify-scorecard) | [Sequence](../diagrams/analysis/sequence/UC-05-verify-scorecard-p1.png) | [Communication](../diagrams/analysis/communication/UC-05-verify-scorecard.png) |
+| [UC-06 Finalize qualification result](#uc-06-finalize-qualification-result) | [Sequence](../diagrams/analysis/sequence/UC-06-finalize-qualification-result.png) | [Communication](../diagrams/analysis/communication/UC-06-finalize-qualification-result.png) |
+| [UC-07 Finalize match result](#uc-07-finalize-match-result) | [Sequence](../diagrams/analysis/sequence/UC-07-finalize-match-result.png) | [Communication](../diagrams/analysis/communication/UC-07-finalize-match-result.png) |
+| [UC-08 Amend verified result](#uc-08-amend-verified-result) | [Sequence](../diagrams/analysis/sequence/UC-08-amend-verified-result.png) | [Communication](../diagrams/analysis/communication/UC-08-amend-verified-result.png) |
+| [UC-09 Publish official results](#uc-09-publish-official-results) | [Sequence](../diagrams/analysis/sequence/UC-09-publish-official-results.png) | [Communication](../diagrams/analysis/communication/UC-09-publish-official-results.png) |
+| [UC-10 Look up published results](#uc-10-look-up-published-results) | [Sequence](../diagrams/analysis/sequence/UC-10-look-up-published-results.png) | [Communication](../diagrams/analysis/communication/UC-10-look-up-published-results.png) |
+| [UC-11 Confirm team lineup](#uc-11-confirm-team-lineup) | [Sequence](../diagrams/analysis/sequence/UC-11-confirm-team-lineup.png) | [Communication](../diagrams/analysis/communication/UC-11-confirm-team-lineup.png) |
 
 ### UC-01 Configure event
 
@@ -102,11 +102,11 @@ The coordinator checks new parameters before saving the event or a new rule vers
 
 ![UC-01 sequence: Configure event](../diagrams/analysis/sequence/UC-01-configure-event.png)
 
-Figure 5. UC-01 sequence: Configure event. [Draw.io source](../diagrams/analysis/sequence/UC-01-configure-event.drawio).
+Figure 5. UC-01 sequence: Configure event. [Open image](../diagrams/analysis/sequence/UC-01-configure-event.png).
 
 ![UC-01 communication: Configure event](../diagrams/analysis/communication/UC-01-configure-event.png)
 
-Figure 6. UC-01 communication: Configure event. [Draw.io source](../diagrams/analysis/communication/UC-01-configure-event.drawio).
+Figure 6. UC-01 communication: Configure event. [Open image](../diagrams/analysis/communication/UC-01-configure-event.png).
 
 ### UC-02 Record entries
 
@@ -114,11 +114,11 @@ The validator reports invalid identities, duplicates and eligibility conflicts b
 
 ![UC-02 sequence: Record entries](../diagrams/analysis/sequence/UC-02-record-entries.png)
 
-Figure 7. UC-02 sequence: Record entries. [Draw.io source](../diagrams/analysis/sequence/UC-02-record-entries.drawio).
+Figure 7. UC-02 sequence: Record entries. [Open image](../diagrams/analysis/sequence/UC-02-record-entries.png).
 
 ![UC-02 communication: Record entries](../diagrams/analysis/communication/UC-02-record-entries.png)
 
-Figure 8. UC-02 communication: Record entries. [Draw.io source](../diagrams/analysis/communication/UC-02-record-entries.drawio).
+Figure 8. UC-02 communication: Record entries. [Open image](../diagrams/analysis/communication/UC-02-record-entries.png).
 
 ### UC-03 Prepare scorecards
 
@@ -126,11 +126,11 @@ A team match needs both lineups before assigned cards are issued; an explicit by
 
 ![UC-03 sequence: Prepare scorecards](../diagrams/analysis/sequence/UC-03-prepare-scorecards.png)
 
-Figure 9. UC-03 sequence: Prepare scorecards. [Draw.io source](../diagrams/analysis/sequence/UC-03-prepare-scorecards.drawio).
+Figure 9. UC-03 sequence: Prepare scorecards. [Open image](../diagrams/analysis/sequence/UC-03-prepare-scorecards.png).
 
 ![UC-03 communication: Prepare scorecards](../diagrams/analysis/communication/UC-03-prepare-scorecards.png)
 
-Figure 10. UC-03 communication: Prepare scorecards. [Draw.io source](../diagrams/analysis/communication/UC-03-prepare-scorecards.drawio).
+Figure 10. UC-03 communication: Prepare scorecards. [Open image](../diagrams/analysis/communication/UC-03-prepare-scorecards.png).
 
 ### UC-04 Enter scorecard
 
@@ -138,31 +138,31 @@ A partial save keeps a returned card Returned with its reason; submission needs 
 
 ![UC-04 sequence overview](../diagrams/analysis/sequence/UC-04-enter-scorecard-p1.png)
 
-Figure 11. UC-04 sequence overview: identify, enter and submit. [Draw.io source](../diagrams/analysis/sequence/UC-04-enter-scorecard.drawio).
+Figure 11. UC-04 sequence overview: identify, enter and submit. [Open image](../diagrams/analysis/sequence/UC-04-enter-scorecard-p1.png).
 
 ![UC-04 sequence: Identify card](../diagrams/analysis/sequence/UC-04-enter-scorecard-p2.png)
 
-Figure 12. UC-04 sequence: check the assignment and compare the card with the paper. [Draw.io source](../diagrams/analysis/sequence/UC-04-enter-scorecard.drawio).
+Figure 12. UC-04 sequence: check the assignment and compare the card with the paper. [Open image](../diagrams/analysis/sequence/UC-04-enter-scorecard-p2.png).
 
 ![UC-04 sequence: Enter values and save a draft](../diagrams/analysis/sequence/UC-04-enter-scorecard-p3.png)
 
-Figure 13. UC-04 sequence: enter arrows, save a draft or compare the written figures. [Draw.io source](../diagrams/analysis/sequence/UC-04-enter-scorecard.drawio).
+Figure 13. UC-04 sequence: enter arrows, save a draft or compare the written figures. [Open image](../diagrams/analysis/sequence/UC-04-enter-scorecard-p3.png).
 
 ![UC-04 sequence: Check and submit](../diagrams/analysis/sequence/UC-04-enter-scorecard-p4.png)
 
-Figure 14. UC-04 sequence: check signatures and submit the reviewed revision. [Draw.io source](../diagrams/analysis/sequence/UC-04-enter-scorecard.drawio).
+Figure 14. UC-04 sequence: check signatures and submit the reviewed revision. [Open image](../diagrams/analysis/sequence/UC-04-enter-scorecard-p4.png).
 
 ![Identify card](../diagrams/analysis/communication/UC-04-enter-scorecard-p1.png)
 
-Figure 15. UC-04 communication: identify the card and check it against the paper. [Draw.io source](../diagrams/analysis/communication/UC-04-enter-scorecard.drawio).
+Figure 15. UC-04 communication: identify the card and check it against the paper. [Open image](../diagrams/analysis/communication/UC-04-enter-scorecard-p1.png).
 
 ![Save draft](../diagrams/analysis/communication/UC-04-enter-scorecard-p2.png)
 
-Figure 16. UC-04 communication: save a draft or compare the paper and calculated figures. [Draw.io source](../diagrams/analysis/communication/UC-04-enter-scorecard.drawio).
+Figure 16. UC-04 communication: save a draft or compare the paper and calculated figures. [Open image](../diagrams/analysis/communication/UC-04-enter-scorecard-p2.png).
 
 ![Submit scorecard](../diagrams/analysis/communication/UC-04-enter-scorecard-p3.png)
 
-Figure 17. UC-04 communication: check and submit the signed card. [Draw.io source](../diagrams/analysis/communication/UC-04-enter-scorecard.drawio).
+Figure 17. UC-04 communication: check and submit the signed card. [Open image](../diagrams/analysis/communication/UC-04-enter-scorecard-p3.png).
 
 ### UC-05 Verify scorecard
 
@@ -170,23 +170,23 @@ The assigned judge must not be the card’s enterer. For PaperFallback, the scre
 
 ![UC-05 sequence overview](../diagrams/analysis/sequence/UC-05-verify-scorecard-p1.png)
 
-Figure 18. UC-05 sequence overview: open, review and decide. [Draw.io source](../diagrams/analysis/sequence/UC-05-verify-scorecard.drawio).
+Figure 18. UC-05 sequence overview: open, review and decide. [Open image](../diagrams/analysis/sequence/UC-05-verify-scorecard-p1.png).
 
 ![UC-05 sequence: Open card](../diagrams/analysis/sequence/UC-05-verify-scorecard-p2.png)
 
-Figure 19. UC-05 sequence: check the judge’s duty and open the submitted revision. [Draw.io source](../diagrams/analysis/sequence/UC-05-verify-scorecard.drawio).
+Figure 19. UC-05 sequence: check the judge’s duty and open the submitted revision. [Open image](../diagrams/analysis/sequence/UC-05-verify-scorecard-p2.png).
 
 ![UC-05 sequence: Review signed evidence](../diagrams/analysis/sequence/UC-05-verify-scorecard-p3.png)
 
-Figure 20. UC-05 sequence: inspect the signed evidence and reconcile the recorded values. [Draw.io source](../diagrams/analysis/sequence/UC-05-verify-scorecard.drawio).
+Figure 20. UC-05 sequence: inspect the signed evidence and reconcile the recorded values. [Open image](../diagrams/analysis/sequence/UC-05-verify-scorecard-p3.png).
 
 ![UC-05 sequence: Record disposition](../diagrams/analysis/sequence/UC-05-verify-scorecard-p4.png)
 
-Figure 21. UC-05 sequence: verify, return, rescore or hold the card. [Draw.io source](../diagrams/analysis/sequence/UC-05-verify-scorecard.drawio).
+Figure 21. UC-05 sequence: verify, return, rescore or hold the card. [Open image](../diagrams/analysis/sequence/UC-05-verify-scorecard-p4.png).
 
 ![UC-05 communication: Verify scorecard](../diagrams/analysis/communication/UC-05-verify-scorecard.png)
 
-Figure 22. UC-05 communication: Verify scorecard. [Draw.io source](../diagrams/analysis/communication/UC-05-verify-scorecard.drawio).
+Figure 22. UC-05 communication: Verify scorecard. [Open image](../diagrams/analysis/communication/UC-05-verify-scorecard.png).
 
 ### UC-06 Finalize qualification result
 
@@ -194,11 +194,11 @@ Every required entry needs a verified card or an official disposition, including
 
 ![UC-06 sequence: Finalize qualification result](../diagrams/analysis/sequence/UC-06-finalize-qualification-result.png)
 
-Figure 23. UC-06 sequence: Finalize qualification result. [Draw.io source](../diagrams/analysis/sequence/UC-06-finalize-qualification-result.drawio).
+Figure 23. UC-06 sequence: Finalize qualification result. [Open image](../diagrams/analysis/sequence/UC-06-finalize-qualification-result.png).
 
 ![UC-06 communication: Finalize qualification result](../diagrams/analysis/communication/UC-06-finalize-qualification-result.png)
 
-Figure 24. UC-06 communication: Finalize qualification result. [Draw.io source](../diagrams/analysis/communication/UC-06-finalize-qualification-result.drawio).
+Figure 24. UC-06 communication: Finalize qualification result. [Open image](../diagrams/analysis/communication/UC-06-finalize-qualification-result.png).
 
 ### UC-07 Finalize match result
 
@@ -206,11 +206,11 @@ A numbered forfeit, no-show or DSQ needs no verified card; otherwise both cards 
 
 ![UC-07 sequence: Finalize match result](../diagrams/analysis/sequence/UC-07-finalize-match-result.png)
 
-Figure 25. UC-07 sequence: Finalize match result. [Draw.io source](../diagrams/analysis/sequence/UC-07-finalize-match-result.drawio).
+Figure 25. UC-07 sequence: Finalize match result. [Open image](../diagrams/analysis/sequence/UC-07-finalize-match-result.png).
 
 ![UC-07 communication: Finalize match result](../diagrams/analysis/communication/UC-07-finalize-match-result.png)
 
-Figure 26. UC-07 communication: Finalize match result. [Draw.io source](../diagrams/analysis/communication/UC-07-finalize-match-result.drawio).
+Figure 26. UC-07 communication: Finalize match result. [Open image](../diagrams/analysis/communication/UC-07-finalize-match-result.png).
 
 ### UC-08 Amend verified result
 
@@ -218,11 +218,11 @@ A3 previews a documented correction before deciding. Cancellation changes nothin
 
 ![UC-08 sequence: Amend verified result](../diagrams/analysis/sequence/UC-08-amend-verified-result.png)
 
-Figure 27. UC-08 sequence: Amend verified result. [Draw.io source](../diagrams/analysis/sequence/UC-08-amend-verified-result.drawio).
+Figure 27. UC-08 sequence: Amend verified result. [Open image](../diagrams/analysis/sequence/UC-08-amend-verified-result.png).
 
 ![UC-08 communication: Amend verified result](../diagrams/analysis/communication/UC-08-amend-verified-result.png)
 
-Figure 28. UC-08 communication: Amend verified result. [Draw.io source](../diagrams/analysis/communication/UC-08-amend-verified-result.drawio).
+Figure 28. UC-08 communication: Amend verified result. [Open image](../diagrams/analysis/communication/UC-08-amend-verified-result.png).
 
 ### UC-09 Publish official results
 
@@ -230,11 +230,11 @@ At preview and release the server checks that qualification is final, contested 
 
 ![UC-09 sequence: Publish official results](../diagrams/analysis/sequence/UC-09-publish-official-results.png)
 
-Figure 29. UC-09 sequence: Publish official results. [Draw.io source](../diagrams/analysis/sequence/UC-09-publish-official-results.drawio).
+Figure 29. UC-09 sequence: Publish official results. [Open image](../diagrams/analysis/sequence/UC-09-publish-official-results.png).
 
 ![UC-09 communication: Publish official results](../diagrams/analysis/communication/UC-09-publish-official-results.png)
 
-Figure 30. UC-09 communication: Publish official results. [Draw.io source](../diagrams/analysis/communication/UC-09-publish-official-results.drawio).
+Figure 30. UC-09 communication: Publish official results. [Open image](../diagrams/analysis/communication/UC-09-publish-official-results.png).
 
 ### UC-10 Look up published results
 
@@ -242,11 +242,11 @@ A1 selects a numbered edition. A download combines its frozen snapshot with its 
 
 ![UC-10 sequence: Look up published results](../diagrams/analysis/sequence/UC-10-look-up-published-results.png)
 
-Figure 31. UC-10 sequence: Look up published results. [Draw.io source](../diagrams/analysis/sequence/UC-10-look-up-published-results.drawio).
+Figure 31. UC-10 sequence: Look up published results. [Open image](../diagrams/analysis/sequence/UC-10-look-up-published-results.png).
 
 ![UC-10 communication: Look up published results](../diagrams/analysis/communication/UC-10-look-up-published-results.png)
 
-Figure 32. UC-10 communication: Look up published results. [Draw.io source](../diagrams/analysis/communication/UC-10-look-up-published-results.drawio).
+Figure 32. UC-10 communication: Look up published results. [Open image](../diagrams/analysis/communication/UC-10-look-up-published-results.png).
 
 ### UC-11 Confirm team lineup
 
@@ -254,11 +254,11 @@ The qualification seed and its contributors do not change. A substitution is mea
 
 ![UC-11 sequence: Confirm team lineup](../diagrams/analysis/sequence/UC-11-confirm-team-lineup.png)
 
-Figure 33. UC-11 sequence: Confirm team lineup. [Draw.io source](../diagrams/analysis/sequence/UC-11-confirm-team-lineup.drawio).
+Figure 33. UC-11 sequence: Confirm team lineup. [Open image](../diagrams/analysis/sequence/UC-11-confirm-team-lineup.png).
 
 ![UC-11 communication: Confirm team lineup](../diagrams/analysis/communication/UC-11-confirm-team-lineup.png)
 
-Figure 34. UC-11 communication: Confirm team lineup. [Draw.io source](../diagrams/analysis/communication/UC-11-confirm-team-lineup.drawio).
+Figure 34. UC-11 communication: Confirm team lineup. [Open image](../diagrams/analysis/communication/UC-11-confirm-team-lineup.png).
 
 ## 4. State-dependent control
 
@@ -268,7 +268,7 @@ A failed guard leaves the state unchanged.
 
 ![ScorecardControl lifecycle](../diagrams/analysis/state/scorecard.png)
 
-Figure 35. ScorecardControl lifecycle. [Draw.io source](../diagrams/analysis/state/scorecard.drawio).
+Figure 35. ScorecardControl lifecycle. [Open image](../diagrams/analysis/state/scorecard.png).
 
 | From | Trigger and guard | Destination and effect |
 |---|---|---|
@@ -286,7 +286,7 @@ Figure 35. ScorecardControl lifecycle. [Draw.io source](../diagrams/analysis/sta
 
 ![MatchControl lifecycle](../diagrams/analysis/state/match.png)
 
-Figure 36. MatchControl lifecycle. [Draw.io source](../diagrams/analysis/state/match.drawio).
+Figure 36. MatchControl lifecycle. [Open image](../diagrams/analysis/state/match.png).
 
 | From | Trigger and guard | Destination and effect |
 |---|---|---|
@@ -306,7 +306,7 @@ Figure 36. MatchControl lifecycle. [Draw.io source](../diagrams/analysis/state/m
 
 ![RankingControl lifecycle](../diagrams/analysis/state/qualification-ranking.png)
 
-Figure 37. RankingControl lifecycle. [Draw.io source](../diagrams/analysis/state/qualification-ranking.drawio).
+Figure 37. RankingControl lifecycle. [Open image](../diagrams/analysis/state/qualification-ranking.png).
 
 | From | Trigger and guard | Destination and effect |
 |---|---|---|
@@ -322,7 +322,7 @@ Figure 37. RankingControl lifecycle. [Draw.io source](../diagrams/analysis/state
 
 ![EditionControl lifecycle](../diagrams/analysis/state/result-edition.png)
 
-Figure 38. EditionControl lifecycle. [Draw.io source](../diagrams/analysis/state/result-edition.drawio).
+Figure 38. EditionControl lifecycle. [Open image](../diagrams/analysis/state/result-edition.png).
 
 | From | Trigger and guard | Destination and effect |
 |---|---|---|

@@ -43,7 +43,7 @@ Only A1, A2 and A3 operate the application.
 
 ![Activity diagram showing how the officer, scorekeeper and judge prepare and finalize results](../diagrams/requirements/business-process-p1.png)
 
-Figure 1. Competition day. [Diagram source, page 1](../diagrams/requirements/business-process.drawio)
+Figure 1. Competition day. [Open image](../diagrams/requirements/business-process-p1.png)
 
 5. The officer previews the results for an event or round. Qualification in scope must be final, every contested match final and every bye recorded. The officer then issues a numbered edition and can retrieve it for an authorized recipient.
 6. A judge may approve a report-backed correction after reviewing the affected rankings, team seeds, completed matches and editions. The affected current edition becomes under amendment, and after re-finalization the officer can issue a replacement without rewriting the earlier snapshot.
@@ -51,7 +51,7 @@ Figure 1. Competition day. [Diagram source, page 1](../diagrams/requirements/bus
 
 ![Activity diagram for correction, reissue, edition lookup and two-paper reconciliation](../diagrams/requirements/business-process-p2.png)
 
-Figure 2. Amendment and publication. [Diagram source, page 2](../diagrams/requirements/business-process.drawio)
+Figure 2. Amendment and publication. [Open image](../diagrams/requirements/business-process-p2.png)
 
 ## Business requirements
 

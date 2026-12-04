@@ -154,23 +154,38 @@ def sm_edition():
 
 
 def control_tree():
-    p = Page("Control classes by COMET category", 940, 325)
-    p.vertex("Control classes by COMET category", 20, 6, 890, 30, TITLE, kind='title')
-    groups = [
-        (20, "Coordinators", "coordinator", [
-            ("EventConfigCoordinator", "UC-01"), ("EntryCoordinator", "UC-02"),
-            ("ScorecardSetupCoordinator", "UC-03"), ("AmendmentCoordinator", "UC-08"),
-            ("LookupCoordinator", "UC-10"), ("LineupCoordinator", "UC-11")]),
-        (480, "State-dependent controls", "state dependent control", [
-            ("ScorecardControl", "UC-04, UC-05"), ("RankingControl", "UC-06"),
-            ("MatchControl", "UC-07"), ("EditionControl", "UC-09")])]
-    for x, heading, stereotype, classes in groups:
-        p.vertex(heading, x, 53, 438, 34, "align=left;spacingLeft=10;fontSize=14;fontStyle=1;"
-                 "fillColor=#dcebe5;strokeColor=#9eb4ab;", kind="shape")
-        for i, (name, ucs) in enumerate(classes):
-            p.vertex(f"«{stereotype}»<br><b>{name}</b><br>{ucs}",
-                     x + (i % 2) * 224, 103 + (i // 2) * 70, 214, 56,
-                     "fontSize=12;", kind="class", meta=dict(name=name, stereotype=stereotype, body=ucs))
+    """COMET classification tree: control and application-logic classes taken from the interactions."""
+    from build_sequences import SEQ
+    tree = [("control", ["coordinator", "state dependent control"]),
+            ("application logic", ["business logic", "algorithm"])]
+    members = {}
+    for uc, (_, parts, _) in sorted(SEQ.items()):
+        for _, name, stereo in parts:
+            members.setdefault(stereo, {}).setdefault(name, []).append(uc)
+    col, w, leaf_h, gap = 270, 250, 44, 10
+    tallest = max(len(members[c]) for _, cats in tree for c in cats)
+    p = Page("Control class hierarchy", 4 * col + 20, 330 + tallest * (leaf_h + gap))
+    p.vertex("Classification of control and application-logic classes", 20, 6, 4 * col - 20, 30, TITLE, kind='title')
+    line = "endArrow=none;edgeStyle=orthogonalEdgeStyle;rounded=0;"
+    head = "fontStyle=1;fillColor=#dcebe5;strokeColor=#9eb4ab;"
+    p.vertex("<b>Control and application-logic classes</b>", 2 * col - 140 + 10, 50, 280, 50, head, cid="root", kind="shape")
+    i = 0
+    for top, cats in tree:
+        tx = i * col + 20 + col - w // 2
+        p.vertex(f"«{top}»", tx, 140, w, 40, head, cid=top, kind="shape")
+        p.edge("", line + "exitX=0.5;exitY=1;entryX=0.5;entryY=0;", source="root", target=top, kind="line")
+        for cat in cats:
+            x = i * col + 20
+            p.vertex(f"«{cat}»", x, 225, w, 40, head, cid=cat, kind="shape")
+            p.edge("", line, source=top, target=cat, kind="line")
+            for j, (name, ucs) in enumerate(sorted(members[cat].items())):
+                y = 290 + j * (leaf_h + gap)
+                cid = f"{cat}-{name}"
+                p.vertex(f"<b>{name}</b><br>{', '.join(ucs)}", x + 40, y, w - 40, leaf_h, "fontSize=12;",
+                         cid=cid, kind="class", meta=dict(name=name, stereotype=cat, body=', '.join(ucs)))
+                p.edge("", line + "exitX=0.08;exitY=1;entryX=0;entryY=0.5;", source=cat, target=cid,
+                       points=[(x + 20, y + leaf_h / 2)], kind="line")
+            i += 1
     return p
 
 

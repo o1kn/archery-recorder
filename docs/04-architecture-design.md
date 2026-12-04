@@ -10,7 +10,7 @@ Figure 2 groups actor-facing screens into one browser application, the coordinat
 
 ![Integrated communication by subsystem](../diagrams/design/integrated-communication-p1.png)
 
-Figure 1a. Subsystem links and their use cases. [Draw.io source for Figures 1a–1e](../diagrams/design/integrated-communication.drawio).
+Figure 1a. Subsystem links and their use cases. [Open image](../diagrams/design/integrated-communication-p1.png).
 
 ![Setup collaborations](../diagrams/design/integrated-communication-p2.png)
 
@@ -30,7 +30,7 @@ Figure 1e. Amendment, publication and lookup (UC-08–10).
 
 ![Preliminary architecture derived from shared participants](../diagrams/design/preliminary-architecture.png)
 
-Figure 2. Preliminary architecture derived from shared participants. [Draw.io source](../diagrams/design/preliminary-architecture.drawio).
+Figure 2. Preliminary architecture derived from shared participants. [Open image](../diagrams/design/preliminary-architecture.png).
 
 ## 2. Design decisions and transformations
 
@@ -62,7 +62,7 @@ Figure 2. Preliminary architecture derived from shared participants. [Draw.io so
 
 ![Improved architecture with guarded writes and atomic release](../diagrams/design/improved-architecture.png)
 
-Figure 3. Improved architecture with guarded writes and atomic release. [Draw.io source](../diagrams/design/improved-architecture.drawio).
+Figure 3. Improved architecture with guarded writes and atomic release. [Open image](../diagrams/design/improved-architecture.png).
 
 ## 4. Architecture views
 
@@ -72,23 +72,23 @@ Views require session, command and edition-read contracts. Application services 
 
 ![Logical component dependencies](../diagrams/design/components.png)
 
-Figure 4. Logical component dependencies. [Draw.io source](../diagrams/design/components.drawio).
+Figure 4. Logical component dependencies. [Open image](../diagrams/design/components.png).
 
 ![Logical packages and their member classes](../diagrams/design/packages.png)
 
-Figure 5. Package diagram for the ARS system. [Draw.io source](../diagrams/design/packages.drawio).
+Figure 5. Package diagram for the ARS system. [Open image](../diagrams/design/packages.png).
 
 ![Domain entities](../diagrams/design/design-classes-p1.png)
 
-Figure 6. Domain entities. [Draw.io source](../diagrams/design/design-classes.drawio).
+Figure 6. Domain entities. [Open image](../diagrams/design/design-classes-p1.png).
 
 ![Controls and calculation policies](../diagrams/design/design-classes-p2.png)
 
-Figure 7. Controls and calculation policies. [Draw.io source](../diagrams/design/design-classes.drawio).
+Figure 7. Controls and calculation policies. [Open image](../diagrams/design/design-classes-p2.png).
 
 ![Boundaries and interfaces](../diagrams/design/design-classes-p3.png)
 
-Figure 8. Boundaries and interfaces. [Draw.io source](../diagrams/design/design-classes.drawio).
+Figure 8. Boundaries and interfaces. [Open image](../diagrams/design/design-classes-p3.png).
 
 ### Dynamic view
 
@@ -100,7 +100,7 @@ Figure 9 places the browser, application server and database server. Only the ap
 
 ![Browser, application server and database server](../diagrams/design/deployment.png)
 
-Figure 9. Browser, application server and database server. [Draw.io source](../diagrams/design/deployment.drawio).
+Figure 9. Browser, application server and database server. [Open image](../diagrams/design/deployment.png).
 
 ## 5. Detailed class specifications
 
@@ -215,7 +215,7 @@ Figure 10 shows how a ranking refers to one card revision and a match side to on
 
 ![Selected PostgreSQL tables, keys and constraints](../diagrams/design/database-schema.png)
 
-Figure 10. Selected PostgreSQL tables, keys and constraints. [Draw.io source](../diagrams/design/database-schema.drawio).
+Figure 10. Selected PostgreSQL tables, keys and constraints. [Open image](../diagrams/design/database-schema.png).
 
 | Tables | Keys and integrity boundary |
 |---|---|
