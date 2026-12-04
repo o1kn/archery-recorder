@@ -1,0 +1,89 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" agent="Archery Recorder" compressed="false">
+  <diagram id="page-1" name="EditionControl statechart">
+    <mxGraphModel grid="0" gridSize="10" guides="1" connect="1" page="1" pageScale="1" pageWidth="1510" pageHeight="480" background="#ffffff" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="v1" value="Result edition: statechart of «state dependent control» EditionControl (UC-08, UC-09, UC-10)" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=text;strokeColor=none;fillColor=none;align=left;spacing=0;fontSize=16;fontStyle=1;text;html=1;fontSize=15;fontStyle=1;align=left;verticalAlign=middle;fontColor=#253d38;fontFamily=Segoe UI;" parent="1" vertex="1">
+          <mxGeometry x="20" y="6" width="1100" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="i" value="" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=ellipse;perimeter=ellipsePerimeter;aspect=fixed;fillColor=#253d38;" parent="1" vertex="1">
+          <mxGeometry x="20" y="127" width="22" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="un" value="&lt;b&gt;Unissued&lt;/b&gt;&lt;br&gt;no edition for this request" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=18;" parent="1" vertex="1">
+          <mxGeometry x="85" y="109" width="140" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="c" value="" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=rhombus;perimeter=rhombusPerimeter;rhombus;fillColor=#ffffff;strokeColor=#253d38;" parent="1" vertex="1">
+          <mxGeometry x="405" y="125" width="26" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="pv" value="&lt;b&gt;Preview&lt;/b&gt;&lt;br&gt;entry / build preview" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=18;" parent="1" vertex="1">
+          <mxGeometry x="690" y="109" width="170" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="pu" value="&lt;b&gt;Published&lt;/b&gt;&lt;br&gt;numbered immutable snapshot" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=18;" parent="1" vertex="1">
+          <mxGeometry x="1050" y="103" width="190" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="ua" value="&lt;b&gt;Under amendment&lt;/b&gt;&lt;br&gt;still the valid edition, labelled" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=18;" parent="1" vertex="1">
+          <mxGeometry x="1050" y="325" width="190" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="sp" value="&lt;b&gt;Superseded&lt;/b&gt;&lt;br&gt;kept for lookup" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=18;" parent="1" vertex="1">
+          <mxGeometry x="1320" y="225" width="170" height="58" as="geometry" />
+        </mxCell>
+        <mxCell id="f" value="" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=endState;aspect=fixed;fillColor=#253d38;" parent="1" vertex="1">
+          <mxGeometry x="762" y="330" width="26" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="v12" value="UC-10 shows the version and state label for Published, Under amendment and Superseded editions only." style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=note;size=12;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;spacingRight=10;fillColor=#fff8e6;strokeColor=#b08a3e;fontSize=10;shape=note;whiteSpace=wrap;html=1;size=10;fontSize=10;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;fillColor=#fff8e6;strokeColor=#b08a3e;fontFamily=Segoe UI;" parent="1" vertex="1">
+          <mxGeometry x="1045" y="418" width="445" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;" source="i" target="un">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" parent="1" edge="1" value="publishRequest" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;verticalAlign=bottom;" source="un" target="c">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" parent="1" edge="1" value="[qualification finalized,&lt;br&gt;contested matches finalized,&lt;br&gt;byes recorded]" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;" source="c" target="pv">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" parent="1" edge="1" value="[else] / list blockers" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;exitX=0.5;exitY=1;entryX=0.76;entryY=1;" source="c" target="un">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="418" y="237" />
+              <mxPoint x="191" y="237" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e6" parent="1" edge="1" value="issue [scope and versions current]&lt;br&gt;/ save edition; supersede predecessor" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;" source="pv" target="pu">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" parent="1" edge="1" value="stale preview or release failed&lt;br&gt;/ discard preview; keep prior edition" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;exitX=0.2;exitY=1;entryX=0.25;entryY=1;" source="pv" target="un">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="724" y="290" />
+              <mxPoint x="120" y="290" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e8" parent="1" edge="1" value="cancel" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;" source="pv" target="f">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e9" parent="1" edge="1" value="amendmentApproved (UC-08)" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;" source="pu" target="ua">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e10" parent="1" edge="1" value="new edition issued&lt;br&gt;[same scope]" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;" source="pu" target="sp">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1405" y="138" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e11" parent="1" edge="1" value="new edition issued&lt;br&gt;[same scope]" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;" source="ua" target="sp">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1405" y="354" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

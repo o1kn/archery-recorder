@@ -1,0 +1,218 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" agent="Archery Recorder" compressed="false">
+  <diagram id="page-1" name="UC-02 communication">
+    <mxGraphModel grid="0" gridSize="10" guides="1" connect="1" page="1" pageScale="1" pageWidth="2022" pageHeight="713.0" background="#ffffff" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="v1" value="DYNAMIC ANALYSIS   /   COMMUNICATION" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=text;strokeColor=none;fillColor=none;align=left;spacing=0;text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;spacing=0;fontColor=#253d38;fontFamily=Segoe UI;fontSize=12;fontColor=#116958;fontStyle=1;" parent="1" vertex="1">
+          <mxGeometry x="32" y="12" width="1310" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="v2" value="&lt;b&gt;UC-02  Record Entries&lt;/b&gt;" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=text;strokeColor=none;fillColor=none;align=left;spacing=0;fontSize=16;fontStyle=1;text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;spacing=0;fontColor=#253d38;fontFamily=Segoe UI;fontSize=23;" parent="1" vertex="1">
+          <mxGeometry x="32" y="34" width="1310" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="v3" value="Read by sequence number. Arrows point to receivers. The guard key includes enclosing conditions." style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=text;strokeColor=none;fillColor=none;align=left;spacing=0;text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;spacing=0;fontColor=#253d38;fontFamily=Segoe UI;fontSize=13;" parent="1" vertex="1">
+          <mxGeometry x="32" y="70" width="1310" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="a1" value="&lt;small&gt;«actor»&lt;/small&gt;&lt;br&gt;&lt;b&gt;&lt;u&gt;:Results Officer&lt;/u&gt;&lt;/b&gt;" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=0;rounded=0;html=1;whiteSpace=wrap;fontSize=13;fontColor=#253d38;strokeWidth=1;spacing=2;fontFamily=Segoe UI;fillColor=#e9edf5;strokeColor=#74978a;" parent="1" vertex="1">
+          <mxGeometry x="32" y="287.0" width="200" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="ui" value="&lt;small&gt;«user interaction»&lt;/small&gt;&lt;br&gt;&lt;b&gt;&lt;u&gt;:EntryListUI&lt;/u&gt;&lt;/b&gt;" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=0;rounded=0;html=1;whiteSpace=wrap;fontSize=13;fontColor=#253d38;strokeWidth=1;spacing=2;fontFamily=Segoe UI;fillColor=#e8f2ff;strokeColor=#74978a;" parent="1" vertex="1">
+          <mxGeometry x="618" y="287.0" width="200" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="file" value="&lt;small&gt;«input file boundary»&lt;/small&gt;&lt;br&gt;&lt;b&gt;&lt;u&gt;:EntryFileReader&lt;/u&gt;&lt;/b&gt;" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=0;rounded=0;html=1;whiteSpace=wrap;fontSize=13;fontColor=#253d38;strokeWidth=1;spacing=2;fontFamily=Segoe UI;fillColor=#f0f5f2;strokeColor=#74978a;" parent="1" vertex="1">
+          <mxGeometry x="1204" y="173.0" width="200" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="co" value="&lt;small&gt;«coordinator»&lt;/small&gt;&lt;br&gt;&lt;b&gt;&lt;u&gt;:EntryCoordinator&lt;/u&gt;&lt;/b&gt;" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=0;rounded=0;html=1;whiteSpace=wrap;fontSize=13;fontColor=#253d38;strokeWidth=1;spacing=2;fontFamily=Segoe UI;fillColor=#dbf1e8;strokeColor=#74978a;" parent="1" vertex="1">
+          <mxGeometry x="1204" y="287.0" width="200" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="val" value="&lt;small&gt;«business logic»&lt;/small&gt;&lt;br&gt;&lt;b&gt;&lt;u&gt;:EntryValidator&lt;/u&gt;&lt;/b&gt;" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=0;rounded=0;html=1;whiteSpace=wrap;fontSize=13;fontColor=#253d38;strokeWidth=1;spacing=2;fontFamily=Segoe UI;fillColor=#f0f5f2;strokeColor=#74978a;" parent="1" vertex="1">
+          <mxGeometry x="1790" y="149.0" width="200" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="ath" value="&lt;small&gt;«entity»&lt;/small&gt;&lt;br&gt;&lt;b&gt;&lt;u&gt;:Athlete&lt;/u&gt;&lt;/b&gt;" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=0;rounded=0;html=1;whiteSpace=wrap;fontSize=13;fontColor=#253d38;strokeWidth=1;spacing=2;fontFamily=Segoe UI;fillColor=#fff4d8;strokeColor=#74978a;" parent="1" vertex="1">
+          <mxGeometry x="1790" y="221.0" width="200" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="en" value="&lt;small&gt;«entity»&lt;/small&gt;&lt;br&gt;&lt;b&gt;&lt;u&gt;:Entry&lt;/u&gt;&lt;/b&gt;" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=0;rounded=0;html=1;whiteSpace=wrap;fontSize=13;fontColor=#253d38;strokeWidth=1;spacing=2;fontFamily=Segoe UI;fillColor=#fff4d8;strokeColor=#74978a;" parent="1" vertex="1">
+          <mxGeometry x="1790" y="333.0" width="200" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="audit" value="&lt;small&gt;«entity»&lt;/small&gt;&lt;br&gt;&lt;b&gt;&lt;u&gt;:AuditEntry&lt;/u&gt;&lt;/b&gt;" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=0;rounded=0;html=1;whiteSpace=wrap;fontSize=13;fontColor=#253d38;strokeWidth=1;spacing=2;fontFamily=Segoe UI;fillColor=#fff4d8;strokeColor=#74978a;" parent="1" vertex="1">
+          <mxGeometry x="1790" y="425.0" width="200" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="v11" value="&lt;b&gt;Guard key&lt;/b&gt;&lt;br&gt;[G1]  register athletes&lt;br&gt;[G2]  within [G1]: file upload&lt;br&gt;[G3]  within [G1]: manual entry&lt;br&gt;[G4]  within [G1]: row format error&lt;br&gt;[G5]  within [G1]: athlete already has an entry in this event&lt;br&gt;[G6]  within [G1]: same name, different athlete ID&lt;br&gt;[G7]  within [G1]: delegation meets team makeup (BR-03); otherwise no team entry&lt;br&gt;[G8]  withdraw an athlete with an existing card" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=note;size=12;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;spacingRight=10;fillColor=#fff8e6;strokeColor=#b08a3e;fontSize=10;fontSize=13;spacingLeft=10;spacingTop=6;whiteSpace=nowrap;" parent="1" vertex="1">
+          <mxGeometry x="32" y="507.0" width="680" height="182" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=none;html=1;rounded=0;endArrow=none;startArrow=none;fontSize=12;fontStyle=1;fontColor=#116958;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;edgeStyle=none;strokeColor=#69877d;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;" source="a1" target="ui">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4.1" parent="e4" vertex="1" connectable="0" value="&lt;b&gt;→ 1&lt;/b&gt;: Select event" style="edgeLabel;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontSize=13;fontFamily=Segoe UI;fontColor=#253d38;">
+          <mxGeometry x="0.0" relative="1" width="310" height="20" as="geometry">
+            <mxPoint x="-155.0" y="-139" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e4.2" parent="e4" vertex="1" connectable="0" value="&lt;b&gt;→ 2&lt;/b&gt; [G2]: Upload entry file" style="edgeLabel;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontSize=13;fontFamily=Segoe UI;fontColor=#253d38;">
+          <mxGeometry x="0.0" relative="1" width="310" height="20" as="geometry">
+            <mxPoint x="-155.0" y="-119" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e4.6" parent="e4" vertex="1" connectable="0" value="&lt;b&gt;→ 6&lt;/b&gt; [G3]: Type ID, name, gender, delegation&lt;br&gt;and bow class" style="edgeLabel;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontSize=13;fontFamily=Segoe UI;fontColor=#253d38;">
+          <mxGeometry x="0.0" relative="1" width="310" height="37" as="geometry">
+            <mxPoint x="-155.0" y="-99" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e4.11" parent="e4" vertex="1" connectable="0" value="&lt;b&gt;← 11&lt;/b&gt; [G1]: return Valid list with flagged&lt;br&gt;rows" style="edgeLabel;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontSize=13;fontFamily=Segoe UI;fontColor=#253d38;">
+          <mxGeometry x="0.0" relative="1" width="310" height="37" as="geometry">
+            <mxPoint x="-155.0" y="-62" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e4.12" parent="e4" vertex="1" connectable="0" value="&lt;b&gt;→ 12&lt;/b&gt; [G4]: Fix row or drop row" style="edgeLabel;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontSize=13;fontFamily=Segoe UI;fontColor=#253d38;">
+          <mxGeometry x="0.0" relative="1" width="310" height="20" as="geometry">
+            <mxPoint x="-155.0" y="-25" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e4.13" parent="e4" vertex="1" connectable="0" value="&lt;b&gt;← 13&lt;/b&gt; [G5]: return Row blocked" style="edgeLabel;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontSize=13;fontFamily=Segoe UI;fontColor=#253d38;">
+          <mxGeometry x="0.0" relative="1" width="310" height="20" as="geometry">
+            <mxPoint x="-155.0" y="5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e4.14" parent="e4" vertex="1" connectable="0" value="&lt;b&gt;→ 14&lt;/b&gt; [G6]: Confirm both athletes" style="edgeLabel;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontSize=13;fontFamily=Segoe UI;fontColor=#253d38;">
+          <mxGeometry x="0.0" relative="1" width="310" height="20" as="geometry">
+            <mxPoint x="-155.0" y="25" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e4.15" parent="e4" vertex="1" connectable="0" value="&lt;b&gt;→ 15&lt;/b&gt; [G1]: Save" style="edgeLabel;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontSize=13;fontFamily=Segoe UI;fontColor=#253d38;">
+          <mxGeometry x="0.0" relative="1" width="310" height="20" as="geometry">
+            <mxPoint x="-155.0" y="45" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e4.22" parent="e4" vertex="1" connectable="0" value="&lt;b&gt;← 22&lt;/b&gt; [G1]: return Confirmation" style="edgeLabel;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontSize=13;fontFamily=Segoe UI;fontColor=#253d38;">
+          <mxGeometry x="0.0" relative="1" width="310" height="20" as="geometry">
+            <mxPoint x="-155.0" y="65" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e4.23" parent="e4" vertex="1" connectable="0" value="&lt;b&gt;→ 23&lt;/b&gt; [G8]: Withdraw athlete" style="edgeLabel;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontSize=13;fontFamily=Segoe UI;fontColor=#253d38;">
+          <mxGeometry x="0.0" relative="1" width="310" height="20" as="geometry">
+            <mxPoint x="-155.0" y="85" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e5" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=none;html=1;rounded=0;endArrow=none;startArrow=none;fontSize=12;fontStyle=1;fontColor=#116958;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;edgeStyle=none;strokeColor=#69877d;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;" source="ui" target="co">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5.3" parent="e5" vertex="1" connectable="0" value="&lt;b&gt;→ 3&lt;/b&gt; [G2]: Submit uploaded file reference" style="edgeLabel;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontSize=13;fontFamily=Segoe UI;fontColor=#253d38;">
+          <mxGeometry x="0.0" relative="1" width="310" height="20" as="geometry">
+            <mxPoint x="-155.0" y="-65" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e5.7" parent="e5" vertex="1" connectable="0" value="&lt;b&gt;→ 7&lt;/b&gt; [G3]: Submit manually entered rows" style="edgeLabel;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontSize=13;fontFamily=Segoe UI;fontColor=#253d38;">
+          <mxGeometry x="0.0" relative="1" width="310" height="20" as="geometry">
+            <mxPoint x="-155.0" y="-45" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e5.10" parent="e5" vertex="1" connectable="0" value="&lt;b&gt;← 10&lt;/b&gt; [G1]: return Check result" style="edgeLabel;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontSize=13;fontFamily=Segoe UI;fontColor=#253d38;">
+          <mxGeometry x="0.0" relative="1" width="310" height="20" as="geometry">
+            <mxPoint x="-155.0" y="-25" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e5.16" parent="e5" vertex="1" connectable="0" value="&lt;b&gt;→ 16&lt;/b&gt; [G1]: Save valid, confirmed rows only" style="edgeLabel;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontSize=13;fontFamily=Segoe UI;fontColor=#253d38;">
+          <mxGeometry x="0.0" relative="1" width="310" height="20" as="geometry">
+            <mxPoint x="-155.0" y="5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e5.21" parent="e5" vertex="1" connectable="0" value="&lt;b&gt;← 21&lt;/b&gt; [G1]: return Entries saved" style="edgeLabel;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontSize=13;fontFamily=Segoe UI;fontColor=#253d38;">
+          <mxGeometry x="0.0" relative="1" width="310" height="20" as="geometry">
+            <mxPoint x="-155.0" y="25" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e5.24" parent="e5" vertex="1" connectable="0" value="&lt;b&gt;→ 24&lt;/b&gt; [G8]: Withdraw entry" style="edgeLabel;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontSize=13;fontFamily=Segoe UI;fontColor=#253d38;">
+          <mxGeometry x="0.0" relative="1" width="310" height="20" as="geometry">
+            <mxPoint x="-155.0" y="45" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e6" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=none;html=1;rounded=0;endArrow=none;startArrow=none;fontSize=12;fontStyle=1;fontColor=#116958;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;edgeStyle=none;strokeColor=#69877d;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;" source="co" target="file">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1436" y="196.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e6.4" parent="e6" vertex="1" connectable="0" value="&lt;b&gt;→ 4&lt;/b&gt; [G2]: Parse supplied file" style="edgeLabel;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontSize=13;fontFamily=Segoe UI;fontColor=#253d38;">
+          <mxGeometry x="0.3379110334283666" relative="1" width="310" height="20" as="geometry">
+            <mxPoint x="-155.0" y="-62" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e6.5" parent="e6" vertex="1" connectable="0" value="&lt;b&gt;← 5&lt;/b&gt; [G2]: return Rows (ID, name, gender,&lt;br&gt;delegation, bow class)" style="edgeLabel;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontSize=13;fontFamily=Segoe UI;fontColor=#253d38;">
+          <mxGeometry x="0.3379110334283666" relative="1" width="310" height="37" as="geometry">
+            <mxPoint x="-155.0" y="-42" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e7" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=none;html=1;rounded=0;endArrow=none;startArrow=none;fontSize=12;fontStyle=1;fontColor=#116958;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;edgeStyle=none;strokeColor=#69877d;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;" source="co" target="val">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1436" y="172.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e7.8" parent="e7" vertex="1" connectable="0" value="&lt;b&gt;→ 8&lt;/b&gt; [G1]: Validate (rows, event)" style="edgeLabel;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontSize=13;fontFamily=Segoe UI;fontColor=#253d38;">
+          <mxGeometry x="0.2858030106191496" relative="1" width="310" height="20" as="geometry">
+            <mxPoint x="-155.0" y="-62" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e7.9" parent="e7" vertex="1" connectable="0" value="&lt;b&gt;← 9&lt;/b&gt; [G1]: return Valid rows, errors,&lt;br&gt;warnings" style="edgeLabel;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontSize=13;fontFamily=Segoe UI;fontColor=#253d38;">
+          <mxGeometry x="0.2858030106191496" relative="1" width="310" height="37" as="geometry">
+            <mxPoint x="-155.0" y="-42" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e8" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=none;html=1;rounded=0;endArrow=none;startArrow=none;fontSize=12;fontStyle=1;fontColor=#116958;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;edgeStyle=none;strokeColor=#69877d;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;" source="co" target="ath">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1436" y="244.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e8.17" parent="e8" vertex="1" connectable="0" value="&lt;b&gt;→ 17&lt;/b&gt; [G1]: Find or create athlete (by ID)" style="edgeLabel;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontSize=13;fontFamily=Segoe UI;fontColor=#253d38;">
+          <mxGeometry x="0.17163623167675612" relative="1" width="310" height="20" as="geometry">
+            <mxPoint x="-155.0" y="-25" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e9" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=none;html=1;rounded=0;endArrow=none;startArrow=none;fontSize=12;fontStyle=1;fontColor=#116958;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;edgeStyle=none;strokeColor=#69877d;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;" source="co" target="en">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1436" y="356.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e9.18" parent="e9" vertex="1" connectable="0" value="&lt;b&gt;→ 18&lt;/b&gt; [G1]: Create individual entries" style="edgeLabel;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontSize=13;fontFamily=Segoe UI;fontColor=#253d38;">
+          <mxGeometry x="0.1366605456733614" relative="1" width="310" height="20" as="geometry">
+            <mxPoint x="-155.0" y="-65" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e9.19" parent="e9" vertex="1" connectable="0" value="&lt;b&gt;→ 19&lt;/b&gt; [G7]: Create team entry for delegation" style="edgeLabel;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontSize=13;fontFamily=Segoe UI;fontColor=#253d38;">
+          <mxGeometry x="0.1366605456733614" relative="1" width="310" height="20" as="geometry">
+            <mxPoint x="-155.0" y="-45" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e9.25" parent="e9" vertex="1" connectable="0" value="&lt;b&gt;→ 25&lt;/b&gt; [G8]: Mark withdrawn; retain scorecard" style="edgeLabel;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontSize=13;fontFamily=Segoe UI;fontColor=#253d38;">
+          <mxGeometry x="0.1366605456733614" relative="1" width="310" height="20" as="geometry">
+            <mxPoint x="-155.0" y="-25" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e10" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=none;html=1;rounded=0;endArrow=none;startArrow=none;fontSize=12;fontStyle=1;fontColor=#116958;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;edgeStyle=none;strokeColor=#69877d;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;" source="co" target="audit">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1436" y="448.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e10.20" parent="e10" vertex="1" connectable="0" value="&lt;b&gt;→ 20&lt;/b&gt; [G1]: Create entry for registration" style="edgeLabel;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontSize=13;fontFamily=Segoe UI;fontColor=#253d38;">
+          <mxGeometry x="0.2858030106191496" relative="1" width="310" height="20" as="geometry">
+            <mxPoint x="-155.0" y="-45" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e10.26" parent="e10" vertex="1" connectable="0" value="&lt;b&gt;→ 26&lt;/b&gt; [G8]: Create withdrawal entry" style="edgeLabel;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontSize=13;fontFamily=Segoe UI;fontColor=#253d38;">
+          <mxGeometry x="0.2858030106191496" relative="1" width="310" height="20" as="geometry">
+            <mxPoint x="-155.0" y="-25" as="offset" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

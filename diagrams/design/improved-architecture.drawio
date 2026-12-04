@@ -1,0 +1,80 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" agent="Archery Recorder" compressed="false">
+  <diagram id="page-1" name="Evaluated design">
+    <mxGraphModel grid="0" gridSize="10" guides="1" connect="1" page="1" pageScale="1" pageWidth="1170" pageHeight="720" background="#ffffff" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="v1" value="Improved architecture" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=text;strokeColor=none;fillColor=none;align=left;spacing=0;fontSize=16;fontStyle=1;text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;spacing=0;fontSize=25;fontColor=#253d38;fontStyle=1;fontFamily=Segoe UI;" parent="1" vertex="1">
+          <mxGeometry x="24" y="12" width="1122" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="v2" value="The server checks each request. A card write and an edition release use separate transactions." style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=text;strokeColor=none;fillColor=none;align=left;spacing=0;text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;spacing=0;fontSize=14;fontColor=#253d38;fontStyle=0;fontFamily=Segoe UI;" parent="1" vertex="1">
+          <mxGeometry x="24" y="52" width="1122" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="server" value="" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=0;rounded=0;dashed=1;fillColor=none;" parent="1" vertex="1">
+          <mxGeometry x="16" y="88" width="1140" height="610" as="geometry" />
+        </mxCell>
+        <mxCell id="v3" value="Application server" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=text;strokeColor=none;fillColor=none;align=left;spacing=0;text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;spacing=0;fontSize=14;fontColor=#253d38;fontStyle=1;fontFamily=Segoe UI;" parent="1" vertex="1">
+          <mxGeometry x="28" y="92" width="1116" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="txn" value="" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=0;rounded=0;dashed=1;fillColor=none;" parent="1" vertex="1">
+          <mxGeometry x="630" y="128" width="502" height="540" as="geometry" />
+        </mxCell>
+        <mxCell id="v4" value="Transaction boundary · one write command" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=text;strokeColor=none;fillColor=none;align=left;spacing=0;text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;spacing=0;fontSize=14;fontColor=#253d38;fontStyle=1;fontFamily=Segoe UI;" parent="1" vertex="1">
+          <mxGeometry x="642" y="132" width="478" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="gate" value="&lt;span style=&quot;font-size:11px;color:#116958&quot;&gt;&lt;b&gt;«application service»&lt;/b&gt;&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:17px&quot;&gt;&lt;b&gt;Request handling&lt;/b&gt;&lt;/span&gt;&lt;hr&gt;Authenticate the session.&lt;br&gt;Check role and assigned scope before dispatching commands or reads." style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=component;jettyWidth=10;jettyHeight=8;rounded=0;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=12;fontSize=13;fillColor=#f3f8f5;strokeColor=#253d38;fontFamily=Segoe UI;" parent="1" vertex="1">
+          <mxGeometry x="36" y="174" width="218" height="136" as="geometry" />
+        </mxCell>
+        <mxCell id="card" value="&lt;span style=&quot;font-size:11px;color:#116958&quot;&gt;&lt;b&gt;«control»&lt;/b&gt;&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:17px&quot;&gt;&lt;b&gt;ScorecardControl&lt;/b&gt;&lt;/span&gt;&lt;hr&gt;For review, require an assigned judge other than the enterer." style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=component;jettyWidth=10;jettyHeight=8;rounded=0;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=12;fontSize=13;fillColor=#f3f8f5;strokeColor=#253d38;fontFamily=Segoe UI;" parent="1" vertex="1">
+          <mxGeometry x="346" y="174" width="228" height="122" as="geometry" />
+        </mxCell>
+        <mxCell id="issue" value="&lt;span style=&quot;font-size:11px;color:#116958&quot;&gt;&lt;b&gt;«control»&lt;/b&gt;&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:17px&quot;&gt;&lt;b&gt;EditionControl&lt;/b&gt;&lt;/span&gt;&lt;hr&gt;Approve only an A1 preview pinned to its source revisions and base edition." style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=component;jettyWidth=10;jettyHeight=8;rounded=0;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=12;fontSize=13;fillColor=#f3f8f5;strokeColor=#253d38;fontFamily=Segoe UI;" parent="1" vertex="1">
+          <mxGeometry x="346" y="373" width="228" height="125" as="geometry" />
+        </mxCell>
+        <mxCell id="lookup" value="&lt;span style=&quot;font-size:11px;color:#116958&quot;&gt;&lt;b&gt;«coordinator»&lt;/b&gt;&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:17px&quot;&gt;&lt;b&gt;LookupCoordinator&lt;/b&gt;&lt;/span&gt;&lt;hr&gt;A1 only. Read released editions and serve the frozen snapshot." style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=component;jettyWidth=10;jettyHeight=8;rounded=0;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=12;fontSize=13;fillColor=#f3f8f5;strokeColor=#253d38;fontFamily=Segoe UI;" parent="1" vertex="1">
+          <mxGeometry x="36" y="398" width="218" height="122" as="geometry" />
+        </mxCell>
+        <mxCell id="writer" value="&lt;span style=&quot;font-size:11px;color:#116958&quot;&gt;&lt;b&gt;«file boundary»&lt;/b&gt;&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:17px&quot;&gt;&lt;b&gt;ResultExportWriter&lt;/b&gt;&lt;/span&gt;&lt;hr&gt;Prepare the PDF from the preview before taking the scope lock." style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=component;jettyWidth=10;jettyHeight=8;rounded=0;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=12;fontSize=13;fillColor=#edf4fa;strokeColor=#253d38;fontFamily=Segoe UI;" parent="1" vertex="1">
+          <mxGeometry x="346" y="559" width="228" height="106" as="geometry" />
+        </mxCell>
+        <mxCell id="cardlock" value="&lt;span style=&quot;font-size:11px;color:#116958&quot;&gt;&lt;b&gt;«persistence»&lt;/b&gt;&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:17px&quot;&gt;&lt;b&gt;Card lock&lt;/b&gt;&lt;/span&gt;&lt;hr&gt;Lock the card. Recheck duty, authorship, state and expected revision; append the new revision." style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=component;jettyWidth=10;jettyHeight=8;rounded=0;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=12;fontSize=13;fillColor=#fff4d9;strokeColor=#253d38;fontFamily=Segoe UI;" parent="1" vertex="1">
+          <mxGeometry x="650" y="174" width="222" height="147" as="geometry" />
+        </mxCell>
+        <mxCell id="scopelock" value="&lt;span style=&quot;font-size:11px;color:#116958&quot;&gt;&lt;b&gt;«persistence»&lt;/b&gt;&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:17px&quot;&gt;&lt;b&gt;Publication scope lock&lt;/b&gt;&lt;/span&gt;&lt;hr&gt;Lock the scope. Recheck eligibility, source revisions and base edition. Supersede the predecessor, then insert the snapshot and prepared PDF." style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=component;jettyWidth=10;jettyHeight=8;rounded=0;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=12;fontSize=13;fillColor=#fff4d9;strokeColor=#253d38;fontFamily=Segoe UI;" parent="1" vertex="1">
+          <mxGeometry x="650" y="373" width="222" height="178" as="geometry" />
+        </mxCell>
+        <mxCell id="audit" value="&lt;span style=&quot;font-size:11px;color:#116958&quot;&gt;&lt;b&gt;«persistence»&lt;/b&gt;&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:17px&quot;&gt;&lt;b&gt;AuditEntry&lt;/b&gt;&lt;/span&gt;&lt;hr&gt;Insert the actor, time, target and change before commit." style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=component;jettyWidth=10;jettyHeight=8;rounded=0;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=12;fontSize=13;fillColor=#fff4d9;strokeColor=#253d38;fontFamily=Segoe UI;" parent="1" vertex="1">
+          <mxGeometry x="934" y="279" width="178" height="137" as="geometry" />
+        </mxCell>
+        <mxCell id="v13" value="Commit the change and audit row together. A failed check or write leaves both unchanged." style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=text;strokeColor=none;fillColor=none;align=left;spacing=0;text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;spacing=0;fontSize=13;fontColor=#253d38;fontStyle=0;fontFamily=Segoe UI;" parent="1" vertex="1">
+          <mxGeometry x="650" y="574" width="455" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" parent="1" edge="1" value="«use»" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;dashed=1;endArrow=open;endFill=0;html=1;fontSize=11;strokeColor=#253d38;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;endArrow=open;endFill=0;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" source="gate" target="card">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" parent="1" edge="1" value="«use»" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;dashed=1;endArrow=open;endFill=0;html=1;fontSize=11;strokeColor=#253d38;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;endArrow=open;endFill=0;dashed=1;exitX=1;exitY=0.84;entryX=0;entryY=0.34;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" source="gate" target="issue">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" parent="1" edge="1" value="«use»" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;dashed=1;endArrow=open;endFill=0;html=1;fontSize=11;strokeColor=#253d38;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;endArrow=open;endFill=0;dashed=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" source="gate" target="lookup">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" parent="1" edge="1" value="«use»" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;dashed=1;endArrow=open;endFill=0;html=1;fontSize=11;strokeColor=#253d38;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;endArrow=open;endFill=0;dashed=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" source="issue" target="writer">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e9" parent="1" edge="1" value="«use»" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;dashed=1;endArrow=open;endFill=0;html=1;fontSize=11;strokeColor=#253d38;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;endArrow=open;endFill=0;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" source="card" target="cardlock">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e10" parent="1" edge="1" value="«use»" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;dashed=1;endArrow=open;endFill=0;html=1;fontSize=11;strokeColor=#253d38;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;endArrow=open;endFill=0;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" source="issue" target="scopelock">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e11" parent="1" edge="1" value="«use»" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;dashed=1;endArrow=open;endFill=0;html=1;fontSize=11;strokeColor=#253d38;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;endArrow=open;endFill=0;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.22;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" source="cardlock" target="audit">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e12" parent="1" edge="1" value="«use»" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;dashed=1;endArrow=open;endFill=0;html=1;fontSize=11;strokeColor=#253d38;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;endArrow=open;endFill=0;dashed=1;exitX=1;exitY=0.5;entryX=0;entryY=0.8;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" source="scopelock" target="audit">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

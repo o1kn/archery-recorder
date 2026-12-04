@@ -1,0 +1,45 @@
+# Archery Recorder
+
+Requirements, analysis, and design of a results recording system for a regional archery tournament with about 100 athletes. SWD392 course project, Group 4. The method is COMET with UML.
+
+## Documents
+
+| # | Document | Content |
+|---|---|---|
+| 00 | [Brief traceability](docs/00-brief-traceability.md) | Brief item → section map, use case ownership |
+| 01 | [Business requirements](docs/01-business-requirements.md) | Stakeholders, objectives, scope, business process |
+| 02 | [Software requirements specification](docs/02-software-requirements.md) | Actors, use cases, business rules, interfaces, NFRs |
+| 03 | [Analysis model](docs/03-analysis-model.md) | Static model, interactions, statecharts |
+| 04 | [Architecture and detailed design](docs/04-architecture-design.md) | Architecture, design decisions, evaluation, class specifications, database, PIM/PSM |
+
+The original assignment is in [docs/brief/project-brief.md](docs/brief/project-brief.md).
+
+## Layout
+
+```
+docs/                     documents 00–04, brief/
+diagrams/
+  requirements/           use case, business process
+  analysis/               context, classes, sequence/, communication/, state/
+  design/                 architecture, design classes, components, deployment, database schema
+tools/                    Python diagram generators, draw.io exporter, tests
+```
+
+## Diagrams
+
+Each draw.io file has a PNG preview beside it; multi-page files get one PNG per page, named `-p1`, `-p2`, and so on. The generators in `tools/` are the source, a rebuild overwrites generated files, and only files listed in `diagrams/.generated` are deleted.
+
+Requirements: Python 3.9 or later and draw.io Desktop. Set `DRAWIO_EXE` if draw.io is not at `%LOCALAPPDATA%\Programs\draw.io\draw.io.exe`.
+
+```
+python tools/build_all.py
+python -m unittest discover -s tools
+```
+
+## RDS document
+
+`rds/G4-Archery-Recorder-RDS.docx` and `.pdf` are built from `docs/` into the course template (`rds/template-from-sample.docx`, not published; supply your own copy) with Microsoft Word on Windows (`pip install python-docx pywin32`). The public copy has no student IDs. To build the submission copy, add a gitignored `tools/members_local.py` with `IDS = {'Full name': 'student ID'}` and run with `ARS_PRIVATE=1`; output goes to `rds/private/`.
+
+```
+python tools/build_rds.py
+```

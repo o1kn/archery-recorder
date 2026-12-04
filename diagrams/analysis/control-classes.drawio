@@ -1,0 +1,50 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" agent="Archery Recorder" compressed="false">
+  <diagram id="page-1" name="Control classes by COMET category">
+    <mxGraphModel grid="0" gridSize="10" guides="1" connect="1" page="1" pageScale="1" pageWidth="940" pageHeight="325" background="#ffffff" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="v1" value="Control classes by COMET category" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=text;strokeColor=none;fillColor=none;align=left;spacing=0;fontSize=16;fontStyle=1;text;html=1;fontSize=15;fontStyle=1;align=left;verticalAlign=middle;fontColor=#253d38;fontFamily=Segoe UI;" parent="1" vertex="1">
+          <mxGeometry x="20" y="6" width="890" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="v2" value="Coordinators" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=0;align=left;spacingLeft=10;fontSize=14;fontStyle=1;fillColor=#dcebe5;strokeColor=#9eb4ab;" parent="1" vertex="1">
+          <mxGeometry x="20" y="53" width="438" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="v3" value="«coordinator»&lt;br&gt;&lt;b&gt;EventConfigCoordinator&lt;/b&gt;&lt;br&gt;UC-01" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=0;fontSize=12;" parent="1" vertex="1">
+          <mxGeometry x="20" y="103" width="214" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="v4" value="«coordinator»&lt;br&gt;&lt;b&gt;EntryCoordinator&lt;/b&gt;&lt;br&gt;UC-02" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=0;fontSize=12;" parent="1" vertex="1">
+          <mxGeometry x="244" y="103" width="214" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="v5" value="«coordinator»&lt;br&gt;&lt;b&gt;ScorecardSetupCoordinator&lt;/b&gt;&lt;br&gt;UC-03" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=0;fontSize=12;" parent="1" vertex="1">
+          <mxGeometry x="20" y="173" width="214" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="v6" value="«coordinator»&lt;br&gt;&lt;b&gt;AmendmentCoordinator&lt;/b&gt;&lt;br&gt;UC-08" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=0;fontSize=12;" parent="1" vertex="1">
+          <mxGeometry x="244" y="173" width="214" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="v7" value="«coordinator»&lt;br&gt;&lt;b&gt;LookupCoordinator&lt;/b&gt;&lt;br&gt;UC-10" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=0;fontSize=12;" parent="1" vertex="1">
+          <mxGeometry x="20" y="243" width="214" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="v8" value="«coordinator»&lt;br&gt;&lt;b&gt;LineupCoordinator&lt;/b&gt;&lt;br&gt;UC-11" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=0;fontSize=12;" parent="1" vertex="1">
+          <mxGeometry x="244" y="243" width="214" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="v9" value="State-dependent controls" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=0;align=left;spacingLeft=10;fontSize=14;fontStyle=1;fillColor=#dcebe5;strokeColor=#9eb4ab;" parent="1" vertex="1">
+          <mxGeometry x="480" y="53" width="438" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="v10" value="«state dependent control»&lt;br&gt;&lt;b&gt;ScorecardControl&lt;/b&gt;&lt;br&gt;UC-04, UC-05" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=0;fontSize=12;" parent="1" vertex="1">
+          <mxGeometry x="480" y="103" width="214" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="v11" value="«state dependent control»&lt;br&gt;&lt;b&gt;RankingControl&lt;/b&gt;&lt;br&gt;UC-06" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=0;fontSize=12;" parent="1" vertex="1">
+          <mxGeometry x="704" y="103" width="214" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="v12" value="«state dependent control»&lt;br&gt;&lt;b&gt;MatchControl&lt;/b&gt;&lt;br&gt;UC-07" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=0;fontSize=12;" parent="1" vertex="1">
+          <mxGeometry x="480" y="173" width="214" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="v13" value="«state dependent control»&lt;br&gt;&lt;b&gt;EditionControl&lt;/b&gt;&lt;br&gt;UC-09" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=0;fontSize=12;" parent="1" vertex="1">
+          <mxGeometry x="704" y="173" width="214" height="56" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

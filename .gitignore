@@ -1,0 +1,7 @@
+__pycache__/
+rds/tmp*/
+rds/*.user-recovery-*.docx
+~$*
+tools/members_local.py
+rds/private/
+rds/template-from-sample.docx
