@@ -795,8 +795,14 @@ def build():
         h(s.title,min(5,s.level+1)); b.markdown(design,s.lines,s.title)
     h('III.5 Database Design',2)
     db_section = design.get('6. Database design')
-    b.markdown(design,db_section.lines,tables=False)
+    lines = db_section.lines
+    img = next(i for i,l in enumerate(lines) if l in design.figures)
+    cap = next(i for i in range(img,len(lines)) if lines[i].startswith('Figure ')) + 1
+    b.markdown(design,lines[:img],tables=False)
+    b.layout(True, fresh=True)
+    b.markdown(design,lines[img:cap],tables=False)
     b.layout(False)
+    b.markdown(design,lines[cap:],tables=False)
     b.grid(table_rows(db_section.lines),'Keys and integrity boundaries',widths=(2.2,6.4))
     relational_schema(b)
     h('References',4)
