@@ -72,7 +72,7 @@ class Source:
                 caption = FIG.fullmatch(following)
                 if not caption:
                     raise ValueError(f'{self.path.name}: missing caption for {m[2]}')
-                body = re.split(r'\s+\[', caption[2], maxsplit=1)[0].rstrip('. ·')
+                body = LINK.sub(r'\1', re.sub(r'\s*\[Open image\]\([^)]*\)\.?$', '', caption[2])).rstrip('. ·')
                 self.figures[line] = Figure(m[1], (self.path.parent / m[2]).resolve(), caption[1], body)
 
     def get(self, title):

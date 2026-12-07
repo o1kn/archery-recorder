@@ -349,6 +349,7 @@ Each actor is signed in; a Scorer acts on assigned cards only. BR-00 and BR-12 a
 | BR-00 | Each business write commits with its audit entry: operator, server time, target and change. Previews, cancellation and downloads do not alter business history. | Project audit policy; NFR-08 |
 | BR-01 | Store division, gender, age class, event type and round settings. Book 3 determines the scoring method, thresholds and tie order. | Approved programme; WA Book 3; WA Book 2 Art. 4.2 |
 | BR-02 | Identify athletes by number. An athlete may enter several events but only once per event, and all of an athlete's events in a tournament share one age class. | Approved entry list; WA Book 2 Art. 4.2 |
+| BR-03 | A team has three eligible athletes of one Member Association, gender and division. A Mixed Team has one eligible man and one eligible woman of the same Member Association and division. Allow one association team per event. | Tournament entry conditions |
 | BR-04 | For a team seed, sum the three highest eligible verified qualification scores from its Member Association. For a Mixed Team use the highest eligible man and woman. Identify counted cards; a short team has no seed. | Tournament seeding rules |
 | BR-05 | Accept M, 1–10 or X. Require every arrow of a played end; a blank is not a miss and an unplayed set has no score. | WA Book 3; completeness policy |
 | BR-06 | Only verified cards contribute to official scores. Status-only entries do not contribute zero scores. | Verification policy |
