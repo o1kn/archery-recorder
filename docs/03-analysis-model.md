@@ -61,7 +61,7 @@ Figure 4. Control class hierarchy. [Open image](../diagrams/analysis/control-cla
 
 Each «algorithm» class in Figure 4 returns a value; the calling control stores it. Calculations during entry and verification can use draft values. Rankings and scored match outcomes use verified cards. In F-01 to F-14, a is an arrow, e an end, c a scorecard, #{…} a count, and up3(x) means round upwards to three decimal places.
 
-**ScoreCalculator.calculate ([UC-04](02-software-requirements.md#uc-04-enter-scorecard), [UC-05](02-software-requirements.md#uc-05-verify-scorecard)).** Turns the recorded arrow values of one card into totals. An empty cell is not a value: the card is incomplete and has no total.
+**ScoreCalculator.calculate ([UC-04](02-software-requirements.md#uc-04-enter-scorecard), [UC-05](02-software-requirements.md#uc-05-verify-scorecard)).** Turns the recorded arrow values of one card into totals. An empty cell in a played end is not a value: the card is incomplete and has no total.
 
 | No. | Formula or rule | Source |
 |---|---|---|
@@ -102,9 +102,9 @@ Each «algorithm» class in Figure 4 returns a value; the calling control stores
 
 | No. | Formula or rule | Source |
 |---|---|---|
-| F-13 | Record an End of kind ShootOff for each side. An individual shoots one arrow; a team shoots one arrow per member and compares the sum. Order the sides by score. Within equal scores, order by the judge's closestRank: for an individual its one arrow; for a team its arrows nearest the centre in turn. Sides still equal, including equal distance or misses by all, shoot again; only they continue. A side absent at the announcement forfeits and is placed last. For a match the first side wins. | Art. 12.5.2.2 to 12.5.2.4; [BR-18](02-software-requirements.md#33-business-rules) |
+| F-13 | Record an End of kind ShootOff for each side that shot; a side absent at the announcement is recorded as a forfeit with no end. A cutoff shoot-off end belongs to the tied RankingEntry, a match shoot-off end to the match card. An individual shoots one arrow; a team shoots one arrow per member and compares the sum. Order the sides by score. Within equal scores, order by the judge's closestRank: for an individual its one arrow; for a team its arrows nearest the centre in turn. Sides still equal, including equal distance or misses by all, shoot again; only they continue. A forfeiting side is placed last. For a match the first side wins. | Art. 12.5.2.2 to 12.5.2.4; [BR-18](02-software-requirements.md#33-business-rules) |
 
-**FinalRankingCalculator.compile ([UC-09](02-software-requirements.md#uc-09-publish-official-results)).** Builds the Final Ranking for one event from the Official Qualification ranking, with its cutoff resolved, and the finalized matches. It runs at preview and again at publication, so a Final version is saved only when it is published.
+**FinalRankingCalculator.compile ([UC-09](02-software-requirements.md#uc-09-publish-official-results)).** Builds the Final Ranking for one event from the Official Qualification ranking, with its cutoff resolved, and the finalized matches. It runs at preview. On confirmation, UC-09 rechecks the sources and saves the previewed rows as an Official Final version, so a Final version is saved only when it is published.
 
 | No. | Formula or rule | Source |
 |---|---|---|
@@ -301,7 +301,7 @@ Figure 33. ScorecardControl lifecycle. [Open image](../diagrams/analysis/state/s
 | Submitted | Independent Judge reconciles both records and accepts | Verified; link the verifier and lock the card against ordinary edits. | UC-05: 16 |
 | Submitted | Judge requests a change or pauses verification | Returned or OnHold; record the reason. | UC-05: 19, 22 |
 | OnHold | Judge releases the hold | Submitted; resume review. | UC-05: 25 |
-| Verified | Judge approves a Correction in [UC-08](02-software-requirements.md#uc-08-correct-verified-score) | Verified; retain old and new values and apply the reviewed impact. | UC-08: 11 |
+| Verified | Judge approves a Correction in [UC-08](02-software-requirements.md#uc-08-correct-verified-score) | Verified; retain old and new values and apply the reviewed impact. | UC-08: 12 |
 
 ### MatchControl
 
@@ -318,7 +318,7 @@ Figure 34. MatchControl lifecycle. [Open image](../diagrams/analysis/state/match
 | Ready or Scoring | Judge records a forfeit | ReadyToFinalize; identify the winning entry without requiring two verified cards. | UC-07: 5–6 |
 | ReadyToFinalize | Regular scores tie | ReadyToFinalize; record shoot-off ends until the tie is resolved, or the Judge records a forfeit. | UC-07: 11–16 |
 | ReadyToFinalize | Judge confirms the resolved outcome | Finalized; record outcome and winner. | UC-07: 7 (forfeit), 18–20 |
-| Finalized | Judge approves a correction affecting this match | Finalized; flag it for review without changing its result. | UC-08: 9 |
+| Finalized | Judge approves a correction affecting this match | Finalized; flag it for review without changing its result. | UC-08: 14 |
 
 ### RankingControl
 
@@ -330,11 +330,11 @@ Figure 35. RankingControl lifecycle. [Open image](../diagrams/analysis/state/ran
 |---|---|---|---|
 | Open | Required evidence missing | Open; list missing verified cards or unresolved entry statuses. No Ranking exists yet. | UC-06: 8 |
 | Open | Required evidence available | Provisional; compute the first Ranking and its RankingEntry records. | UC-06: 11 |
-| Provisional | Changed input | Provisional; recompute the affected positions. | UC-06: 24 |
+| Provisional | Judge confirms but the inputs changed after computation | Provisional; confirmation is refused and A3 recomputes the ranking. | UC-06: 24 |
 | Provisional | Judge confirms the ranking and its inputs are current | Official; scores and counts are fixed. | UC-06: 16 |
 | Official | Judge records a cutoff shoot-off [tie pending; not published] | Official; order the tied entries with F-13 without changing scores. | UC-06: 17–23 |
-| Official | Results Manager publishes this version [cutoff resolved] | Official; set publishedAt. | UC-09: 15 |
-| Official | Judge approves a correction that affects this ranking | Provisional for the next version; preserve the prior Official version and its publication time. | UC-08: 12 |
+| Official | Results Manager publishes this version [unpublished; cutoff resolved; inputs current] | Official; set publishedAt. | UC-09: 15 |
+| Official | Judge approves a correction that affects this ranking | Provisional for the next version; preserve the prior Official version and its publication time. | UC-08: 13 |
 
 The lifecycle applies to Qualification rankings. A Final ranking is compiled from Official sources and saved as Official when it is published ([UC-09](02-software-requirements.md#uc-09-publish-official-results)), so it has no Provisional state.
 

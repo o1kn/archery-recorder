@@ -36,8 +36,9 @@ STATE = {
         '4': 'Bye stands without scores', '7': 'forfeit → Finalized',
         '19': 'verified scores and a determined winner → Finalized'}),
     'UC-08': ('RankingControl · MatchControl', {
-        '6': 'informational flags; Finalized match outcome unchanged',
-        '11': 'affected Official Qualification → next Provisional; published Final retained until republished'}),
+        '6': 'preview only: informational flags; no state change',
+        '11': 'affected Official Qualification → next Provisional; published Final retained until republished',
+        '11.1': 'Finalized match: set review flag; outcome unchanged'}),
     'UC-09': ('Ranking publication', {
         '12': 'create Official Final and publish atomically; no Provisional Final',
         '12.1': 'publish existing Official cutoff-resolved Qualification version'}),

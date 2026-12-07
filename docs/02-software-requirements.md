@@ -22,12 +22,12 @@ The results office records scores for about 100 athletes. The application makes 
 | Electronic and paper scorecard / two paper scorecards | The two independently kept records reconciled for one entry in a round or match. |
 | Written total and counts | The signed paper total and number of 10s and Xs (or 9s), distinguished from the calculated figures. |
 | Forfeited arrow | An arrow whose recorded value is retained but counts as M under Article 13.3; the judge initials the change on paper. |
-| Seed / cutoff | Qualification standing used for pairing / number of entries admitted to the Match Play Round. Equal totals across the cutoff require a shoot-off. |
+| Seed / cutoff | Qualification standing used for pairing / an advancement boundary on the approved match chart: admission to the Match Play Round or, where the chart applies it, entry to the top eight. Equal totals across the cutoff require a shoot-off. |
 | Shoot-off | Additional arrows used to break a tie between two or more sides. If scores remain equal, the arrow closest to the centre is compared under Book 3. |
 | Forfeit / bye | A judge-declared forfeited match / advancement without an opponent. Neither requires invented scores. |
 | Withdrawn / disqualified | Entry statuses; neither is a score of zero. |
 | Correction | A judge-approved change to an arrow on a verified scorecard. |
-| Official results / published results | An Official ranking is eligible for release. A Qualification ranking becomes Official when the Judge confirms it. A Final ranking is compiled from Official sources and is saved only when published. A published ranking is a saved Official version with a publication time. |
+| Official results / published results | A Qualification ranking becomes Official when the Judge confirms it, and it can be released only after its cutoff order is resolved. A Final ranking is compiled from Official sources and is saved only when published. A published ranking is a saved Official version with a publication time. |
 | One-arrow average | Score per arrow in the losing match, rounded up to three decimal places for final ranking. |
 | PDF / CSV | Portable Document Format / comma-separated values. |
 
@@ -119,7 +119,7 @@ Each actor is signed in; a Scorer acts on assigned cards only. BR-00 and BR-12 a
 | **Preconditions** | The event is Open. |
 | **Postconditions** | Confirmed entries belong to the event; a valid substitution changes team membership, not the qualification seed. |
 | **Normal flow** | 1. A1 chooses the event and enters rows or uploads the approved entry file.<br>2. The system checks athlete numbers, Member Associations, event eligibility, duplicates, one age class per athlete in the tournament and team composition. It previews errors before saving.<br>3. A1 confirms the valid entries and their members. |
-| **Alternative flows** | **A2.1 Substitution (Step 2):** A1 identifies the team, outgoing member and replacement and records the receipt time of the Team Manager's written notice. The system checks the Article 11.4.5 deadline, team composition, that the replacement shot the Qualification Round for the same Member Association and division, and that the team has no match-play scorecard. The checks are repeated when the change is saved. |
+| **Alternative flows** | **A2.1 Substitution (Step 2):** A1 identifies the team, outgoing member and replacement and records the receipt time of the Team Manager's written notice. The system compares that time with the Article 11.4.5 deadline taken from the committee's approved schedule, and checks team composition, that the replacement shot the Qualification Round for the same Member Association and division, and that the team has no match-play scorecard. The checks are repeated when the change is saved. |
 | **Exceptions** | Invalid rows are corrected or excluded. A late notice, ineligible replacement or existing first match-play card blocks a substitution without changing the team. |
 | **Priority** | High |
 | **Business rules** | BR-00, BR-02, BR-03, BR-04, BR-08, BR-12. |
@@ -184,9 +184,9 @@ Each actor is signed in; a Scorer acts on assigned cards only. BR-00 and BR-12 a
 | **Secondary actors** | None |
 | **Description** | A3 reviews qualification ranks and team seeds, makes the ranking Official, then resolves any tie at the cutoff by shoot-off. |
 | **Trigger** | Qualification ends or a correction requires recalculation. |
-| **Preconditions** | Each entry in scope has verified qualification evidence or a recorded status explaining why it cannot rank. |
+| **Preconditions** | The Qualification Round of the event exists. |
 | **Postconditions** | An Official Qualification ranking identifies its ranked entries and counted cards. Its cutoff order is resolved once every shoot-off is recorded. It has not been published by this use case. |
-| **Normal flow** | 1. A3 records withdrawn or disqualified entries and an explanatory note as appropriate.<br>2. The system builds the Provisional ranking and eligible team seeds using [F-07](03-analysis-model.md#algorithm-specifications)–[F-10](03-analysis-model.md#algorithm-specifications). A3 checks totals, counts and contributors.<br>3. A3 confirms and the ranking becomes Official. Scores and counts are now fixed.<br>4. If equal totals cross the cutoff, A3 records the shoot-off ends and closest ranks. [F-13](03-analysis-model.md#algorithm-specifications) orders the tied entries; their scores do not change. |
+| **Normal flow** | 1. A3 records withdrawn or disqualified entries and an explanatory note as appropriate.<br>2. When each entry in scope has verified qualification evidence or a recorded status explaining why it cannot rank, the system builds the Provisional ranking and eligible team seeds using [F-07](03-analysis-model.md#algorithm-specifications)–[F-10](03-analysis-model.md#algorithm-specifications). A3 checks totals, counts and contributors.<br>3. A3 confirms and the ranking becomes Official. Scores and counts are now fixed.<br>4. If equal totals cross the cutoff, A3 records the shoot-off ends and closest ranks. [F-13](03-analysis-model.md#algorithm-specifications) orders the tied entries; their scores do not change. |
 | **Alternative flows** | Ordinary ties surviving countback share a rank. Withdrawn, disqualified and short-team rows have status instead of a rank. A tied entry absent when the Official results are announced forfeits the shoot-off. A corrected ranking is reviewed as a new Provisional version, and its cutoff order is resolved again. |
 | **Exceptions** | An unverified required score blocks official status. A shoot-off cannot be recorded on a published version. Until the cutoff order is resolved, the ranking cannot be published or used for a Final ranking. |
 | **Priority** | High |

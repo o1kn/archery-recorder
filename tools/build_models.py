@@ -68,7 +68,7 @@ def sm_match():
     trans(p, "i", "c", "")
     trans(p, "c", "rd", "[two entries]", style_extra=ABOVE)
     trans(p, "c", "by", "[official bye]<br>/ set winner and outcome Bye", points=[(105, 407)])
-    trans(p, "rd", "sc", "first card entered")
+    trans(p, "rd", "sc", "first match card submitted")
     trans(p, "rd", "rf", "judge records forfeit", points=[(335, 252), (614, 252)], style_extra=ports(.5, 1, .17, 0))
     trans(p, "sc", "rf", "both cards verified<br>or judge records forfeit", style_extra=ports(.65, 1, .65, 0))
     trans(p, "rf", "rf", "record shoot-off [tied]<br>/ compare F-13; repeat tied sides",

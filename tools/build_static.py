@@ -49,6 +49,7 @@ def entity_classes():
         'records': (ports(.18, 0, .86, 1), [(917, 581), (666, 581)]),
         'is shot in': (ports(1, .16, 1, .5), [(1280, 746), (1280, 267)]),
         'counts': (ports(.5, 1, 0, .13), [(165, 638), (765, 638), (765, 739)]),
+        'records cutoff shoot-off': (ports(.1, 1, 0, .5), [(65, 1112)]),
     }
     for r in RELATIONS:
         sx, sy = centres[r.source]
