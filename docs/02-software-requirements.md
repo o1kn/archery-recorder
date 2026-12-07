@@ -71,6 +71,8 @@ Figure 1. Actor participation in Archery Recorder. [Open image](../diagrams/requ
 
 The owner is the coursework member responsible for the specification, not a software permission.
 
+The diagram has no «include» or «extend» relationships. The main optional behaviour, substitution, is alternative flow A2.1 of UC-02 because it has the same actor, the same entry checks and no goal of its own. Shoot-off recording occurs in UC-06 and UC-07, but on different records and in different states, so the shared part is the ShootOffComparator class (DD-11), not an included use case.
+
 | ID | Use case | Actor | Owner |
 |---|---|---|---|
 | UC-01 | Configure Event | A1 | M1 |

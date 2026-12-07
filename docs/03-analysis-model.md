@@ -114,7 +114,7 @@ Each «algorithm» class in Figure 4 returns a value; the calling control stores
 
 ## 3. Dynamic model
 
-The two views use the same message numbers. Read them in ascending order, skipping any operand whose guard is false. A loop repeats its numbered messages. For [UC-04](02-software-requirements.md#uc-04-enter-scorecard) and [UC-05](02-software-requirements.md#uc-05-verify-scorecard), each `ref` frame names the detail page to read next.
+The two views use the same message numbers. Messages are numbered with integers in time order. Gomaa adds a letter per scenario (A1, B1); each diagram here covers one use case and shows its alternatives as guarded operands, so the letter is not needed. Read the numbers in ascending order, skipping any operand whose guard is false. A loop repeats its numbered messages. For [UC-04](02-software-requirements.md#uc-04-enter-scorecard) and [UC-05](02-software-requirements.md#uc-05-verify-scorecard), each `ref` frame names the detail page to read next.
 
 | Use case and discussion | Sequence drawing | Communication drawing |
 |---|---|---|

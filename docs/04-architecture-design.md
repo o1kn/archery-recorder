@@ -6,7 +6,7 @@ This page turns the [analysis model](03-analysis-model.md) into an architecture 
 
 ## 1. From communication diagrams to architecture
 
-The overview groups links from all ten use cases by subsystem. The four detail pages show which participants share each link. ScorecardControl serves both entry and review, but only review checks that the judge did not enter the card.
+The overview groups links from all ten use cases by subsystem. Subsystems follow the competition stages: event setup and entries, scorecards, rankings and matches, then correction, publication and lookup. Each stage creates one kind of record and hands it to the next, so a rule change in one stage, such as a new scorecard check, stays inside one subsystem. The four detail pages show which participants share each link. ScorecardControl serves both entry and review, but only review checks that the judge did not enter the card.
 
 Figure 2 groups actor-facing screens into one browser application, the coordinators and controls into one application server, and every module onto the same database.
 
@@ -53,6 +53,10 @@ Figure 2. Preliminary architecture derived from shared participants. [Open image
 | DD-13 | Do not record the disk toss for ties that remain equal (Art. 12.5.1). | Store toss results for bracket placement. | Bracket placement is out of scope; the committee's pairings already reflect the toss. ARS only reports the shared rank. |
 | DD-14 | Store `Event.ageClass` and check that each athlete's entries share one class. Do not check birth dates. | No class attribute; or store date of birth and compute eligibility. | Book 2 Art. 4.2 defines events by class, and results must show it. The committee approves eligibility, so storing birth dates adds personal data without a use. |
 | DD-15 | In [F-14](03-analysis-model.md#algorithm-specifications) equal one-arrow averages share a place; entries without an average follow those with one in the same round. | Break equal averages further; or leave forfeits unplaced. | Art. 12.6 gives no further tie-break. An entry that lost without shooting still lost in that round, so it stays in that round's group, after entries that shot. |
+| DD-16 | Client/server in three tiers: browser client, application server, database server. Inside the server, boundary, coordinator, control and entity classes form layers that call downward only. | Clients that keep their own copy and synchronize later; or a browser that writes to the database directly. | Scores must have one authoritative copy. Copies kept on several devices could disagree about the same card, and a browser cannot be trusted to enforce DD-02. Downward-only layers keep a rule in one class instead of in every screen. |
+| DD-17 | Every message between tiers is a synchronous request with a reply. | Queue submissions and publications and process them later. | Each actor needs the committed result before the next step: A2 must know the card was saved (UC-04 step 4), and A1 needs the published version number (UC-09). About 100 cards from 30 Scorers in two minutes (NFR-02) does not need a queue. |
+| DD-18 | MatchControl calls the abstract MatchScoringPolicy; SetSystemPolicy and CumulativeScorePolicy implement it (Strategy pattern). The policy is chosen by division and event type. | One method in MatchControl with a branch per scoring method. | F-11 and F-12 differ in end count and in how the winner is decided. Separate classes can each be tested against one formula, and a rule change does not touch the match lifecycle in MatchControl. |
+| DD-19 | Coordinators use files through IEntryFile and IExport (adapters) and read published rankings through IRankingRepository, which offers published queries only. | Coordinators parse CSV and query ranking tables directly. | The committee supplies the entry format and may change it; only the reader class then changes. Lookup cannot reach an unpublished version by mistake, which supports DD-07. |
 
 | Analysis artifact | Design transformation | Result |
 |---|---|---|
@@ -80,9 +84,9 @@ Each view below answers questions from particular stakeholders, following the vi
 
 | View | Stakeholders | Questions answered | Model kind | Decisions |
 |---|---|---|---|---|
-| Logical and structural | Development team | Which components and classes exist, what each depends on, and where rules and permissions are enforced. | UML component, package and class diagrams | DD-01, DD-02, DD-11 |
-| Dynamic | Development team; Results Manager (A1) | What happens when a correction or another publication changes the sources after A1 has seen the preview. | UML sequence diagram, with the improved architecture | DD-03, DD-06, DD-08 |
-| Deployment | Organizing committee; data custodian; development team | Where each part runs, which node reaches the database, and what A1, A2 and A3 need to connect. | UML deployment diagram | DD-01 |
+| Logical and structural | Development team | Which components and classes exist, what each depends on, and where rules and permissions are enforced. | UML component, package and class diagrams | DD-01, DD-02, DD-11, DD-16, DD-18, DD-19 |
+| Dynamic | Development team; Results Manager (A1) | What happens when a correction or another publication changes the sources after A1 has seen the preview. | UML sequence diagram, with the improved architecture | DD-03, DD-06, DD-08, DD-17 |
+| Deployment | Organizing committee; data custodian; development team | Where each part runs, which node reaches the database, and what A1, A2 and A3 need to connect. | UML deployment diagram | DD-01, DD-16 |
 
 ### Logical and structural view
 
