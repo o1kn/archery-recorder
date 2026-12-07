@@ -278,7 +278,7 @@ SEQ["UC-08"] = ("Correct Verified Score", [
     ("frag", "alt", "judge approves reviewed correction"),
     ("m", "a3", "ui", "7: Approve correction"),
     ("m", "ui", "co", "8: Apply reviewed changes"),
-    ("m", "co", "arrow", "8.1: Recheck arrow values and revisions read for the preview"),
+    ("m", "co", "imp", "8.1: Recheck arrow values, ranking versions and finalized matches used by the preview"),
     ("frag", "alt", "values valid and reviewed sources unchanged"),
     ("frag", "loop", "each changed arrow"),
     ("c", "co", "corr", "9: Record old and new values, reason, time, arrow and approving judge"),
