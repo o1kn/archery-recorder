@@ -45,7 +45,7 @@ Read each association name from source to target: the triangle points along the 
 | RankingEntry | Gives an entry’s placing and counted cards, or its reason for having no place. | rank, total, tens, xs, nines, status |
 | User | Identifies an operator who can enter, verify or approve a change according to role. | name, role |
 
-Audit history is specified in the design under BR-00 and NFR-08. It is not an analysis entity.
+Audit history belongs to the design (BR-00, NFR-08), so it has no entity here.
 
 ### Control hierarchy
 
@@ -129,7 +129,7 @@ The two views use the same message numbers. Read them in ascending order, skippi
 
 ### UC-01 Configure event
 
-The Results Manager configures an event and its rounds. RuleValidator checks division, gender, event type, distance, ends and arrows per end before the coordinator saves them.
+The Results Manager configures an event and its rounds. RuleValidator checks division, gender, age class, event type, distance, ends and arrows per end before the coordinator saves them.
 
 ![UC-01 sequence: Configure event](../diagrams/analysis/sequence/UC-01-configure-event.png)
 
@@ -141,7 +141,7 @@ Figure 6. UC-01 communication: Configure event. [Open image](../diagrams/analysi
 
 ### UC-02 Record entries
 
-EntryValidator checks identities, Member Association, duplicates and team eligibility before the Results Manager accepts the entries. In the Substitution flow, the Results Manager records when the Team Manager’s written notice was received. Before the team’s first match-play card exists, the validator permits a replacement who shot the Qualification Round for the same Member Association and division (Art. 11.4.5). The qualification scores used for seeding do not change.
+EntryValidator checks identities, Member Association, duplicates, team eligibility and that each athlete keeps one age class before the Results Manager accepts the entries. In the Substitution flow, the Results Manager records when the Team Manager’s written notice was received. Before the team’s first match-play card exists, the validator permits a replacement who shot the Qualification Round for the same Member Association and division (Art. 11.4.5). The qualification scores used for seeding do not change.
 
 ![UC-02 sequence: Record entries](../diagrams/analysis/sequence/UC-02-record-entries.png)
 

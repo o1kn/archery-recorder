@@ -36,12 +36,12 @@ Figure 2. Preliminary architecture derived from shared participants. [Open image
 
 | ID | Decision | Alternative considered | Rationale |
 |---|---|---|---|
-| DD-01 | One role-aware browser application calls one modular server. | One application per role. | A1, A2 and A3 share records but not permissions. |
+| DD-01 | One role-aware browser application calls one modular server. | One application per role. | The three roles work on the same cards and rankings. Separate applications would repeat the screens that show them; the server checks permissions anyway (DD-02). |
 | DD-02 | The server checks the session, role, a Scorer's card assignment and the requested transition. | Trust screen controls. | A direct request must not bypass assignment or allow a judge to verify their own entry. |
 | DD-03 | Lock the card and compare its expected revision. | Accept the last arrival. | One stale submission must not overwrite another person’s values. |
 | DD-04 | Write the BR-00 audit row in the same transaction. | Write it after commit. | A failed audit write after commit would leave a change with no audit record. |
-| DD-05 | Query the database when an authorized list opens or reloads. | Trust the last displayed list. | Assignments, submitted cards and available ranking versions change. |
-| DD-06 | Prepare the PDF, lock the event and recheck the preview's sources and publication state before publishing. | Publish the preview without rechecking; recheck sources only. | A correction or another publication can make the preview stale. With unchanged sources, a repeated confirmation would otherwise reset a Qualification `publishedAt` or save a second Final version; checking that the Qualification is still unpublished, or that the latest Final version is the one the preview saw, rejects it. Set `publishedAt`, save the snapshot and append the audit row in one transaction. |
+| DD-05 | Query the database when an authorized list opens or reloads. | Trust the last displayed list. | Other operators submit cards, verify them and publish versions while a list is open. A cached list would show work that is already done (NFR-03). |
+| DD-06 | Prepare the PDF, lock the event and recheck the preview's sources and publication state before publishing. | Publish the preview without rechecking; recheck sources only. | A correction or another publication can make the preview stale. If only sources were checked, confirming the same preview twice would reset a Qualification `publishedAt` or save a second Final version. Set `publishedAt`, save the snapshot and append the audit row in one transaction. |
 | DD-07 | Read PDF and CSV from the selected published ranking version. | Recalculate from live scores. | A later correction must not change results that a reader already downloaded. |
 | DD-08 | A Final ranking has no approval step. UC-09 compiles it with F-14 and saves it as Official only when it is published, after rechecking that its sources are current: an Official Qualification version with its cutoff resolved, finalized contested matches and recorded byes. | A3 approves a Provisional Final ranking; move F-14 into M3; add A3 as a second actor of UC-09. | F-14 involves no judgement: a Judge already confirmed every input in UC-06 or UC-07. A second approval adds a state, a screen and another stale-version case but catches no error. Without this decision no use case makes the Final ranking Official. The DD-06 recheck already covers stale sources. |
 | DD-09 | A match review flag from UC-08 is shown in the correction and publication previews; it blocks nothing. | Require the flag to be settled before publication. | A correction cannot reverse a finalized match (§2.4), so there is no action that settles the flag. A blocking flag would stop publication for no reason. |
@@ -198,11 +198,11 @@ Publication is a coordinator operation, not a fourth lifecycle. For Qualificatio
 | RankingEntry | `isRanked` | Records the entry’s rank, total and counts or its status. Links to the counted scorecards. |
 | User | `hasRole` | Identifies the Results Manager, Scorer or Judge; card assignments and approvals are associations. |
 
-`AuditEntry` is a design record, not a fifteenth domain entity. It records the actor, time, target and change in the same transaction as the command (BR-00; NFR-08). `SessionService` manages sign-in and expiry; a session is not a competition record.
+`AuditEntry` is a design record outside the fourteen domain entities. It records the actor, time, target and change in the same transaction as the command (BR-00; NFR-08). `SessionService` manages sign-in and expiry; sessions are not competition records.
 
 ### Server contracts and file boundaries
 
-Each interface is a stateless contract; the provider holds the signature.
+The server holds no client state between calls. Each interface below is implemented by one provider.
 
 | Interface | Provider |
 |---|---|
@@ -228,8 +228,8 @@ Figure 10. Selected PostgreSQL tables, keys and constraints. [Open image](../dia
 | `entry`, `entry_member` | An entry belongs to an event. The link key is `(entry_id, athlete_id)`. EntryValidator checks member count, eligibility and substitution timing. The membership change and written notice time are audited. |
 | `match` | A round and match number identify the pairing within that round. A contested match has two distinct entries; a bye has one. The winner must be one of them. `review_required` does not overwrite a finalized outcome. |
 | `user`, `scorecard` | A numbered card identifies a round, entry, scorer and optional match. The server checks role and assignment; verifier and original enterer must differ. A revision protects against stale writes. Signed original evidence supports F-05/F-06. |
-| `end`, `arrow`, `correction` | Each end belongs to a card, each arrow to an end. Values, forfeiture, judge initials and closest rank stay on the arrow; off-card audit is not a substitute for evidence. Each approved correction references the arrow and its judge. |
-| `ranking`, `ranking_entry`, `ranking_entry_card` | `(event_id, kind, version)` is unique; equal ranks are valid. Row-to-card links record the counted revision, which is how publication rechecks sources. A Final version also stores the Qualification version it used. A correction allocates the next version once. Re-publication freezes that version, its rows and PDF; it does not increment it a second time. |
+| `end`, `arrow`, `correction` | Each end belongs to a card, each arrow to an end. Values, forfeiture, judge initials and closest rank are stored on the arrow itself, because the audit log does not count as scoring evidence. Each approved correction references the arrow and its judge. |
+| `ranking`, `ranking_entry`, `ranking_entry_card` | `(event_id, kind, version)` is unique; equal ranks are valid. Row-to-card links record the counted revision, which is how publication rechecks sources. A Final version also stores the Qualification version it used. A correction allocates the next version once. Publication freezes the version, its rows and PDF. |
 | `audit_entry` | Append-only BR-00 evidence. Write with the domain change or roll both back. |
 
 SQL statements quote reserved identifiers such as `"user"` and `"end"`. The card’s computed total, counts, end totals and set points are derived from scoring evidence; ranking rows store snapshot figures. Only Official versions with `published_at` set are available to UC-10.

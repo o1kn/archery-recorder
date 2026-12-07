@@ -389,7 +389,7 @@ IF-12 is retired and has not been reassigned.
 
 ### 3.5 Non-functional requirements
 
-Correct scores, independent verification and attributable changes take priority over response time. Timing tests use about 100 cards of 72 arrows, with 30 distinct Scorers submitting within two minutes, repeated ten times with eligible cards. These are acceptance targets, not measured results.
+Correct scores, independent verification and attributable changes take priority over response time. Timing tests use about 100 cards of 72 arrows, with 30 distinct Scorers submitting within two minutes, repeated ten times with eligible cards. The figures below are targets; nothing has been measured yet.
 
 | ID | Acceptance criterion | How to measure |
 |---|---|---|
@@ -415,11 +415,11 @@ NFR-04 through NFR-06 and NFR-10 are retired identifiers and have not been reass
 | Correction, User | Identify the Scorer assigned to a card, its verifier and the Judge who approved each arrow correction, including reason, old and new values and time. |
 | Ranking, RankingEntry | Each qualification or final ranking has a version, status and optional publication time. Rows place entries and identify counted cards; a status-only row has no rank. |
 
-The [entity class diagram](../diagrams/analysis/entity-classes.png) shows all 14 entities. Technical audit history is a design requirement under BR-00 and NFR-08, not an additional analysis entity.
+The [entity class diagram](../diagrams/analysis/entity-classes.png) shows all 14 entities. Audit history is specified in the design (BR-00, NFR-08).
 
 ## References
 
 - [SWD392 project brief](brief/project-brief.md) and [business requirements](01-business-requirements.md).
 - [ISO/IEC/IEEE 29148:2018, Requirements engineering](https://www.iso.org/standard/72089.html).
 - [ISO/IEC 25010:2023, Product quality model](https://www.iso.org/standard/78176.html).
-- [World Archery, Book 3: Target Archery, 27 January 2026](https://extranet.worldarchery.sport/documents/index.php/Rules/Rule_Book_versions/2026-01-27/EN-Book_3_-_2026-01-27_Version.pdf) and [World Archery rulebooks, including Book 2 match charts](https://www.worldarchery.sport/rulebook).
+- [World Archery, Book 3: Target Archery, 27 January 2026](https://extranet.worldarchery.sport/documents/index.php/Rules/Rule_Book_versions/2026-01-27/EN-Book_3_-_2026-01-27_Version.pdf) and [World Archery rulebooks, including Book 2 age classes and match charts](https://www.worldarchery.sport/rulebook).
