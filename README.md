@@ -6,7 +6,7 @@ Requirements, analysis, and design of a results recording system for a regional 
 
 | # | Document | Content |
 |---|---|---|
-| 00 | [Brief traceability](docs/00-brief-traceability.md) | Brief item → section map, use case ownership |
+| 00 | [Brief traceability](docs/00-brief-traceability.md) | Brief item → section map, use case traceability across documents, ownership |
 | 01 | [Business requirements](docs/01-business-requirements.md) | Stakeholders, objectives, scope, business process |
 | 02 | [Software requirements specification](docs/02-software-requirements.md) | Actors, use cases, business rules, interfaces, NFRs |
 | 03 | [Analysis model](docs/03-analysis-model.md) | Static model, interactions, statecharts |
