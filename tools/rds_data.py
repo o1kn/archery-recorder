@@ -20,6 +20,7 @@ DESCRIPTIONS = {
     'venue': 'Location of the tournament.', 'startDate': 'First day.', 'endDate': 'Last day.',
     'division': 'Equipment division used for eligibility and scoring.',
     'Event.gender': 'Category in which the entry competes.',
+    'Event.ageClass': 'Competition age class. All entries for an athlete in one tournament must use the same age class.',
     'type': 'Whether the event is individual, team or Mixed Team.',
     'Event.status': 'Whether the event is being configured, open or closed.',
     'Round.kind': 'Qualification Round or Match Play Round.',
@@ -53,9 +54,10 @@ DESCRIPTIONS = {
     'Correction.oldValue': 'The value before the correction.', 'Correction.newValue': 'The approved replacement.',
     'Correction.correctedAt': 'When the judge approved the correction.',
     'Ranking.kind': 'Qualification ranking or final ranking for the event.',
-    'Ranking.status': 'Whether this version awaits confirmation or is official.',
+    'Ranking.status': 'Qualification versions may be Provisional or Official. Final versions are saved only as Official at publication.',
     'Ranking.version': 'Version number within the event and ranking kind.',
-    'Ranking.publishedAt': 'Time this official version was released; empty until publication.',
+    'Ranking.publishedAt': 'Release time; empty only for an unpublished qualification version.',
+    '/cutoffResolved': 'True when no equal-total group crosses an elimination cutoff without a recorded shoot-off order.',
     'RankingEntry.rank': 'Place in this version; absent for a status-only entry.',
     'RankingEntry.total': 'Points credited in this ranking when applicable.',
     'RankingEntry.tens': 'Credited 10s including Xs.', 'RankingEntry.xs': 'Credited inner 10s.',
@@ -67,7 +69,7 @@ DESCRIPTIONS = {
 # One-line entity descriptions for the data dictionary when docs/04 has no domain-class row.
 ENTITY_NOTES = {
     'Tournament': 'Tournament heading, venue and dates.',
-    'Event': 'The competition for one division, gender and event type.',
+    'Event': 'The competition for one division, gender, age class and event type.',
     'Round': 'The shooting format and distance for one part of an event.',
     'MemberAssociation': 'The association that registers an athlete.',
     'Athlete': 'A competitor on the approved roster.',
@@ -77,7 +79,7 @@ ENTITY_NOTES = {
     'End': 'A group of arrows shot together, scored as a set where applicable.',
     'Arrow': 'One arrow position, its recorded value and any loss of score or proximity order.',
     'Correction': 'A judge-approved change to a verified arrow value.',
-    'Ranking': 'A numbered qualification or final ranking for one event.',
+    'Ranking': 'A numbered ranking for one event. On Final versions, source_ranking_id references the Qualification version used to compile it; otherwise it is null.',
     'RankingEntry': 'One entry’s place, credited figures or status in a ranking version.',
     'User': 'A named operator authorized to use the system.',
 }

@@ -37,12 +37,20 @@ Figure 2. Preliminary architecture derived from shared participants. [Open image
 | ID | Decision | Alternative considered | Rationale |
 |---|---|---|---|
 | DD-01 | One role-aware browser application calls one modular server. | One application per role. | A1, A2 and A3 share records but not permissions. |
-| DD-02 | The server checks the session, role, card assignment and requested transition. | Trust screen controls. | A direct request must not bypass assignment or allow a judge to verify their own entry. |
+| DD-02 | The server checks the session, role, a Scorer's card assignment and the requested transition. | Trust screen controls. | A direct request must not bypass assignment or allow a judge to verify their own entry. |
 | DD-03 | Lock the card and compare its expected revision. | Accept the last arrival. | One stale submission must not overwrite another person’s values. |
 | DD-04 | Write the BR-00 audit row in the same transaction. | Write it after commit. | A failed audit write after commit would leave a change with no audit record. |
 | DD-05 | Query the database when an authorized list opens or reloads. | Trust the last displayed list. | Assignments, submitted cards and available ranking versions change. |
-| DD-06 | Prepare the PDF, lock the event and recheck the preview’s inputs before publishing. | Publish the preview without rechecking. | A correction or another publication can make the preview stale. Set `publishedAt`, save the snapshot and append the audit row in one transaction. |
+| DD-06 | Prepare the PDF, lock the event and recheck the preview's sources and publication state before publishing. | Publish the preview without rechecking; recheck sources only. | A correction or another publication can make the preview stale. With unchanged sources, a repeated confirmation would otherwise reset a Qualification `publishedAt` or save a second Final version; checking that the Qualification is still unpublished, or that the latest Final version is the one the preview saw, rejects it. Set `publishedAt`, save the snapshot and append the audit row in one transaction. |
 | DD-07 | Read PDF and CSV from the selected published ranking version. | Recalculate from live scores. | A later correction must not change results that a reader already downloaded. |
+| DD-08 | A Final ranking has no approval step. UC-09 compiles it with F-14 and saves it as Official only when it is published, after rechecking that its sources are current: an Official Qualification version with its cutoff resolved, finalized contested matches and recorded byes. | A3 approves a Provisional Final ranking; move F-14 into M3; add A3 as a second actor of UC-09. | F-14 involves no judgement: a Judge already confirmed every input in UC-06 or UC-07. A second approval adds a state, a screen and another stale-version case but catches no error. Without this decision no use case makes the Final ranking Official. The DD-06 recheck already covers stale sources. |
+| DD-09 | A match review flag from UC-08 is shown in the correction and publication previews; it blocks nothing. | Require the flag to be settled before publication. | A correction cannot reverse a finalized match (§2.4), so there is no action that settles the flag. A blocking flag would stop publication for no reason. |
+| DD-10 | Access is checked by role; only Scorers have a per-card assignment. A1 and A3 are not assigned to events. | Assign each Results Manager and Judge to events. | A regional tournament has one judges' panel and one results office. Event assignment would need its own setup screen and test (NFR-07) but protects against no risk in the business process. Card assignment and BR-12 cover wrong entry and self-verification. |
+| DD-11 | ShootOffComparator orders two or more tied sides (F-13) for both cutoff ties and match ties. | Keep F-13 in MatchScoringPolicy and repeat it in the ranking rules. | Book 3 Art. 12.5.2 has one shoot-off procedure. A cutoff tie can involve more than two entries, so the class takes N sides. One class avoids two copies of the same rule. |
+| DD-12 | The cutoff shoot-off is recorded on the Official Qualification version; it orders tied entries without changing scores. Publication and Final compilation wait for `cutoffResolved`. | Keep the ranking Provisional until the tie is shot off. | Art. 12.5.2.1 holds the shoot-off after qualification results are official. Scores are already fixed, and nothing is published before the order is recorded, so a published version never changes. |
+| DD-13 | Do not record the disk toss for ties that remain equal (Art. 12.5.1). | Store toss results for bracket placement. | Bracket placement is out of scope; the committee's pairings already reflect the toss. ARS only reports the shared rank. |
+| DD-14 | Store `Event.ageClass` and check that each athlete's entries share one class. Do not check birth dates. | No class attribute; or store date of birth and compute eligibility. | Book 2 Art. 4.2 defines events by class, and results must show it. The committee approves eligibility, so storing birth dates adds personal data without a use. |
+| DD-15 | In F-14 equal one-arrow averages share a place; entries without an average follow those with one in the same round. | Break equal averages further; or leave forfeits unplaced. | Art. 12.6 gives no further tie-break. An entry that lost without shooting still lost in that round, so it stays in that round's group, after entries that shot. |
 
 | Analysis artifact | Design transformation | Result |
 |---|---|---|
@@ -56,7 +64,7 @@ Figure 2. Preliminary architecture derived from shared participants. [Open image
 | Scenario | Problem found | Improvement |
 |---|---|---|
 | Two UC-04 changes cite one revision (NFR-02). | One must lose; the two sets of arrows cannot merge. | DD-03 rejects the stale write for that card only. |
-| A judge tries to verify a card they entered, or A2 requests a published ranking by ID (NFR-07). | Neither request may be served. | DD-02 checks identity, role and assignment at the server. |
+| A judge tries to verify a card they entered, or A2 requests a published ranking by ID (NFR-07). | Neither request may be served. | DD-02 checks identity, role and card assignment at the server. |
 | A3 corrects a score after A1 previews a ranking (NFR-01). | Releasing the stale preview would publish wrong figures. | DD-06 compares the ranking version and its sources under the event lock and rejects the preview. |
 | PDF rendering or the publication transaction fails (NFR-08). | A reader must not see a partial publication. | Render before commit. Roll back the snapshot, timestamp and audit row together; the prior published version remains available. |
 
@@ -108,11 +116,11 @@ Figure 9. Browser, application server and database server. [Open image](../diagr
 
 | Signature | Purpose |
 |---|---|
-| `EventConfigCoordinator.saveEvent` | Save the event and its rounds: division, gender, event type, distance, number of ends and arrows per end. Book 3 supplies the scoring rules. |
+| `EventConfigCoordinator.saveEvent` | Save the event and its rounds: division, gender, age class, event type, distance, number of ends and arrows per end. Book 3 supplies the scoring rules. |
 | `EntryCoordinator.checkEntries`, `saveEntries`, `substitute` | Report row errors before saving. For a substitution, check the replacement and the Team Manager’s written notice before changing the team members. |
 | `ScorecardSetupCoordinator.createCards` | Assign a numbered card, target butt, position and scorer to each entry in the round or match. An official bye advances without a card. |
 | `CorrectionCoordinator.preview`, `apply` | Preview downstream changes first. On judge approval, record the reason and old and new value for each verified arrow corrected. |
-| `PublicationCoordinator.preview`, `publish` | Preview an Official Qualification ranking or compile the Final ranking under F-14. Recheck the approved version and its sources before publication. |
+| `PublicationCoordinator.preview`, `publish` | Preview an Official Qualification ranking with its cutoff resolved, or compile the Final ranking in memory under F-14 and list matches flagged for review. Under the event lock, recheck the source versions and the publication state the preview saw (Qualification still unpublished; latest Final version unchanged), so a replayed confirmation is rejected. Then set `publishedAt` on the Qualification version or save the Final rows as the next Official version with `publishedAt` (DD-06, DD-08). |
 | `LookupCoordinator.find`, `detail`, `export` | A1 searches published ranking versions, views one snapshot and downloads its PDF or CSV. No calculation is run. |
 
 ### Lifecycle controls
@@ -136,9 +144,11 @@ ScorecardControl checks role and card assignment. Each write compares `expectedV
 | Operation | Allowed when | Result |
 |---|---|---|
 | `compute` | A3; Open; each required entry has verified inputs or a recorded status. | Create a Provisional Qualification ranking with scores and seeds. Open describes the control before a ranking exists. |
-| `recordTieEnds` | A3; Provisional; a tie crosses a qualification boundary. | Record shoot-off ends and compare their arrows. Keep the ranking Provisional until all boundary ties are resolved. |
-| `finalize` | A3; Provisional; inputs current and no unresolved boundary tie. | Make the ranking Official. Withdrawn, disqualified and short-team rows have no rank. |
+| `finalize` | A3; Provisional; inputs current. | Make the ranking Official; scores and counts are fixed. Withdrawn, disqualified and short-team rows have no rank. |
+| `recordTieEnds` | A3; Official and unpublished; equal totals cross the cutoff. | Record shoot-off ends and order the tied entries with ShootOffComparator. Scores do not change; `cutoffResolved` becomes true when every cutoff tie is ordered (DD-12). |
 | `nextVersion` | A3 approves a correction affecting an Official ranking. | Start a new Provisional version. Leave the prior Official version, including its published snapshot, unchanged. |
+
+RankingControl governs Qualification rankings only. A Final ranking has no lifecycle (DD-08).
 
 #### MatchControl
 
@@ -149,31 +159,32 @@ ScorecardControl checks role and card assignment. Each write compares `expectedV
 | `recordTieEnds` | A3; ReadyToFinalize; both verified scores tie. | Record each shoot-off as an End and its arrows. Compare scores, then the arrows closest to the centre; repeat if still tied. |
 | `finalize` | A3; ReadyToFinalize; the scoring policy or a forfeit determines the winner. | Set Match.status to Finalized and record the outcome and winner. Later corrections flag the match for review without changing its outcome. |
 
-Publication is a coordinator operation, not a fourth lifecycle. For Qualification, UC-09 selects the Official version approved in UC-06. For Final, all relevant match outcomes and review flags must be settled before the ranking is made Official. Publication sets `publishedAt` on that version; lookup ignores versions without it.
+Publication is a coordinator operation, not a fourth lifecycle. For Qualification, UC-09 selects the Official version from UC-06 once its cutoff is resolved. For Final, UC-09 compiles the rows from current Official sources; review flags are shown but block nothing (DD-09). Publication sets `publishedAt` on that version; lookup ignores versions without it.
 
 ### Validators and calculation policies
 
 | Class | Operation | Purpose |
 |---|---|---|
 | RuleValidator | `validate` | Check event settings and positive round dimensions. Scoring method, thresholds and tie order come from Book 3, not user settings. |
-| EntryValidator | `validate`, `checkSubstitution` | Check identifiers and team composition. Before the team’s first match-play card exists, a replacement must have shot Qualification for the same Member Association and division. Record the Team Manager’s written notice time (Art. 11.4.5; BR-08). |
+| EntryValidator | `validate`, `checkSubstitution` | Check identifiers, team composition and that each athlete's entries share one age class (BR-02). Before the team’s first match-play card exists, a replacement must have shot Qualification for the same Member Association and division. Record the Team Manager’s written notice time (Art. 11.4.5; BR-08). |
 | AssignmentValidator | `check` | Reject duplicate target butt and position in the same detail, mismatched entries and cards for a bye. |
-| AuthorizationPolicy | `mayVerify` | Check role, scope and original enterer. Reassignment cannot authorize self-verification. |
+| AuthorizationPolicy | `mayVerify` | Check role and original enterer. Reassignment cannot authorize self-verification. |
 | ScoreCalculator | `calculate`, `reconcile` | Score arrows and total regular ends (F-01–04). A judge-initialled forfeited arrow retains its value but counts as M. Reconcile electronic and paper scorecards under F-05; for two paper scorecards use F-06. |
-| RankingCalculator | `rank` | Order verified qualification scores by the distance-specific counts (F-07–09). Equal keys share a rank; a boundary tie needs a shoot-off. |
+| RankingCalculator | `rank` | Order verified qualification scores by the distance-specific counts (F-07–09). Equal keys share a rank; a tie across the cutoff needs a shoot-off. |
 | SeedCalculator | `seed` | Sum the three highest eligible totals for a Team, or the highest eligible man and woman for a Mixed Team (F-10). Mark a short team rather than inventing a seed. |
-| MatchScoringPolicy | `decide` | Choose the policy by division and event type (F-11–12). Both policies use the same shoot-off comparison (F-13). |
+| MatchScoringPolicy | `decide` | Choose the policy by division and event type (F-11–12). A tie goes to ShootOffComparator. |
+| ShootOffComparator | `compare` | Order two or more tied sides by shoot-off score, then closest-to-centre order; repeat for sides still tied; an absent side forfeits (F-13; DD-11). Used by RankingControl and MatchControl. |
 | SetSystemPolicy | `decide` | Award 2 set points for a won end and 1 to each contestant for a tied end. The winning threshold is 6 for Individual or 5 for Team and Mixed Team (F-11). |
 | CumulativeScorePolicy | `decide` | Compare scores over five ends for Individual or four for Team and Mixed Team (F-12). |
-| FinalRankingCalculator | `compile` | Use medal matches for places 1–4. Rank other eliminated entries by round and one-arrow average, rounded up to three decimals. Use Qualification rank for non-advancers; a disqualified entry has no place (F-14). |
-| ImpactAnalyzer | `analyze` | Trace counted cards and reconsider eligible members who could enter or leave a team seed. Identify affected rankings and finalized matches for review (UC-08). |
+| FinalRankingCalculator | `compile` | Use medal matches for places 1–4. Rank other eliminated entries by round and one-arrow average, rounded up to three decimals; equal averages share a place and entries without an average follow (DD-15). Use Qualification rank for non-advancers; a disqualified entry has no place (F-14). |
+| ImpactAnalyzer | `analyze` | Trace counted cards and reconsider eligible members who could enter or leave a team seed. Identify affected Qualification rankings, published Final versions that are now outdated and finalized matches to flag (UC-08). |
 
 ### Domain classes
 
 | Class | Key operations | Effect |
 |---|---|---|
 | Tournament | `covers` | Supplies the tournament name, venue and dates for the results header. |
-| Event | `open` | Groups entries and rounds for one division, gender and event type. |
+| Event | `open` | Groups entries and rounds for one division, gender, age class and event type. |
 | Round | `isMatchPlay` | Distinguishes the Qualification Round from stages of the Match Play Round; supplies distance, ends and arrows per end. |
 | MemberAssociation | `identifies` | Identifies the association registering an athlete. |
 | Athlete | `matches` | Identifies a competitor by athlete number. |
@@ -183,7 +194,7 @@ Publication is a coordinator operation, not a fourth lifecycle. For Qualificatio
 | End | `sumArrows` | Holds regular or shoot-off arrows. End total and, in set play, set points are derived. |
 | Arrow | `scoredValue` | Converts the entered value to points. An unentered arrow is not a miss. A forfeited arrow counts as M. |
 | Correction | `apply` | Changes one verified arrow and retains its old value, new value, reason, time and approving judge. |
-| Ranking | `makeOfficial` | Holds Qualification or Final rows for one event and version. Only an Official version may be published. |
+| Ranking | `makeOfficial` | Holds Qualification or Final rows for one event and version. Only an Official version may be published; a Qualification version also needs `cutoffResolved`. |
 | RankingEntry | `isRanked` | Records the entry’s rank, total and counts or its status. Links to the counted scorecards. |
 | User | `hasRole` | Identifies the Results Manager, Scorer or Judge; card assignments and approvals are associations. |
 
@@ -212,13 +223,13 @@ Figure 10. Selected PostgreSQL tables, keys and constraints. [Open image](../dia
 
 | Tables | Keys and integrity boundary |
 |---|---|
-| `tournament`, `event`, `round` | Each event belongs to a tournament; each round belongs to an event. Positive distance, end count and arrows per end define the round. |
+| `tournament`, `event`, `round` | Each event belongs to a tournament; each round belongs to an event. `event.age_class` is one of Open, U21, U18, U15 or 50+. Positive distance, end count and arrows per end define the round. |
 | `member_association`, `athlete` | Each athlete references the registering Member Association. |
 | `entry`, `entry_member` | An entry belongs to an event. The link key is `(entry_id, athlete_id)`. EntryValidator checks member count, eligibility and substitution timing. The membership change and written notice time are audited. |
 | `match` | A round and match number identify the pairing within that round. A contested match has two distinct entries; a bye has one. The winner must be one of them. `review_required` does not overwrite a finalized outcome. |
 | `user`, `scorecard` | A numbered card identifies a round, entry, scorer and optional match. The server checks role and assignment; verifier and original enterer must differ. A revision protects against stale writes. Signed original evidence supports F-05/F-06. |
 | `end`, `arrow`, `correction` | Each end belongs to a card, each arrow to an end. Values, forfeiture, judge initials and closest rank stay on the arrow; off-card audit is not a substitute for evidence. Each approved correction references the arrow and its judge. |
-| `ranking`, `ranking_entry`, `ranking_entry_card` | `(event_id, kind, version)` is unique; equal ranks are valid. Row-to-card links record the counted revision. A correction allocates the next version once. Re-publication freezes that version, its rows and PDF; it does not increment it a second time. |
+| `ranking`, `ranking_entry`, `ranking_entry_card` | `(event_id, kind, version)` is unique; equal ranks are valid. Row-to-card links record the counted revision, which is how publication rechecks sources. A Final version also stores the Qualification version it used. A correction allocates the next version once. Re-publication freezes that version, its rows and PDF; it does not increment it a second time. |
 | `audit_entry` | Append-only BR-00 evidence. Write with the domain change or roll both back. |
 
 SQL statements quote reserved identifiers such as `"user"` and `"end"`. The card’s computed total, counts, end totals and set points are derived from scoring evidence; ranking rows store snapshot figures. Only Official versions with `published_at` set are available to UC-10.

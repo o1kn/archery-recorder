@@ -62,8 +62,12 @@ class CommunicationTests(unittest.TestCase):
 
     def test_tie_resolution_and_publication_follow_their_prerequisites(self):
         for uc, before, after in (
-            ('UC-06', 'List pending boundary ties', 'Enter shoot-off result'),
-            ('UC-09', 'Render PDF from approved ranking', 'Save Official ranking with publishedAt'),
+            ('UC-06', 'Set Qualification Official', 'Enter cutoff shoot-off evidence'),
+            ('UC-06', 'compare(sides:', 'Apply determined cutoff places'),
+            ('UC-07', 'compare(sides:', 'Confirm winner'),
+            ('UC-09', 'Compile Final in memory', 'Render PDF from approved ranking'),
+            ('UC-09', 'Recheck match source versions', 'Atomically save compiled Official Final'),
+            ('UC-09', 'Recheck current Qualification version', 'Set publishedAt on the approved Official Qualification'),
         ):
             with self.subTest(uc=uc):
                 labels = [(int(n), rest) for _, n, _, rest in messages(uc)]

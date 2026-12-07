@@ -29,16 +29,18 @@ STATE = {
         '13': 'verify → Verified; both match cards verified → ReadyToFinalize',
         '16': 'return → Returned', '19': 'hold → OnHold', '22': 'release → Submitted'}),
     'UC-06': ('RankingControl', {
-        '11': 'compute → Provisional', '18': 'resolve boundary places within Provisional',
-        '21': 'approve → Official', '22': 'pending boundary tie blocks approval'}),
+        '11': 'compute → Provisional Qualification', '21': 'approve current inputs → Official',
+        '18': 'unpublished Official: update cutoff places only', '18.1': 'derive /cutoffResolved',
+        '22': 'stale inputs block approval'}),
     'UC-07': ('MatchControl', {
         '4': 'Bye stands without scores', '7': 'forfeit → Finalized',
         '19': 'verified scores and a determined winner → Finalized'}),
     'UC-08': ('RankingControl · MatchControl', {
-        '6': 'preview has no effect', '11': 'Official → new Provisional version',
-        '12': 'Finalized stays Finalized during review'}),
+        '6': 'informational flags; Finalized match outcome unchanged',
+        '11': 'affected Official Qualification → next Provisional; published Final retained until republished'}),
     'UC-09': ('Ranking publication', {
-        '12': 'publish Official version; preserve earlier snapshots'}),
+        '12': 'create Official Final and publish atomically; no Provisional Final',
+        '12.1': 'publish existing Official cutoff-resolved Qualification version'}),
     'UC-10': ('Ranking publication', {
         '3': 'read only: Official versions with a publication time'}),
 }

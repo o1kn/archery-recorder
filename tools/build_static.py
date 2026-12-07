@@ -18,7 +18,7 @@ def system_context():
     users = [
         ('ResultsManager', 60, 'Configures events; uploads entries; publishes and downloads results'),
         ('Scorer', 250, 'Enters assigned scorecards'),
-        ('Judge', 440, 'Verifies cards; finalizes rankings and matches; approves corrections'),
+        ('Judge', 440, 'Verifies cards; finalizes qualification rankings and matches; approves corrections'),
     ]
     for name, y, verb in users:
         klass(p, name, 'external user', name, [], 40, y, w=230)
@@ -41,6 +41,7 @@ def entity_classes():
         centres[name] = x + width / 2, y + h / 2
 
     routes = {
+        'uses qualification source': (ports(.24, 0, .78, 0), [(95, 145), (219, 145)]),
         'is contested by': (ports(0, .24, 1, .24), ()),
         'is won by': (ports(0, .77, 1, .77), ()),
         'verifies': (ports(0, .80, 1, .58), ()),
@@ -54,7 +55,7 @@ def entity_classes():
         tx, ty = centres[r.target]
         dx, dy = tx - sx, ty - sy
         # Read horizontally for a mainly horizontal link; read down as forward on a vertical link.
-        forward = (dx if abs(dx) >= abs(dy) else dy) > 0
+        forward = r.source == r.target or (dx if abs(dx) >= abs(dy) else dy) > 0
         label = f'{r.name} ▶' if forward else f'◀ {r.name}'
         style, points = routes.get(r.name, ('', ()))
         link(p, r.kind, r.source, r.target, r.source_mult, r.target_mult, label, style=style, points=points)

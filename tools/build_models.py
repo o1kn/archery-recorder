@@ -32,22 +32,22 @@ def sm_scorecard():
     trans(p, "i", "ne", "/ create card (UC-03)", style_extra="align=left;spacingLeft=40;")
     trans(p, "ne", "dr", "saveDraft<br>[assigned scorer]")
     trans(p, "dr", "dr", "saveDraft<br>[assigned scorer]", points=[(750, 85), (750, 115)], style_extra=ports(1, 0.25, 1, 0.75))
-    submit = "submit [signed; played ends complete]<br>/ compute totals; record enterer"
+    submit = "submit [assigned scorer;<br>signed; played ends complete]<br>/ compute totals; record enterer"
     trans(p, "ne", "su", submit, style_extra=ports(0.7, 1, 0.1, 0))
     trans(p, "dr", "su", submit, style_extra=ports(0.5, 1, 0.75, 0))
-    trans(p, "su", "re", "return(reason)<br>[assigned judge,<br>judge is not enterer]<br>/ store reason",
+    trans(p, "su", "re", "return(reason)<br>[judge]<br>/ store reason",
           style_extra=ports(1, 0.2, 0, 0.2) + ABOVE)
-    trans(p, "re", "re", "saveDraft / retain return reason", points=[(925, 240), (1060, 240)], style_extra=ports(0.13, 0, 0.84, 0))
+    trans(p, "re", "re", "saveDraft [assigned scorer]<br>/ retain return reason", points=[(925, 240), (1060, 240)], style_extra=ports(0.13, 0, 0.84, 0))
     trans(p, "re", "su", submit, style_extra=ports(0, 0.8, 1, 0.8) + BELOW)
-    trans(p, "su", "oh", "hold(reason)<br>[assigned judge]", style_extra=ports(0, 0.2, 1, 0.2) + ABOVE)
-    trans(p, "oh", "su", "release<br>[assigned judge]", style_extra=ports(1, 0.8, 0, 0.8) + BELOW)
+    trans(p, "su", "oh", "hold(reason)<br>[judge]", style_extra=ports(0, 0.2, 1, 0.2) + ABOVE)
+    trans(p, "oh", "su", "release<br>[judge]", style_extra=ports(1, 0.8, 0, 0.8) + BELOW)
     trans(p, "su", "su", "re-enter arrow as decided<br>[independent judge]<br>/ recompute totals",
           points=[(498, 420), (440, 420), (440, 365)], style_extra=ports(0.15, 1, 0, 0.93))
-    trans(p, "su", "ve", "verify [assigned independent judge,<br>paper evidence reconciled]<br>/ record verifier and time",
+    trans(p, "su", "ve", "verify [judge ≠ enterer;<br>paper evidence reconciled]<br>/ record verifier and time",
           style_extra=ports(0.4, 1, 0.4, 0))
     trans(p, "ve", "ve", "correct verified arrow<br>[judge approves UC-08]<br>/ record Correction;<br>review affected results",
           points=[(400, 595), (400, 635)], style_extra=ports(0, 0.2, 0, 0.8))
-    p.vertex("The server checks role, assignment, identity and revision. A judge cannot verify a card they entered. "
+    p.vertex("Scorers may write only assigned cards. Judges need no event assignment and cannot verify their own entry. Writes check the revision. "
              "A forfeited arrow keeps its value and the judge’s initials but counts as M. "
              "Verify the electronic and paper scorecard using F-05. For two signed paper scorecards use F-06. "
              "An unplayed end is not a zero-scoring end.",
@@ -71,32 +71,36 @@ def sm_match():
     trans(p, "rd", "sc", "first card entered")
     trans(p, "rd", "rf", "judge records forfeit", points=[(335, 252), (614, 252)], style_extra=ports(.5, 1, .17, 0))
     trans(p, "sc", "rf", "both cards verified<br>or judge records forfeit", style_extra=ports(.65, 1, .65, 0))
-    trans(p, "rf", "rf", "record shoot-off end [tied]<br>/ evaluate score, then closestRank;<br>repeat if still tied",
+    trans(p, "rf", "rf", "record shoot-off [tied]<br>/ compare F-13; repeat tied sides",
           points=[(607, 527), (767, 527)], style_extra=ports(.14, 1, .85, 1) + BELOW)
     trans(p, "rf", "fi", "finalize [winner known]<br>/ set outcome and winner", style_extra=ABOVE)
-    trans(p, "fi", "fi", "correction affects a card<br>/ flag for judge review;<br>keep recorded outcome",
+    trans(p, "fi", "fi", "correction affects a card<br>/ flag for UC-08/09 previews only;<br>keep recorded outcome",
           points=[(960, 265), (1105, 265)], style_extra=ports(.14, 0, .86, 0) + ABOVE)
-    p.vertex("F-11 to F-13: select set points or cumulative score by division and event type. A judge may record a forfeited match without inventing arrow scores.",
-             35, 515, 430, 82, NOTE, kind='note')
+    p.vertex("F-11/F-12 choose set points or cumulative score. For a tie, MatchControl calls F-13: score, then closest-arrow order; repeat any remaining tie. Absence at announcement is a forfeit; do not invent arrow scores.",
+             35, 501, 430, 112, NOTE, kind='note')
     return p
 
 
 def sm_ranking():
-    p = Page("RankingControl statechart", 1050, 500)
-    p.vertex("RankingControl · Ranking versions (UC-06, UC-08, UC-09)", 20, 6, 1000, 28, TITLE, kind='title')
-    initial(p, "i", 30, 197)
-    state(p, "op", "Open", 110, 173, w=160, h=70, body="no ranking computed")
-    state(p, "pr", "Provisional", 440, 173, w=180, h=70, body="review version and ties")
-    state(p, "of", "Official", 810, 173, w=180, h=70, body="approved for publication")
+    p = Page("RankingControl statechart", 1480, 550)
+    p.vertex("RankingControl · Qualification versions (UC-06, UC-08, UC-09)", 20, 6, 1400, 28, TITLE, kind='title')
+    initial(p, "i", 24, 220)
+    state(p, "op", "Open", 94, 196, w=170, h=72, body="no version computed")
+    state(p, "pr", "Provisional", 508, 196, w=190, h=72, body="review rows and seeds")
+    state(p, "of", "Official", 955, 196, w=200, h=72, body="judge confirmed; cutoff may be pending")
     trans(p, "i", "op", "")
-    trans(p, "op", "pr", "compute [inputs ready]<br>/ build rows", style_extra=ABOVE)
-    trans(p, "pr", "pr", "record boundary shoot-off<br>/ re-rank tied entries", points=[(460, 100), (600, 100)],
-          style_extra=ports(.12, 0, .89, 0) + ABOVE)
-    trans(p, "pr", "of", "finalize [inputs current;<br>no unresolved ties]", style_extra=ABOVE)
-    trans(p, "of", "pr", "approve correction affecting this ranking<br>/ create next version; retain prior snapshot",
-          points=[(900, 318), (530, 318)], style_extra=ports(.5, 1, .5, 1) + BELOW)
-    p.vertex("Open is a control state, not a stored ranking status. Publication sets publishedAt on the Official version. "
-             "Lookup selects a published version without recalculating it.", 195, 395, 655, 66, NOTE, kind='note')
+    trans(p, "op", "pr", "compute [inputs ready]<br>/ apply statuses; rank and seed", style_extra=ABOVE)
+    trans(p, "pr", "of", "confirm [judge; inputs current]", style_extra=ABOVE)
+    trans(p, "of", "of", "record cutoff shoot-off [unpublished;<br>not cutoffResolved] / apply F-13 order;<br>keep Qualification scores unchanged",
+          points=[(990, 120), (1120, 120)], style_extra=ports(.175, 0, .825, 0) + ABOVE)
+    trans(p, "of", "of", "publish [unpublished; cutoffResolved;<br>inputs current] / set publishedAt;<br>freeze snapshot and PDF",
+          points=[(1310, 210), (1310, 340), (1115, 340)], style_extra=ports(1, .2, .8, 1))
+    trans(p, "of", "pr", "correct contributing arrow (UC-08)<br>/ create next Provisional version; leave published version immutable",
+          points=[(1000, 367), (603, 367)], style_extra=ports(.225, 1, .5, 1) + BELOW)
+    p.vertex("Open is a control state, not a stored status. An Official Qualification can await a cutoff shoot-off. Only the latest, cutoff-resolved version can be published.",
+             24, 450, 674, 72, NOTE, kind='note')
+    p.vertex("Final has no Provisional state. UC-09 compiles the preview in memory from cutoff-resolved Official Qualification, finalized contested matches and recorded byes. Approval rechecks sources under the event lock and saves Official Final with publishedAt atomically.",
+             735, 450, 701, 72, NOTE, kind='note')
     return p
 
 

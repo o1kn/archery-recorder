@@ -29,7 +29,7 @@
         <mxCell id="ve" value="&lt;b&gt;Verified&lt;/b&gt;&lt;br&gt;entry / lock card&lt;br&gt;usable for results (BR-06)" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=18;" parent="1" vertex="1">
           <mxGeometry x="470" y="580" width="190" height="70" as="geometry" />
         </mxCell>
-        <mxCell id="v15" value="The server checks role, assignment, identity and revision. A judge cannot verify a card they entered. A forfeited arrow keeps its value and the judge’s initials but counts as M. Verify the electronic and paper scorecard using F-05. For two signed paper scorecards use F-06. An unplayed end is not a zero-scoring end." style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=note;size=12;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;spacingRight=10;fillColor=#fff8e6;strokeColor=#b08a3e;fontSize=10;shape=note;whiteSpace=wrap;html=1;size=10;fontSize=10;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;fillColor=#fff8e6;strokeColor=#b08a3e;fontFamily=Segoe UI;" parent="1" vertex="1">
+        <mxCell id="v15" value="Scorers may write only assigned cards. Judges need no event assignment and cannot verify their own entry. Writes check the revision. A forfeited arrow keeps its value and the judge’s initials but counts as M. Verify the electronic and paper scorecard using F-05. For two signed paper scorecards use F-06. An unplayed end is not a zero-scoring end." style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=note;size=12;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;spacingRight=10;fillColor=#fff8e6;strokeColor=#b08a3e;fontSize=10;shape=note;whiteSpace=wrap;html=1;size=10;fontSize=10;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;fillColor=#fff8e6;strokeColor=#b08a3e;fontFamily=Segoe UI;" parent="1" vertex="1">
           <mxGeometry x="755" y="520" width="390" height="162" as="geometry" />
         </mxCell>
         <mxCell id="e2" parent="1" edge="1" value="/ create card (UC-03)" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;align=left;spacingLeft=40;" source="i" target="ne">
@@ -46,16 +46,16 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e5" parent="1" edge="1" value="submit [signed; played ends complete]&lt;br&gt;/ compute totals; record enterer" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;exitX=0.7;exitY=1;entryX=0.1;entryY=0;" source="ne" target="su">
+        <mxCell id="e5" parent="1" edge="1" value="submit [assigned scorer;&lt;br&gt;signed; played ends complete]&lt;br&gt;/ compute totals; record enterer" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;exitX=0.7;exitY=1;entryX=0.1;entryY=0;" source="ne" target="su">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e6" parent="1" edge="1" value="submit [signed; played ends complete]&lt;br&gt;/ compute totals; record enterer" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;exitX=0.5;exitY=1;entryX=0.75;entryY=0;" source="dr" target="su">
+        <mxCell id="e6" parent="1" edge="1" value="submit [assigned scorer;&lt;br&gt;signed; played ends complete]&lt;br&gt;/ compute totals; record enterer" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;exitX=0.5;exitY=1;entryX=0.75;entryY=0;" source="dr" target="su">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e7" parent="1" edge="1" value="return(reason)&lt;br&gt;[assigned judge,&lt;br&gt;judge is not enterer]&lt;br&gt;/ store reason" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;exitX=1;exitY=0.2;entryX=0;entryY=0.2;verticalAlign=bottom;" source="su" target="re">
+        <mxCell id="e7" parent="1" edge="1" value="return(reason)&lt;br&gt;[judge]&lt;br&gt;/ store reason" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;exitX=1;exitY=0.2;entryX=0;entryY=0.2;verticalAlign=bottom;" source="su" target="re">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e8" parent="1" edge="1" value="saveDraft / retain return reason" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;exitX=0.13;exitY=0;entryX=0.84;entryY=0;" source="re" target="re">
+        <mxCell id="e8" parent="1" edge="1" value="saveDraft [assigned scorer]&lt;br&gt;/ retain return reason" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;exitX=0.13;exitY=0;entryX=0.84;entryY=0;" source="re" target="re">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="925" y="240" />
@@ -63,13 +63,13 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e9" parent="1" edge="1" value="submit [signed; played ends complete]&lt;br&gt;/ compute totals; record enterer" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;exitX=0;exitY=0.8;entryX=1;entryY=0.8;verticalAlign=top;" source="re" target="su">
+        <mxCell id="e9" parent="1" edge="1" value="submit [assigned scorer;&lt;br&gt;signed; played ends complete]&lt;br&gt;/ compute totals; record enterer" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;exitX=0;exitY=0.8;entryX=1;entryY=0.8;verticalAlign=top;" source="re" target="su">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e10" parent="1" edge="1" value="hold(reason)&lt;br&gt;[assigned judge]" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;exitX=0;exitY=0.2;entryX=1;entryY=0.2;verticalAlign=bottom;" source="su" target="oh">
+        <mxCell id="e10" parent="1" edge="1" value="hold(reason)&lt;br&gt;[judge]" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;exitX=0;exitY=0.2;entryX=1;entryY=0.2;verticalAlign=bottom;" source="su" target="oh">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e11" parent="1" edge="1" value="release&lt;br&gt;[assigned judge]" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;exitX=1;exitY=0.8;entryX=0;entryY=0.8;verticalAlign=top;" source="oh" target="su">
+        <mxCell id="e11" parent="1" edge="1" value="release&lt;br&gt;[judge]" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;exitX=1;exitY=0.8;entryX=0;entryY=0.8;verticalAlign=top;" source="oh" target="su">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="e12" parent="1" edge="1" value="re-enter arrow as decided&lt;br&gt;[independent judge]&lt;br&gt;/ recompute totals" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;exitX=0.15;exitY=1;entryX=0;entryY=0.93;" source="su" target="su">
@@ -81,7 +81,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e13" parent="1" edge="1" value="verify [assigned independent judge,&lt;br&gt;paper evidence reconciled]&lt;br&gt;/ record verifier and time" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;exitX=0.4;exitY=1;entryX=0.4;entryY=0;" source="su" target="ve">
+        <mxCell id="e13" parent="1" edge="1" value="verify [judge ≠ enterer;&lt;br&gt;paper evidence reconciled]&lt;br&gt;/ record verifier and time" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;exitX=0.4;exitY=1;entryX=0.4;entryY=0;" source="su" target="ve">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="e14" parent="1" edge="1" value="correct verified arrow&lt;br&gt;[judge approves UC-08]&lt;br&gt;/ record Correction;&lt;br&gt;review affected results" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;exitX=0;exitY=0.2;entryX=0;entryY=0.8;" source="ve" target="ve">

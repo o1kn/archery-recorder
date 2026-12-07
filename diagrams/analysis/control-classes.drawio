@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <mxfile host="app.diagrams.net" agent="Archery Recorder" compressed="false">
   <diagram id="page-1" name="Control class hierarchy">
-    <mxGraphModel grid="0" gridSize="10" guides="1" connect="1" page="1" pageScale="1" pageWidth="1100" pageHeight="654" background="#ffffff" shadow="0">
+    <mxGraphModel grid="0" gridSize="10" guides="1" connect="1" page="1" pageScale="1" pageWidth="1100" pageHeight="708" background="#ffffff" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -85,6 +85,9 @@
         </mxCell>
         <mxCell id="algorithm-SeedCalculator" value="&lt;b&gt;SeedCalculator&lt;/b&gt;&lt;br&gt;UC-06" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=0;fontSize=12;" parent="1" vertex="1">
           <mxGeometry x="870" y="560" width="210" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="algorithm-ShootOffComparator" value="&lt;b&gt;ShootOffComparator&lt;/b&gt;&lt;br&gt;UC-06, UC-07" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=0;fontSize=12;" parent="1" vertex="1">
+          <mxGeometry x="870" y="614" width="210" height="44" as="geometry" />
         </mxCell>
         <mxCell id="e2" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=none;endArrow=none;edgeStyle=orthogonalEdgeStyle;rounded=0;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" source="root" target="control">
           <mxGeometry relative="1" as="geometry" />
@@ -234,6 +237,13 @@
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="850" y="582.0" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e27" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=none;endArrow=none;edgeStyle=orthogonalEdgeStyle;rounded=0;exitX=0.08;exitY=1;entryX=0;entryY=0.5;" source="algorithm" target="algorithm-ShootOffComparator">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="850" y="636.0" />
             </Array>
           </mxGeometry>
         </mxCell>

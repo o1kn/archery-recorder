@@ -10,7 +10,8 @@ The results office records scores for about 100 athletes. The application makes 
 
 | Term | Meaning |
 |---|---|
-| WA / division | World Archery. The division identifies Recurve, Compound or Barebow. |
+| WA / division / age class | World Archery. The division identifies Recurve, Compound or Barebow. The age class (Open, U21, U18, U15 or 50+) follows WA Book 2 Art. 4.2. |
+| WA Book 2 / Book 3 | World Archery Rulebook: Book 2 Organisation of Events, Book 3 Target Archery (versions in References). |
 | Member Association / Team Manager | The association registers athletes. Its Team Manager supplies written notice of a substitution. |
 | Qualification Round / Match Play Round | Qualification determines rank and seeding. Match play comprises the Elimination Round and Finals Round. |
 | Target butt / position / detail | The butt holds the target face. A–D identifies an athlete's position; AB and CD are details that shoot in turn. |
@@ -19,12 +20,12 @@ The results office records scores for about 100 athletes. The application makes 
 | Electronic and paper scorecard / two paper scorecards | The two independently kept records reconciled for one entry in a round or match. |
 | Written total and counts | The signed paper total and number of 10s and Xs (or 9s), distinguished from the calculated figures. |
 | Forfeited arrow | An arrow whose recorded value is retained but counts as M under Article 13.3; the judge initials the change on paper. |
-| Seed / boundary | Qualification standing used for pairing / cutoff at which equal totals require a shoot-off. |
-| Shoot-off | Additional end used to break a tie. If scores remain equal, the arrow closest to the centre is compared under Book 3. |
+| Seed / cutoff | Qualification standing used for pairing / number of entries admitted to the Match Play Round. Equal totals across the cutoff require a shoot-off. |
+| Shoot-off | Additional arrows used to break a tie between two or more sides. If scores remain equal, the arrow closest to the centre is compared under Book 3. |
 | Forfeit / bye | A judge-declared forfeited match / advancement without an opponent. Neither requires invented scores. |
 | Withdrawn / disqualified | Entry statuses; neither is a score of zero. |
 | Correction | A judge-approved change to an arrow on a verified scorecard. |
-| Official results / published results | An Official ranking is eligible for release. A published ranking is a saved Official version with a publication time. |
+| Official results / published results | An Official ranking is eligible for release. A Qualification ranking becomes Official when the Judge confirms it. A Final ranking is compiled from Official sources and is saved only when published. A published ranking is a saved Official version with a publication time. |
 | One-arrow average | Score per arrow in the losing match, rounded up to three decimal places for final ranking. |
 | PDF / CSV | Portable Document Format / comma-separated values. |
 
@@ -32,7 +33,7 @@ The results office records scores for about 100 athletes. The application makes 
 
 ### 2.1 Product perspective
 
-One browser application serves three roles. The application server checks access and applies Book 3 scoring rules. The database holds the authoritative records. Making a ranking Official and publishing it are separate actions.
+One browser application serves three roles. The application server checks access and applies Book 3 scoring rules. The database holds the authoritative records. The Judge makes a Qualification ranking Official; the Results Manager publishes it in a separate action. A Final ranking is calculated from Official sources and saved when published, so no one approves it a second time.
 
 ### 2.2 User classes and permissions
 
@@ -40,9 +41,9 @@ One browser application serves three roles. The application server checks access
 |---|---|---|
 | A1 Results Manager | Configure events, record entries and substitutions, prepare cards, publish and retrieve results. | Cannot enter, verify or correct scores. |
 | A2 Scorer | Enter, save or submit assigned cards. | Cannot verify a card or access publication and lookup. |
-| A3 Judge | Verify cards, finalize rankings and matches, approve corrections. | Cannot verify a card they entered or publish results. |
+| A3 Judge | Verify cards, finalize Qualification rankings and matches, approve corrections. | Cannot verify a card they entered or publish results. |
 
-Operators sign in individually. Each request is checked against the operator's role and assignment. Athletes, the Team Manager and the director of shooting supply evidence but have no account.
+Operators sign in individually. Each request is checked against the operator's role; a Scorer's request is also checked against the card assignment. Athletes, the Team Manager and the director of shooting supply evidence but have no account.
 
 ### 2.3 Operating environment and constraints
 
@@ -53,7 +54,10 @@ The browser needs a server connection to read or save records. Numbered paper bl
 - The committee supplies the event programme, pairings and official byes; the application does not schedule shooting.
 - Book 3 determines the scoring method, set thresholds and tie order from the event and distance; operators do not configure them.
 - The Judge checks signed originals and supplies final values, forfeits and closest-to-centre order. Transcription alone cannot prove that the two records were kept independently.
-- A correction can flag a finalized match for review but cannot reopen or reverse it.
+- A correction can flag a finalized match for review but cannot reopen or reverse it. The flag informs the Judge and the Results Manager; it blocks no later step.
+- Operator accounts and roles exist before the tournament. One judges' panel serves every event, so access is not limited by event.
+- The committee approves each athlete's age class. ARS records the class but does not check birth dates.
+- Supplied pairings already apply the disk toss for entries declared equal (Art. 12.5.1). ARS keeps their shared rank and does not record the toss.
 
 ## 3. Specific requirements
 
@@ -80,7 +84,7 @@ The owner is the coursework member responsible for the specification, not a soft
 
 ### 3.2 Use case specifications
 
-Each actor is signed in and acting within their assignment. BR-00 and BR-12 apply throughout. Rejected commands leave official records unchanged.
+Each actor is signed in; a Scorer acts on assigned cards only. BR-00 and BR-12 apply throughout. Rejected commands leave official records unchanged.
 
 #### UC-01 Configure Event
 
@@ -96,7 +100,7 @@ Each actor is signed in and acting within their assignment. BR-00 and BR-12 appl
 
 **Normal flow:**
 
-1. A1 selects the tournament and enters division, gender and event type.
+1. A1 selects the tournament and enters division, gender, age class and event type.
 2. A1 specifies the kind, distance, number of ends and arrows per end for each round, including the stage for match play.
 3. The system checks the combination against Book 3. A1 confirms and opens the event.
 
@@ -122,7 +126,7 @@ Each actor is signed in and acting within their assignment. BR-00 and BR-12 appl
 **Normal flow:**
 
 1. A1 chooses the event and enters rows or uploads the approved entry file.
-2. The system checks athlete numbers, Member Associations, event eligibility, duplicates and team composition. It previews errors before saving.
+2. The system checks athlete numbers, Member Associations, event eligibility, duplicates, one age class per athlete in the tournament and team composition. It previews errors before saving.
 3. A1 confirms the valid entries and their members.
 
 **Alternative flows:**
@@ -193,7 +197,7 @@ Each actor is signed in and acting within their assignment. BR-00 and BR-12 appl
 **Description:** A3 reconciles a submitted card with the two records and verifies, returns or holds it.  
 **Trigger:** A submitted card appears in the event worklist.
 
-**Preconditions:** The card is Submitted in the assigned event. A3 did not enter it.
+**Preconditions:** The card is Submitted. A3 did not enter it.
 
 **Postconditions:** A verified card is locked and identifies its verifier. A Returned or OnHold card counts no score.
 
@@ -215,23 +219,23 @@ Each actor is signed in and acting within their assignment. BR-00 and BR-12 appl
 **Owner:** M3  
 **Primary actor:** A3 Judge  
 **Secondary actors:** None  
-**Description:** A3 reviews qualification ranks and team seeds and makes the ranking Official.  
+**Description:** A3 reviews qualification ranks and team seeds, makes the ranking Official, then resolves any tie at the cutoff by shoot-off.  
 **Trigger:** Qualification ends or a correction requires recalculation.
 
 **Preconditions:** Each entry in scope has verified qualification evidence or a recorded status explaining why it cannot rank.
 
-**Postconditions:** An Official Qualification ranking identifies its ranked entries and counted cards. It has not been published by this use case.
+**Postconditions:** An Official Qualification ranking identifies its ranked entries and counted cards. Its cutoff order is resolved once every shoot-off is recorded. It has not been published by this use case.
 
 **Normal flow:**
 
 1. A3 records withdrawn or disqualified entries and an explanatory note as appropriate.
 2. The system builds the Provisional ranking and eligible team seeds using F-07–F-10. A3 checks totals, counts and contributors.
-3. For equal totals across an advancement boundary, A3 records shoot-off ends and closest ranks until the tie is resolved.
-4. A3 confirms and the ranking becomes Official.
+3. A3 confirms and the ranking becomes Official. Scores and counts are now fixed.
+4. If equal totals cross the cutoff, A3 records the shoot-off ends and closest ranks. F-13 orders the tied entries; their scores do not change.
 
-**Alternative flows:** Ordinary ties surviving countback share a rank. Withdrawn, disqualified and short-team rows have status instead of a rank. A corrected ranking is reviewed as a new Provisional version.
+**Alternative flows:** Ordinary ties surviving countback share a rank. Withdrawn, disqualified and short-team rows have status instead of a rank. A tied entry absent when the Official results are announced forfeits the shoot-off. A corrected ranking is reviewed as a new Provisional version, and its cutoff order is resolved again.
 
-**Exceptions:** An unverified required score or unresolved boundary tie blocks official status.
+**Exceptions:** An unverified required score blocks official status. A shoot-off cannot be recorded on a published version. Until the cutoff order is resolved, the ranking cannot be published or used for a Final ranking.
 
 **Priority:** High  
 **Business rules:** BR-00, BR-01, BR-04, BR-06, BR-07, BR-12, BR-18, BR-20.
@@ -244,7 +248,7 @@ Each actor is signed in and acting within their assignment. BR-00 and BR-12 appl
 **Description:** A3 confirms the match winner and how the match was decided.  
 **Trigger:** The match ends or the Judge declares a forfeit.
 
-**Preconditions:** The match is in A3's assigned event.
+**Preconditions:** The match exists and is not Finalized.
 
 **Postconditions:** A finalized contested match identifies its winner and outcome. An official bye identifies the advancing entry without scores.
 
@@ -269,15 +273,15 @@ Each actor is signed in and acting within their assignment. BR-00 and BR-12 appl
 **Description:** A3 approves an evidenced change to an arrow on a verified scorecard after reviewing its impact.  
 **Trigger:** Official evidence identifies an incorrect verified value.
 
-**Preconditions:** The verified card belongs to A3's assigned event.
+**Preconditions:** The scorecard is Verified.
 
-**Postconditions:** Each approved arrow change has a Correction. Each affected Official ranking has a new Provisional version. Previously published versions and finalized match outcomes stand.
+**Postconditions:** Each approved arrow change has a Correction. Each affected Official Qualification ranking has a new Provisional version. Published versions and finalized match outcomes stand. A published Final ranking that used the changed values is reported as outdated; the next publication compiles a new version.
 
 **Normal flow:**
 
 1. A3 selects the arrow or arrows, supplies the reason and proposes replacement values.
 2. ImpactAnalyzer previews affected rankings, seeds and finalized matches. It considers all eligible qualification contributors, including members entering or leaving the counted group.
-3. A3 approves the preview. The server records each old and new value, reason, approving Judge and time, recalculates affected scores and flags affected finalized matches for review.
+3. A3 approves the preview. The server records each old and new value, reason, approving Judge and time, recalculates affected scores and flags affected finalized matches for review. The flag is informational.
 
 **Alternative flows:** A3 cancels before approval. No score, ranking version or review flag changes.
 
@@ -291,22 +295,22 @@ Each actor is signed in and acting within their assignment. BR-00 and BR-12 appl
 **Owner:** M5  
 **Primary actor:** A1 Results Manager  
 **Secondary actors:** None  
-**Description:** A1 publishes the Official Qualification or Final ranking for an event.  
+**Description:** A1 publishes the Official Qualification ranking or compiles and publishes the Final ranking for an event.  
 **Trigger:** The committee requests publication or republication after a correction.
 
-**Preconditions:** The qualification ranking is Official. For final results all contested matches are finalized and official byes recorded.
+**Preconditions:** The Qualification ranking is Official and its cutoff order is resolved. For final results all contested matches are finalized and official byes recorded.
 
 **Postconditions:** The published Official ranking has a version number and publication time. Earlier published versions remain available.
 
 **Normal flow:**
 
-1. A1 chooses the event and ranking kind. For a Final ranking, FinalRankingCalculator compiles placings from official qualification standings and completed matches using F-14.
-2. The system checks the sources and shows the Official ranking, including status-only entries and the placing basis. A1 reviews the preview.
-3. A1 confirms. The server rechecks the sources and sets publishedAt for the Official version. PDF and CSV use that version's saved rows.
+1. A1 chooses the event and ranking kind. For a Final ranking, FinalRankingCalculator compiles placings in memory from the Official Qualification ranking and the finalized matches using F-14.
+2. The system checks the sources and shows the ranking, including status-only entries, the placing basis and any match flagged for review. A1 reviews the preview.
+3. A1 confirms. Under the event lock the server rechecks the source versions and the publication state the preview saw: the Qualification version is still unpublished, or the latest Final version is unchanged. It sets publishedAt on the Official Qualification version, or saves the Final rows as the next Official version with publishedAt, in one transaction. PDF and CSV use that version's saved rows.
 
-**Alternative flows:** After correction and renewed official approval, A1 publishes the next version. The published version number increases once; the earlier version is unchanged. Cancelling the preview publishes nothing.
+**Alternative flows:** After a correction and renewed Official status, A1 publishes the next version. The published version number increases once; the earlier version is unchanged. Cancelling the preview saves nothing.
 
-**Exceptions:** Provisional results, open matches in scope or a stale preview block publication. If delivery fails after publication, use UC-10 rather than publishing again.
+**Exceptions:** A Provisional Qualification ranking, an unresolved cutoff tie, open matches in scope, a stale preview or a repeated confirmation of the same preview block publication. If delivery fails after publication, use UC-10 rather than publishing again.
 
 **Priority:** High  
 **Business rules:** BR-00, BR-01, BR-11, BR-12, BR-20.
@@ -319,7 +323,7 @@ Each actor is signed in and acting within their assignment. BR-00 and BR-12 appl
 **Description:** A1 retrieves a selected published ranking version, without recalculating scores.  
 **Trigger:** An authorized recipient requests published results.
 
-**Preconditions:** A1 is authorized for the event.
+**Preconditions:** The event exists.
 
 **Postconditions:** Lookup and download leave all versions unchanged.
 
@@ -341,26 +345,25 @@ Each actor is signed in and acting within their assignment. BR-00 and BR-12 appl
 | ID | Rule | Source |
 |---|---|---|
 | BR-00 | Each business write commits with its audit entry: operator, server time, target and change. Previews, cancellation and downloads do not alter business history. | Project audit policy; NFR-08 |
-| BR-01 | Store division, gender, event type and round settings. Book 3 determines the scoring method, thresholds and tie order. | Approved programme; WA Book 3 |
-| BR-02 | Identify athletes by number. An athlete may enter several events but only once per event. | Approved entry list |
-| BR-03 | A team has three eligible athletes of one Member Association, gender and division. A Mixed Team has one eligible man and one eligible woman of the same Member Association and division. Allow one association team per event. | Tournament entry conditions |
+| BR-01 | Store division, gender, age class, event type and round settings. Book 3 determines the scoring method, thresholds and tie order. | Approved programme; WA Book 3; WA Book 2 Art. 4.2 |
+| BR-02 | Identify athletes by number. An athlete may enter several events but only once per event, and all of an athlete's events in a tournament share one age class. | Approved entry list; WA Book 2 Art. 4.2 |
 | BR-04 | For a team seed, sum the three highest eligible verified qualification scores from its Member Association. For a Mixed Team use the highest eligible man and woman. Identify counted cards; a short team has no seed. | Tournament seeding rules |
 | BR-05 | Accept M, 1–10 or X. Require every arrow of a played end; a blank is not a miss and an unplayed set has no score. | WA Book 3; completeness policy |
 | BR-06 | Only verified cards contribute to official scores. Status-only entries do not contribute zero scores. | Verification policy |
-| BR-07 | For ordinary ties compare Xs then 10s at long distance, or 10s then 9s at 18/25 m. Remaining ties share a rank. Equal totals across an advancement boundary require a shoot-off, not countback. Use the approved match chart for the boundary. | WA Book 3 Art. 12.5; Book 2 Appendix 3 |
+| BR-07 | For ordinary ties compare Xs then 10s at long distance, or 10s then 9s at 18/25 m. Remaining ties share a rank. Equal totals across the cutoff require a shoot-off, not countback; it is shot after the Qualification ranking is Official. Use the approved match chart for the cutoff. | WA Book 3 Arts. 12.5.1, 12.5.2.1; Book 2 Appendix 3 |
 | BR-08 | Before the team's first match-play card exists, accept an eligible substitute who shot qualification for the same Member Association and division. Check the receipt time of the Team Manager's written notice against the Article 11.4.5 deadline. | WA Book 3 Art. 11.4.5 |
 | BR-09 | A verified arrow value changes only through a Correction approved by a Judge after impact review. | Correction policy |
 | BR-10 | Recurve and Barebow use the set system; Compound uses cumulative scoring. | WA Book 3 Art. 12.1.4 |
-| BR-11 | Publish only an Official ranking. Final results also require finalized contested matches and recorded byes. Preserve each published version; republication after correction uses a higher version. | Committee publication policy |
-| BR-12 | Check role and assignment on the server. Preserve actual entry provenance after reassignment. A Judge must not verify a card they entered. | Access policy |
+| BR-11 | Publish only an Official ranking whose cutoff order is resolved. Compile a Final ranking only from such a Qualification ranking, finalized contested matches and recorded byes. Preserve each published version; republication after correction uses a higher version. | Committee publication policy |
+| BR-12 | Check role on the server, and the card assignment for a Scorer. Preserve actual entry provenance after reassignment. A Judge must not verify a card they entered. | Access policy |
 | BR-13 | Keep an electronic and paper scorecard or two independently kept paper scorecards. The athlete and Scorer sign; another athlete on the same butt signs the Scorer's own card. | WA Book 3 Art. 12.4 |
 | BR-14 | For an electronic and paper scorecard use paper for disputed arrows. A written total is required for verification; unwritten counts are not registered. For two paper scorecards use lower disputed values and the lesser of the lower written total and reconciled arrow sum. Missing evidence is not zero. | WA Book 3 Art. 12.4.1 |
 | BR-15 | Record only the final arrow value. A value decided by a Judge is entered as decided. | WA Book 3 Arts. 12.1–12.2 |
 | BR-16 | Keep the value of a forfeited arrow, flag it and count it as M. The Judge initials the forfeiture on paper. | WA Book 3 Art. 13.3 |
 | BR-17 | A won set earns 2 points; a tied set earns 1 per entry. First to 6 points wins an individual match; first to 5 wins a team or Mixed Team match. For cumulative scoring compare totals after 5 individual or 4 team ends. | WA Book 3 Art. 12.1.4 |
-| BR-18 | For a shoot-off compare one arrow per individual or one per team member. Compare scores, then closest arrows in order; repeat if unresolved. | WA Book 3 Art. 12.5.2 |
+| BR-18 | For a shoot-off between two or more sides compare one arrow per individual or one per team member. Compare scores, then closest arrows in order; repeat for sides still tied. A side absent at the announcement forfeits. | WA Book 3 Art. 12.5.2 |
 | BR-19 | A bye advances the entry without scoring. Record a forfeit declared by a Judge as the match outcome without fabricating scores. | WA Book 3 Art. 11.4.2 |
-| BR-20 | Medal matches determine ranks 1–4. Within the same elimination stage order eligible losing entries by their losing-match one-arrow average rounded up to 0.001. Order nonqualifiers by qualification ranking. A disqualified entry loses its placing. Status-only rows have no rank or countable total. | WA Book 3 Arts. 12.6, 13.1, 13.5 |
+| BR-20 | Medal matches determine ranks 1–4. Within the same elimination stage order eligible losing entries by their losing-match one-arrow average rounded up to 0.001; equal averages share a place. Entries without an average, such as a forfeit before shooting, follow them in that stage. Order nonqualifiers by qualification ranking. A disqualified entry loses its placing. Status-only rows have no rank or countable total. | WA Book 3 Arts. 12.6, 13.1, 13.5 |
 
 ### 3.4 External interfaces
 
@@ -372,7 +375,7 @@ Each actor is signed in and acting within their assignment. BR-00 and BR-12 appl
 | IF-04 | ScorecardSetupUI: A1 | Assign target butt, position and Scorer; record supplied matches and byes and retrieve numbered blanks. |
 | IF-05 | ScoreEntryUI: A2 | Identify an assigned card; enter arrows, forfeiture flags, signatures and written figures. Save or submit and display the outcome. |
 | IF-06 | VerificationUI: A3 | Compare both records and calculated figures; re-enter a final value, verify, hold or return with a reason. |
-| IF-07 | RankingUI: A3 | Show verified totals, contributors and boundary ties; record shoot-off ends and entry statuses, then confirm the ranking. |
+| IF-07 | RankingUI: A3 | Show verified totals, contributors and entry statuses; confirm the ranking; then show cutoff ties and record their shoot-off ends. |
 | IF-08 | MatchResultUI: A3 | Show entries and scoring basis; record shoot-off values and closest ranks or a forfeit; confirm the outcome and winner. |
 | IF-09 | CorrectionUI: A3 | Accept the proposed arrow value and reason; preview affected results and allow approval or cancellation. |
 | IF-10 | PublicationUI: A1 | Select event and ranking kind, preview or show blockers, confirm publication and return version and time. |
@@ -390,10 +393,10 @@ Correct scores, independent verification and attributable changes take priority 
 
 | ID | Acceptance criterion | How to measure |
 |---|---|---|
-| NFR-01 | Match the Judge-approved answer sheet for ordinary and boundary ties, a short team, substitution, forfeited arrow, forfeit, two-paper reconciliation and a correction after publication. | Compare winners, seed contributors and published ranks. For written totals 57 and 60 and reconciled sum 58, accept 57. A missing written total blocks verification. |
+| NFR-01 | Match the Judge-approved answer sheet for ordinary and cutoff ties, a short team, substitution, forfeited arrow, forfeit, two-paper reconciliation and a correction after publication. | Compare winners, seed contributors and published ranks. For written totals 57 and 60 and reconciled sum 58, accept 57. A missing written total blocks verification. |
 | NFR-02 | At peak, p95 from Submit to committed response is at most 2 seconds. | Time 300 valid submissions at the browser; count timeouts as failures. |
 | NFR-03 | At least 95% of authorized worklist reloads at peak finish within 3 seconds; each successful load contains all in-scope submissions awaiting verification at query start. | Time from reload to display and compare rows with records at query start. Exclude operator delay. |
-| NFR-07 | Zero unauthorized reads or writes across roles and assignments. | Exercise direct requests and screens for cross-event access, reassignment, self-verification and restricted publication and lookup. |
+| NFR-07 | Zero unauthorized reads or writes across roles and card assignments. | Exercise direct requests and screens for card reassignment, self-verification and restricted publication and lookup. |
 | NFR-08 | Every tested business write meets BR-00 with no unmatched audit entries. | Compare committed changes with audit history, including drafts, substitutions, corrections and publication. Force a failure before commit; neither change may survive. |
 | NFR-09 | Five of five operators pick the correct assigned card and distinguish saved draft, committed submission, rejection and unknown outcome without help. | Present similar paper codes and each outcome, including a lost reply. Observe identification and recovery by reload. |
 | NFR-11 | No PINs, signature images or private contact fields appear in PDF or CSV; each rehearsal recipient has a designated custodian. | Inspect both formats and reconcile recipients with the approved distribution list. |
@@ -405,7 +408,7 @@ NFR-04 through NFR-06 and NFR-10 are retired identifiers and have not been reass
 
 | Records | Required distinction or relationship |
 |---|---|
-| Tournament, Event, Round | Tournament dates and venue; event division, gender and type; qualification or match-play round with stage, distance, ends and arrows per end. |
+| Tournament, Event, Round | Tournament dates and venue; event division, gender, age class and type; qualification or match-play round with stage, distance, ends and arrows per end. |
 | MemberAssociation, Athlete, Entry | An association registers athletes. Each event entry has one to three members and an eligibility status distinct from a score. |
 | Match | The round schedules matches. Identify the entries, winner and outcome; a bye has one entry and no card. |
 | Scorecard, End, Arrow | A numbered card belongs to one entry and round and optionally a match. Keep position, card pair, written figures and signatures apart from derived totals. Ends contain arrows; shoot-off arrows can carry closest ranks. |

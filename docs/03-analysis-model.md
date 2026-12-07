@@ -31,7 +31,7 @@ Read each association name from source to target: the triangle points along the 
 | Class | Purpose | Key attributes |
 |---|---|---|
 | Tournament | Provides the heading and dates for the competition. | name, venue, startDate, endDate |
-| Event | Groups entries and rounds for one competition category. | division, gender, type, status |
+| Event | Groups entries and rounds for one competition category. | division, gender, ageClass, type, status |
 | Round | Specifies what the entrants shoot. | kind, stage, distanceM, endCount, arrowsPerEnd |
 | MemberAssociation | Identifies the association that registers an athlete. | code, name |
 | Athlete | Identifies a competitor on the roster. | athleteNo, name, gender |
@@ -41,7 +41,7 @@ Read each association name from source to target: the triangle points along the 
 | End | Groups regular or shoot-off arrows; a regular end in the set system earns set points. | endNo, kind, /endTotal, /setPoints |
 | Arrow | Keeps the recorded value even if its score is lost. | seq, value, forfeited, closestRank |
 | Correction | Records who approved a change to a verified arrow and why. | reason, oldValue, newValue, correctedAt |
-| Ranking | Identifies a qualification or final ranking version, including whether it has been published. | kind, status, version, publishedAt |
+| Ranking | Identifies a qualification or final ranking version, including whether it has been published and whether its cutoff ties are settled. | kind, status, version, publishedAt, /cutoffResolved |
 | RankingEntry | Gives an entry’s placing and counted cards, or its reason for having no place. | rank, total, tens, xs, nines, status |
 | User | Identifies an operator who can enter, verify or approve a change according to role. | name, role |
 
@@ -81,7 +81,7 @@ Each «algorithm» class in Figure 4 returns a value; the calling control stores
 |---|---|---|
 | F-07 | Sort descending by the key K: (T, X, Ten) at long distances; (T, Ten, Nine) at 18 m and 25 m. T is the reconciled total; the other fields are the credited counts for the shooting distance. | Art. 12.5.1; BR-07 |
 | F-08 | Rank(c) = 1 + #{c′ : K(c′) > K(c)}. Entries with equal K share a rank (1, 2, 2, 4). | Art. 12.5.1 |
-| F-09 | At an elimination cutoff N (including the top eight on the applicable 104- or 24-place chart), let b be the number with strictly higher totals and g the size of the equal-total group. If b < N < b + g, use a shoot-off to resolve entry across that boundary; do not use Xs, 10s or 9s. Store the deciding arrows in shoot-off ends. | Art. 12.5.2, 12.5.2.1; BR-07 |
+| F-09 | At an elimination cutoff N (including the top eight on the applicable 104- or 24-place chart), let b be the number with strictly higher totals and g the size of the equal-total group. If b < N < b + g, the g entries shoot off after the ranking is Official; do not use Xs, 10s or 9s. Store the deciding arrows in shoot-off ends and order the group with F-13. Scores and counts do not change. /cutoffResolved is true when no such group lacks a recorded order. | Art. 12.5.2, 12.5.2.1; BR-07 |
 
 **SeedCalculator.seed (UC-06).** Gives each team its qualification score from its members' individual results.
 
@@ -89,21 +89,26 @@ Each «algorithm» class in Figure 4 returns a value; the calling control stores
 |---|---|---|
 | F-10 | Team: sum the three highest official totals of eligible athletes of the same Member Association, division and gender. Mixed Team: use the highest eligible man and woman of the same Member Association and division. Sum the applicable counts from those same cards and link the cards to the RankingEntry. Insufficient eligible members gives ShortTeam and no seed; otherwise apply F-07 to F-09. | Art. 11.4.5; BR-03, BR-04 |
 
-**MatchScoringPolicy.decide (UC-07).** Proposes a scored outcome from two verified cards. The Book 3 format for the event determines set points or cumulative score. A forfeit or bye records the outcome and winner without inventing arrow values.
+**MatchScoringPolicy.decide (UC-07).** Proposes a scored outcome from two verified cards. The Book 3 format for the event determines set points or cumulative score. A forfeit or bye records the outcome and winner without inventing arrow values. A tie goes to ShootOffComparator.
 
 | No. | Formula or rule | Source |
 |---|---|---|
 | F-11 | Set system: for each set s, with end totals E_A(s) and E_B(s), set points p_A(s) = 2 if E_A(s) > E_B(s), 1 if equal, 0 otherwise (and the same for B). SP_A = Σ p_A(s). The first side to reach 6 (individual) or 5 (team, mixed team) wins; the remaining sets are not shot. At 5–5 after five sets, or 4–4 after four team sets, a shoot-off decides (F-13). | Art. 12.1.4.1, 12.1.4.2; BR-17 |
 | F-12 | Cumulative: T_A = Σ E_A(e) over 5 ends (individual) or 4 ends (team, mixed team). The higher total wins; equal totals go to a shoot-off (F-13). | Art. 12.1.4.3, 12.1.4.4; BR-17 |
-| F-13 | For a shoot-off, record an End of kind ShootOff for each side. Individuals shoot one arrow each; the higher value wins. If tied, use the judge’s closestRank; equal distance or two misses means shoot again. A team shoots one arrow per member; compare sums, then arrows nearest the centre in order. Repeat if still tied. A side absent at the announcement forfeits the shoot-off. | Art. 12.5.2.2 to 12.5.2.4; BR-18 |
 
-**FinalRankingCalculator.compile (UC-09).** Builds the Final Ranking for one event from official qualification positions and finalized matches.
+**ShootOffComparator.compare (UC-06, UC-07).** Orders two or more tied sides from their shoot-off ends. RankingControl uses it for a cutoff tie and MatchControl for a match tie, so both apply one rule.
 
 | No. | Formula or rule | Source |
 |---|---|---|
-| F-14 | Places 1–4 come from the medal matches. Group the other match-play entries by the round in which they lost; later rounds rank higher. Within a group, compare the one-arrow averages from the losing round: A = up3(sum of credited arrow scores ÷ number of arrows shot). Equal averages share a place. Without any scored arrows there is no average; do not invent one for a forfeit. Non-qualifiers follow in qualification order. Disqualified entries have no place. | Art. 12.6, 13.1, 13.5; BR-20 |
+| F-13 | Record an End of kind ShootOff for each side. An individual shoots one arrow; a team shoots one arrow per member and compares the sum. Order the sides by score. Within equal scores, order by the judge's closestRank: for an individual its one arrow; for a team its arrows nearest the centre in turn. Sides still equal, including equal distance or misses by all, shoot again; only they continue. A side absent at the announcement forfeits and is placed last. For a match the first side wins. | Art. 12.5.2.2 to 12.5.2.4; BR-18 |
 
-**ImpactAnalyzer.analyze (UC-08).** Preview which RankingEntry records count the corrected card. Recompute candidate team totals for the same Member Association, division and applicable gender so a change to a previously uncounted card can also change the seed. Include final rankings that depend on the changed qualification positions or match evidence. Flag affected finalized matches for review without replacing their outcomes. On approval, start a new Provisional version for each affected Official Ranking; its published predecessor remains available unchanged.
+**FinalRankingCalculator.compile (UC-09).** Builds the Final Ranking for one event from the Official Qualification ranking, with its cutoff resolved, and the finalized matches. It runs at preview and again at publication, so a Final version is saved only when it is published.
+
+| No. | Formula or rule | Source |
+|---|---|---|
+| F-14 | Places 1–4 come from the medal matches. Group the other match-play entries by the round in which they lost; later rounds rank higher. Within a group, compare the one-arrow averages from the losing round: A = up3(sum of credited arrow scores ÷ number of arrows shot), excluding shoot-off arrows. Equal averages share a place. An entry without any scored arrow in that round, such as a forfeit before shooting, has no average and follows the entries with one. Non-qualifiers follow in qualification order. Disqualified entries have no place. | Art. 12.6, 13.1, 13.5; BR-20 |
+
+**ImpactAnalyzer.analyze (UC-08).** Preview which RankingEntry records count the corrected card. Recompute candidate team totals for the same Member Association, division and applicable gender so a change to a previously uncounted card can also change the seed. Report published Final versions that used the changed qualification positions or match arrows; they stay unchanged, and the next publication compiles a new version. Flag affected finalized matches for review without replacing their outcomes. On approval, start a new Provisional version for each affected Official Qualification Ranking; its published predecessor remains available unchanged.
 
 ## 3. Dynamic model
 
@@ -192,7 +197,7 @@ Figure 17. UC-04 communication: check and submit the signed card. [Open image](.
 
 ### UC-05 Verify scorecard
 
-The assigned Judge must be independent of the Scorer. The Judge compares the two records under F-05 or F-06 and verifies, returns or holds the card. Before verification, a judge-decided arrow value is re-entered as decided. After verification, the value may change only through UC-08.
+The Judge must be independent of the Scorer. The Judge compares the two records under F-05 or F-06 and verifies, returns or holds the card. Before verification, a judge-decided arrow value is re-entered as decided. After verification, the value may change only through UC-08.
 
 ![UC-05 sequence overview](../diagrams/analysis/sequence/UC-05-verify-scorecard-p1.png)
 
@@ -216,7 +221,7 @@ Figure 22. UC-05 communication: Verify scorecard. [Open image](../diagrams/analy
 
 ### UC-06 Finalize Qualification Ranking
 
-The Judge records withdrawals or disqualifications, checks the required verified cards, and computes the Qualification Ranking. Boundary ties require shoot-off ends before the Judge can make the Ranking Official.
+The Judge records withdrawals or disqualifications, checks the required verified cards, computes the Qualification Ranking and makes it Official. Scores are then fixed. If equal totals cross the cutoff, the Judge records the shoot-off and ShootOffComparator orders the tied entries. The ranking cannot be published until that order is recorded.
 
 ![UC-06 sequence: Finalize Qualification Ranking](../diagrams/analysis/sequence/UC-06-finalize-qualification-ranking.png)
 
@@ -228,7 +233,7 @@ Figure 24. UC-06 communication: Finalize Qualification Ranking. [Open image](../
 
 ### UC-07 Finalize match result
 
-The Judge confirms the outcome and winning entry. A scored match requires two verified cards and, if tied, shoot-off arrows and the relevant proximity order. A forfeit or bye advances the winner without requiring two verified cards.
+The Judge confirms the outcome and winning entry. A scored match requires two verified cards and, if tied, shoot-off arrows and the relevant proximity order, which ShootOffComparator compares. A forfeit or bye advances the winner without requiring two verified cards.
 
 ![UC-07 sequence: Finalize match result](../diagrams/analysis/sequence/UC-07-finalize-match-result.png)
 
@@ -240,7 +245,7 @@ Figure 26. UC-07 communication: Finalize match result. [Open image](../diagrams/
 
 ### UC-08 Correct Verified Score
 
-The Judge proposes a replacement arrow value and reason, then reviews the affected cards, rankings, team seeds and finalized matches. Cancellation changes nothing. Approval records the Correction, keeps both values and starts a new Provisional version of each affected Official Ranking. Finalized matches are flagged for review; their results stand.
+The Judge proposes a replacement arrow value and reason, then reviews the affected cards, rankings, team seeds and finalized matches. Cancellation changes nothing. Approval records the Correction, keeps both values and starts a new Provisional version of each affected Official Qualification Ranking. Published Final versions remain as published and are reported as outdated. Finalized matches are flagged for review; their results stand and the flag blocks nothing.
 
 ![UC-08 sequence: Correct Verified Score](../diagrams/analysis/sequence/UC-08-correct-verified-score.png)
 
@@ -252,7 +257,7 @@ Figure 28. UC-08 communication: Correct Verified Score. [Open image](../diagrams
 
 ### UC-09 Publish official results
 
-The Results Manager selects an Official Ranking to publish. A final ranking also requires completed match play, including recorded byes, and uses F-14. Publication sets publishedAt on the approved version. After a correction, the replacement is published under the next version number; the previous publication is not overwritten.
+The Results Manager selects a ranking kind. A Qualification ranking must be Official with its cutoff resolved. A Final ranking is compiled with F-14 from those sources, finalized matches and recorded byes; the preview also lists matches flagged for review. At publication the server rechecks, under the event lock, the source versions and the publication state the preview saw, so a repeated confirmation is rejected. It then sets publishedAt on the Qualification version, or saves the Final rows as the next Official version with publishedAt, in one transaction. A previous publication is never overwritten.
 
 ![UC-09 sequence: Publish official results](../diagrams/analysis/sequence/UC-09-publish-official-results.png)
 
@@ -323,10 +328,13 @@ Figure 35. RankingControl lifecycle. [Open image](../diagrams/analysis/state/ran
 |---|---|---|
 | Open | Required evidence missing | Open; list missing verified cards or unresolved entry statuses. No Ranking exists yet. |
 | Open | Required evidence available | Provisional; compute the first Ranking and its RankingEntry records. |
-| Provisional | Boundary tie or changed input | Provisional; resolve the tie or recompute the affected positions. |
-| Provisional | Judge confirms the ranking and all boundary ties are resolved | Official; this version is eligible for publication. |
-| Official | Results Manager publishes this version | Official; set publishedAt. |
+| Provisional | Changed input | Provisional; recompute the affected positions. |
+| Provisional | Judge confirms the ranking and its inputs are current | Official; scores and counts are fixed. |
+| Official | Judge records a cutoff shoot-off [tie pending; not published] | Official; order the tied entries with F-13 without changing scores. |
+| Official | Results Manager publishes this version [cutoff resolved] | Official; set publishedAt. |
 | Official | Judge approves a correction that affects this ranking | Provisional for the next version; preserve the prior Official version and its publication time. |
+
+The lifecycle applies to Qualification rankings. A Final ranking is compiled from Official sources and saved as Official when it is published (UC-09), so it has no Provisional state.
 
 ## References
 

@@ -10,7 +10,7 @@ The results office must account for the scores of about 100 athletes at a region
 |---|---|
 | Organizing committee and Results Manager (A1) | The committee approves the programme, entries and pairings. A1 records them and publishes official rankings. |
 | Scorer (A2) | Records the final arrow values and signed figures on an assigned scorecard. |
-| Judge (A3) | Reconciles cards, finalizes rankings and match outcomes, and approves corrections. |
+| Judge (A3) | Reconciles cards, finalizes qualification rankings and match outcomes, and approves corrections. |
 | Athletes and paper scorers | Check and sign the target record. |
 | Member Association and Team Manager | Identify eligible athletes and submit written substitution notices. |
 | Director of shooting and field officials | Conduct shooting and supply official outcomes. |
@@ -38,15 +38,15 @@ Only A1, A2 and A3 operate the application.
 
 1. The Results Manager records the approved event, rounds and entries. The Manager assigns targets and Scorers from the session plan and releases numbered qualification blanks.
 2. The Scorer matches the number to the paper record, enters each played end and submits the signed figures. The Judge compares the two records and verifies, returns or holds the card. Only verified cards count.
-3. The Judge reviews the qualification ranking and team seeds, records shoot-off ends for boundary ties and makes the ranking Official. Before a team's first match-play card exists, the Results Manager may record an eligible substitution on written notice from the Team Manager.
+3. The Judge reviews the qualification ranking and team seeds and makes the ranking Official. Equal totals across the cutoff are then shot off, and the Judge records the result. Before a team's first match-play card exists, the Results Manager may record an eligible substitution on written notice from the Team Manager.
 4. The Results Manager prepares cards for supplied matches and records byes without cards. The Judge finalizes a scored match from both verified cards or records a declared forfeit. The record identifies the winner, not the incident on the field.
 
 ![Competition day across the Results Manager, Scorer and Judge](../diagrams/requirements/business-process-p1.png)
 
 Figure 1. Competition day. [Open image](../diagrams/requirements/business-process-p1.png)
 
-5. The Results Manager previews and publishes an Official qualification or final ranking. Final placings use completed matches and qualification standings. An authorized download retrieves a specified published version without recalculation.
-6. If a verified arrow is wrong, the Judge reviews the effect on rankings, team seeds and finalized matches before approving a correction. Affected Official rankings receive new Provisional versions. Finalized matches are flagged for review, but their outcomes stand. After renewed approval the Results Manager may publish the next version.
+5. The Results Manager previews and publishes an Official qualification ranking whose cutoff ties are resolved. A final ranking is calculated from that ranking and the completed matches when it is published; no second approval is needed. An authorized download retrieves a specified published version without recalculation.
+6. If a verified arrow is wrong, the Judge reviews the effect on rankings, team seeds and finalized matches before approving a correction. Affected Official qualification rankings receive new Provisional versions. Finalized matches are flagged for review, but their outcomes stand. After the qualification ranking is Official again, the Results Manager may publish the next version; the next final ranking is calculated from the corrected sources.
 7. If electronic entry is unavailable, the field keeps two independent signed paper scorecards. The Scorer transcribes the lower disputed arrow values and lower written total. The Judge checks both records and accepts no more than the reconciled arrow sum.
 
 ![Correction, publication, lookup and two-paper reconciliation](../diagrams/requirements/business-process-p2.png)
@@ -58,15 +58,15 @@ Figure 2. Correction and publication. [Open image](../diagrams/requirements/busi
 | ID | Required business outcome | Use cases |
 |---|---|---|
 | BRQ-01 | Apply Book 3 rules for the event division, type and round distance. | UC-01, UC-06, UC-07 |
-| BRQ-02 | Athlete numbers distinguish same-name entrants; each enters an event at most once. | UC-02 |
+| BRQ-02 | Athlete numbers distinguish same-name entrants; each enters an event at most once and competes in one age class per tournament. | UC-02 |
 | BRQ-03 | Each qualification athlete or contested entry has an assigned numbered scorecard. A bye has none. | UC-03 |
 | BRQ-04 | Only the assigned Scorer enters a card. Submission needs signed evidence; a blank is not a miss. | UC-04 |
 | BRQ-05 | An independent Judge reconciles both records and checks any judge-initialled forfeited arrow. | UC-05 |
-| BRQ-06 | Verified qualification scores and resolved boundary ties determine ranking and seeding. Identify counted contributors. | UC-06 |
+| BRQ-06 | Verified qualification scores and resolved cutoff ties determine ranking and seeding. Identify counted contributors. | UC-06 |
 | BRQ-07 | Check team membership and the Team Manager's written notice before accepting a substitution. Keep the seed unchanged. | UC-02, UC-03 |
 | BRQ-08 | Each completed match identifies its outcome and winner. A forfeit needs no invented scores. | UC-07, UC-09 |
 | BRQ-09 | Show the impact before correcting a verified score. Preserve earlier publications and finalized match outcomes. | UC-08 |
-| BRQ-10 | Publish only Official rankings. For final rankings require all contested matches finalized and all byes recorded. | UC-09 |
+| BRQ-10 | Publish only Official rankings with resolved cutoff ties. For final rankings require all contested matches finalized and all byes recorded. | UC-09 |
 | BRQ-11 | Retrieve the selected published version, including status-only rows and the basis of final placings. | UC-10 |
 | BRQ-12 | Attribute every business change to its operator. Entry and verification remain independent after reassignment. | UC-01–UC-09 |
 
