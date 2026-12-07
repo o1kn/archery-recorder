@@ -315,10 +315,10 @@ Figure 34. MatchControl lifecycle. [Open image](../diagrams/analysis/state/match
 | Supplied pairing | Two eligible entries are assigned cards | Ready; issue both numbered cards. | UC-03: 12 |
 | Ready | First card submitted | Scoring. | UC-04: 17 |
 | Scoring | Both cards verified | ReadyToFinalize; compare their scores. | UC-05: 16 |
-| Ready or Scoring | Judge records a forfeit | ReadyToFinalize; identify the winning entry without requiring two verified cards. | UC-07: 5–7 |
+| Ready or Scoring | Judge records a forfeit | ReadyToFinalize; identify the winning entry without requiring two verified cards. | UC-07: 5–6 |
 | ReadyToFinalize | Regular scores tie | ReadyToFinalize; record shoot-off ends until the tie is resolved, or the Judge records a forfeit. | UC-07: 11–16 |
-| ReadyToFinalize | Judge confirms the resolved outcome | Finalized; record outcome and winner. | UC-07: 18–20 |
-| Finalized | Judge approves a correction affecting this match | Finalized; flag it for review without changing its result. | UC-08: 7 |
+| ReadyToFinalize | Judge confirms the resolved outcome | Finalized; record outcome and winner. | UC-07: 7 (forfeit), 18–20 |
+| Finalized | Judge approves a correction affecting this match | Finalized; flag it for review without changing its result. | UC-08: 9 |
 
 ### RankingControl
 
