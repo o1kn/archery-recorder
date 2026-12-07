@@ -76,6 +76,14 @@ Figure 3. Improved architecture with guarded writes and atomic release. [Open im
 
 ## 4. Architecture views
 
+Each view below answers questions from particular stakeholders, following the viewpoint idea of ISO/IEC/IEEE 42010.
+
+| View | Stakeholders | Questions answered | Model kind | Decisions |
+|---|---|---|---|---|
+| Logical and structural | Development team | Which components and classes exist, what each depends on, and where rules and permissions are enforced. | UML component, package and class diagrams | DD-01, DD-02, DD-11 |
+| Dynamic | Development team; Results Manager (A1) | What happens when a correction or another publication changes the sources after A1 has seen the preview. | UML sequence diagram, with the improved architecture | DD-03, DD-06, DD-08 |
+| Deployment | Organizing committee; data custodian; development team | Where each part runs, which node reaches the database, and what A1, A2 and A3 need to connect. | UML deployment diagram | DD-01 |
+
 ### Logical and structural view
 
 The browser uses separate interfaces for sessions, commands and published ranking queries. The server checks access and calls the file adapters or ranking repository. Calculation policies return figures; only the authorized control accepts them.

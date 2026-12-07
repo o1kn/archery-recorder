@@ -65,7 +65,7 @@ class Source:
             line = raw.strip()
             if m := HEADING.fullmatch(line):
                 self.sections.append(Section(m[2], len(m[1]), []))
-            else:
+            elif not line.startswith('Use case traceability across documents:'):  # Markdown navigation only
                 self.sections[-1].lines.append(line)
             if m := IMAGE.fullmatch(line):
                 following = next((s.strip() for s in lines[i+1:] if s.strip()), '')
@@ -110,13 +110,10 @@ def table_rows(lines):
 
 def use_case(section):
     fields = {}
-    for line in section.lines:
-        match = re.match(r'^\*\*([^*]+):\*\*\s*(.*)$', line)
-        if match and match[1] in UC_FIELDS:
-            key = match[1]
-            fields[key] = [match[2]] if match[2] else []
-        elif line:
-            fields[key].append(line)
+    for key, value in table_rows(section.lines)[1:]:
+        key = key.strip('*')
+        if key in UC_FIELDS:
+            fields[key] = [v.strip() for v in value.split('<br>') if v.strip()]
     if set(fields) != set(UC_FIELDS):
         raise ValueError(f'{section.title}: missing or unknown fields {set(UC_FIELDS) ^ set(fields)}')
     return fields
@@ -599,7 +596,8 @@ COL_WIDTHS = {
     ('Class','Operation signatures','Guard and effect'): (2,3.3,4.4),
     ('Class','Signature','Input condition and decision'): (2,3.1,4.2),
     ('Class','Signature','Guard and effect'): (2,3.2,4.4),
-    ('From','Trigger and guard','Destination and effect'): (1.9,3.4,4.2),
+    ('From','Trigger and guard','Destination and effect','Message'): (1.8,3.2,3.8,1.3),
+    ('View','Stakeholders','Questions answered','Model kind','Decisions'): (1.5,1.9,3.5,2.0,1.4),
     ('Tables','Keys and integrity boundary'): (2.2,6.4),
     ('Group','Contents'): (1.4,7.2),
 }
@@ -692,6 +690,21 @@ def build():
     assign_labels(ordered(design,[design.get(n) for n in design_first])+[package,component]+class_f+
                   figures_in(design,design.get('6. Database design')), 'III')
     b.cover()
+    brief_sections = {'1.':'I.1 Problem description', '2.':'I.5.3 Activity diagrams', '3.':'I.5.1 Use case diagrams',
+                      '4.':'I.5.2 Use case descriptions', '5.':'I.4 Nonfunction Requirements (External interfaces)',
+                      '6.':'I.4 Nonfunction Requirements', '7.a.1':'I.3 System context', '7.a.2':'I.6 Data Requirements',
+                      '7.a.3':'II.1 Interaction diagrams (Control class hierarchy)', '7.b.1':'II.1 Interaction diagrams',
+                      '7.b.2':'II.2 State diagram', '8.':'III.1 Integrated Communication Diagrams',
+                      '9.':'III.2 System High-Level Design (Design decisions and transformations)',
+                      '10.':'III.2 System High-Level Design (Design evaluation and improved architecture)',
+                      '11.':'III.2 System High-Level Design (Architecture views); III.3 Component and Package Diagram',
+                      '12.':'III.4 Detail Design; III.5 Database Design', '13.':'III.2 System High-Level Design (PIM and PSM grouping)'}
+    items = [row[0] for row in table_rows(Source('00').get('Item map').lines)[1:]]
+    if {i.split()[0] for i in items} != set(brief_sections):
+        raise ValueError('Brief item index is out of step with docs/00 Item map')
+    b.next_break = True; h('Brief item index',4)
+    b.grid([['Brief item','RDS section']]+[[i, brief_sections[i.split()[0]]] for i in items],'Brief item index',widths=(4,4.6))
+    b.next_break = True
     h('I. Requirement Specification', 1); h('I.1 Problem description', 2)
     purpose = ' '.join(filter(None,business.get('Purpose and background').lines))
     b.para('**Purpose:** '+purpose+' The business requirements are as follows:')
@@ -768,7 +781,7 @@ def build():
     h('III.2 System High-Level Design',2)
     h('Design decisions and transformations',4); sec(design,design_first[1], 'Design decisions and transformations')
     h('Design evaluation and improved architecture',4); sec(design,design_first[2],'Evaluation scenarios')
-    h('Architecture views',4); h(logical.title,5); b.markdown(design, logical.lines, figures=False)
+    h('Architecture views',4); sec(design,'4. Architecture views','Architecture viewpoints'); h(logical.title,5); b.markdown(design, logical.lines, figures=False)
     b.para(f'Figure {package.label} groups the design classes. Figure {component.label} shows the components. Figures {class_f[0].label}–{class_f[-1].label} give the class details.')
     for name in ('Dynamic view','Deployment view'):
         view_figures = figures_in(design,design.get(name))
@@ -805,11 +818,11 @@ def build():
     b.markdown(design,lines[cap:],tables=False)
     b.grid(table_rows(db_section.lines),'Keys and integrity boundaries',widths=(2.2,6.4))
     relational_schema(b)
-    h('References',4)
+    h('III.6 References',2)
     refs=[]
     for source in (business,srs,analysis,design):
         for line in source.get('References').lines:
-            if (('http' in line or line.startswith(('- Hassan','- ISO/'))) and line not in refs): refs.append(line)
+            if (('http' in line or 'project-brief' in line or line.startswith(('- Hassan','- ISO/'))) and line not in refs): refs.append(line)
     b.markdown(business,refs)
     for source in (business,srs,analysis,design):
         for fig in source.figures.values():

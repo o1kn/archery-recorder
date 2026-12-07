@@ -90,257 +90,173 @@ Each actor is signed in; a Scorer acts on assigned cards only. BR-00 and BR-12 a
 
 #### UC-01 Configure Event
 
-**Owner:** M1  
-**Primary actor:** A1 Results Manager  
-**Secondary actors:** None  
-**Description:** A1 sets up an event and its rounds in the tournament.  
-**Trigger:** The committee approves the programme.
-
-**Preconditions:** The tournament and approved programme are available.
-
-**Postconditions:** The event is Open with validated round settings.
-
-**Normal flow:**
-
-1. A1 selects the tournament and enters division, gender, age class and event type.
-2. A1 specifies the kind, distance, number of ends and arrows per end for each round, including the stage for match play.
-3. The system checks the combination against Book 3. A1 confirms and opens the event.
-
-**Alternative flows:** A1 revises a Draft event before opening it.
-
-**Exceptions:** Missing settings, a duplicate event or an unsupported combination block opening.
-
-**Priority:** High  
-**Business rules:** BR-00, BR-01, BR-10, BR-12, BR-17.
+| Field | Specification |
+|---|---|
+| **Owner** | M1 |
+| **Primary actor** | A1 Results Manager |
+| **Secondary actors** | None |
+| **Description** | A1 sets up an event and its rounds in the tournament. |
+| **Trigger** | The committee approves the programme. |
+| **Preconditions** | The tournament and approved programme are available. |
+| **Postconditions** | The event is Open with validated round settings. |
+| **Normal flow** | 1. A1 selects the tournament and enters division, gender, age class and event type.<br>2. A1 specifies the kind, distance, number of ends and arrows per end for each round, including the stage for match play.<br>3. The system checks the combination against Book 3. A1 confirms and opens the event. |
+| **Alternative flows** | A1 revises a Draft event before opening it. |
+| **Exceptions** | Missing settings, a duplicate event or an unsupported combination block opening. |
+| **Priority** | High |
+| **Business rules** | BR-00, BR-01, BR-10, BR-12, BR-17. |
 
 #### UC-02 Record Entries
 
-**Owner:** M1  
-**Primary actor:** A1 Results Manager  
-**Secondary actors:** None  
-**Description:** A1 records approved athletes, their Member Associations and the members of each event entry.  
-**Trigger:** An approved entry list or substitution notice arrives.
-
-**Preconditions:** The event is Open.
-
-**Postconditions:** Confirmed entries belong to the event; a valid substitution changes team membership, not the qualification seed.
-
-**Normal flow:**
-
-1. A1 chooses the event and enters rows or uploads the approved entry file.
-2. The system checks athlete numbers, Member Associations, event eligibility, duplicates, one age class per athlete in the tournament and team composition. It previews errors before saving.
-3. A1 confirms the valid entries and their members.
-
-**Alternative flows:**
-
-**A2.1 Substitution (Step 2):** A1 identifies the team, outgoing member and replacement and records the receipt time of the Team Manager's written notice. EntryValidator checks the Article 11.4.5 deadline, team composition, that the replacement shot the Qualification Round for the same Member Association and division, and that the team has no match-play scorecard. The server rechecks before saving the change.
-
-**Exceptions:** Invalid rows are corrected or excluded. A late notice, ineligible replacement or existing first match-play card blocks a substitution without changing the team.
-
-**Priority:** High  
-**Business rules:** BR-00, BR-02, BR-03, BR-04, BR-08, BR-12.
+| Field | Specification |
+|---|---|
+| **Owner** | M1 |
+| **Primary actor** | A1 Results Manager |
+| **Secondary actors** | None |
+| **Description** | A1 records approved athletes, their Member Associations and the members of each event entry. |
+| **Trigger** | An approved entry list or substitution notice arrives. |
+| **Preconditions** | The event is Open. |
+| **Postconditions** | Confirmed entries belong to the event; a valid substitution changes team membership, not the qualification seed. |
+| **Normal flow** | 1. A1 chooses the event and enters rows or uploads the approved entry file.<br>2. The system checks athlete numbers, Member Associations, event eligibility, duplicates, one age class per athlete in the tournament and team composition. It previews errors before saving.<br>3. A1 confirms the valid entries and their members. |
+| **Alternative flows** | **A2.1 Substitution (Step 2):** A1 identifies the team, outgoing member and replacement and records the receipt time of the Team Manager's written notice. The system checks the Article 11.4.5 deadline, team composition, that the replacement shot the Qualification Round for the same Member Association and division, and that the team has no match-play scorecard. The checks are repeated when the change is saved. |
+| **Exceptions** | Invalid rows are corrected or excluded. A late notice, ineligible replacement or existing first match-play card blocks a substitution without changing the team. |
+| **Priority** | High |
+| **Business rules** | BR-00, BR-02, BR-03, BR-04, BR-08, BR-12. |
 
 #### UC-03 Prepare Scorecards
 
-**Owner:** M1  
-**Primary actor:** A1 Results Manager  
-**Secondary actors:** None  
-**Description:** A1 prepares numbered scorecards from the supplied placements and pairings.  
-**Trigger:** The committee releases the session plan or match pairings.
-
-**Preconditions:** Event entries and the relevant round exist.
-
-**Postconditions:** Each qualification athlete or contested match entry has one numbered blank assigned to a Scorer. A bye has no card.
-
-**Normal flow:**
-
-1. A1 selects the round and the individual qualification entries or the entries in each match.
-2. A1 assigns the target butt, position and Scorer. The system checks for conflicting placements and assignments.
-3. On confirmation the system creates NotEntered cards and matching numbered paper blanks.
-
-**Alternative flows:** A1 records an official bye. The single entry advances without a scorecard. Reopening an existing blank retrieves the same number.
-
-**Exceptions:** An incomplete pairing is not a bye. Missing assignments and conflicting placements block card creation.
-
-**Priority:** High  
-**Business rules:** BR-00, BR-02, BR-12, BR-13, BR-19.
+| Field | Specification |
+|---|---|
+| **Owner** | M1 |
+| **Primary actor** | A1 Results Manager |
+| **Secondary actors** | None |
+| **Description** | A1 prepares numbered scorecards from the supplied placements and pairings. |
+| **Trigger** | The committee releases the session plan or match pairings. |
+| **Preconditions** | Event entries and the relevant round exist. |
+| **Postconditions** | Each qualification athlete or contested match entry has one numbered blank assigned to a Scorer. A bye has no card. |
+| **Normal flow** | 1. A1 selects the round and the individual qualification entries or the entries in each match.<br>2. A1 assigns the target butt, position and Scorer. The system checks for conflicting placements and assignments.<br>3. On confirmation the system creates NotEntered cards and matching numbered paper blanks. |
+| **Alternative flows** | A1 records an official bye. The single entry advances without a scorecard. Reopening an existing blank retrieves the same number. |
+| **Exceptions** | An incomplete pairing is not a bye. Missing assignments and conflicting placements block card creation. |
+| **Priority** | High |
+| **Business rules** | BR-00, BR-02, BR-12, BR-13, BR-19. |
 
 #### UC-04 Enter Scorecard
 
-**Owner:** M2  
-**Primary actor:** A2 Scorer  
-**Secondary actors:** None  
-**Description:** A2 records final arrow values and signed paper figures on an assigned card.  
-**Trigger:** A numbered card is ready for entry or has been returned.
-
-**Preconditions:** The card is assigned to A2 and is NotEntered, Draft or Returned.
-
-**Postconditions:** Submission makes the card Submitted and available to the Judge; saving a draft does not submit it.
-
-**Normal flow:**
-
-1. A2 matches the card number, entry, round and target butt to the paper record.
-2. A2 enters the final values for each played end. For a forfeited arrow A2 retains the recorded value and marks the judge-initialled forfeiture; the system counts it as M.
-3. A2 identifies the card pair, transcribes the written total and counts of 10s and Xs or 9s, and confirms the athlete and Scorer signatures.
-4. A2 submits. The server checks assignment, card state, played ends, signatures and revision, then reports the committed state.
-
-**Alternative flows:** A2 may save an incomplete draft. For two paper scorecards A2 compares the originals and transcribes the lower disputed values and lower written total. Missing paper figures stay blank for review.
-
-**Exceptions:** A wrong or unassigned card is not entered. A blank in a played end or missing signature blocks submission. After a stale submission or lost reply, A2 reloads before retrying.
-
-**Priority:** High  
-**Business rules:** BR-00, BR-05, BR-12, BR-13, BR-14, BR-15, BR-16.
+| Field | Specification |
+|---|---|
+| **Owner** | M2 |
+| **Primary actor** | A2 Scorer |
+| **Secondary actors** | None |
+| **Description** | A2 records final arrow values and signed paper figures on an assigned card. |
+| **Trigger** | A numbered card is ready for entry or has been returned. |
+| **Preconditions** | The card is assigned to A2 and is NotEntered, Draft or Returned. |
+| **Postconditions** | Submission makes the card Submitted and available to the Judge; saving a draft does not submit it. |
+| **Normal flow** | 1. A2 matches the card number, entry, round and target butt to the paper record.<br>2. A2 enters the final values for each played end. For a forfeited arrow A2 retains the recorded value and marks the judge-initialled forfeiture; the system counts it as M.<br>3. A2 identifies the card pair, transcribes the written total and counts of 10s and Xs or 9s, and confirms the athlete and Scorer signatures.<br>4. A2 submits. The server checks assignment, card state, played ends, signatures and revision, then reports the committed state. |
+| **Alternative flows** | A2 may save an incomplete draft. For two paper scorecards A2 compares the originals and transcribes the lower disputed values and lower written total. Missing paper figures stay blank for review. |
+| **Exceptions** | A wrong or unassigned card is not entered. A blank in a played end or missing signature blocks submission. After a stale submission or lost reply, A2 reloads before retrying. |
+| **Priority** | High |
+| **Business rules** | BR-00, BR-05, BR-12, BR-13, BR-14, BR-15, BR-16. |
 
 #### UC-05 Verify Scorecard
 
-**Owner:** M2  
-**Primary actor:** A3 Judge  
-**Secondary actors:** None  
-**Description:** A3 reconciles a submitted card with the two records and verifies, returns or holds it.  
-**Trigger:** A submitted card appears in the event worklist.
-
-**Preconditions:** The card is Submitted. A3 did not enter it.
-
-**Postconditions:** A verified card is locked and identifies its verifier. A Returned or OnHold card counts no score.
-
-**Normal flow:**
-
-1. A3 checks identity, signatures, final values, written figures and any initialled forfeitures against the originals.
-2. For an electronic and paper scorecard, paper controls disputed values ([F-05](03-analysis-model.md#algorithm-specifications)). For two paper scorecards, take lower disputed values and cap the total under [F-06](03-analysis-model.md#algorithm-specifications).
-3. A3 verifies. The server checks that A3 did not enter the card and that the reviewed revision is current before locking it.
-
-**Alternative flows:** A Judge may re-enter a final value before verification and review the recalculated figures. A3 returns an incorrect card with a reason or holds it for evidence. An authorized Judge can release a held card to Submitted.
-
-**Exceptions:** A missing written total blocks verification. Self-verification or a stale review is rejected. A verified value can change only through UC-08.
-
-**Priority:** High  
-**Business rules:** BR-00, BR-06, BR-09, BR-12, BR-13, BR-14, BR-15, BR-16.
+| Field | Specification |
+|---|---|
+| **Owner** | M2 |
+| **Primary actor** | A3 Judge |
+| **Secondary actors** | None |
+| **Description** | A3 reconciles a submitted card with the two records and verifies, returns or holds it. |
+| **Trigger** | A submitted card appears in the event worklist. |
+| **Preconditions** | The card is Submitted. A3 did not enter it. |
+| **Postconditions** | A verified card is locked and identifies its verifier. A Returned or OnHold card counts no score. |
+| **Normal flow** | 1. A3 checks identity, signatures, final values, written figures and any initialled forfeitures against the originals.<br>2. For an electronic and paper scorecard, paper controls disputed values ([F-05](03-analysis-model.md#algorithm-specifications)). For two paper scorecards, take lower disputed values and cap the total under [F-06](03-analysis-model.md#algorithm-specifications).<br>3. A3 verifies. The server checks that A3 did not enter the card and that the reviewed revision is current before locking it. |
+| **Alternative flows** | A Judge may re-enter a final value before verification and review the recalculated figures. A3 returns an incorrect card with a reason or holds it for evidence. An authorized Judge can release a held card to Submitted. |
+| **Exceptions** | A missing written total blocks verification. Self-verification or a stale review is rejected. A verified value can change only through UC-08. |
+| **Priority** | High |
+| **Business rules** | BR-00, BR-06, BR-09, BR-12, BR-13, BR-14, BR-15, BR-16. |
 
 #### UC-06 Finalize Qualification Ranking
 
-**Owner:** M3  
-**Primary actor:** A3 Judge  
-**Secondary actors:** None  
-**Description:** A3 reviews qualification ranks and team seeds, makes the ranking Official, then resolves any tie at the cutoff by shoot-off.  
-**Trigger:** Qualification ends or a correction requires recalculation.
-
-**Preconditions:** Each entry in scope has verified qualification evidence or a recorded status explaining why it cannot rank.
-
-**Postconditions:** An Official Qualification ranking identifies its ranked entries and counted cards. Its cutoff order is resolved once every shoot-off is recorded. It has not been published by this use case.
-
-**Normal flow:**
-
-1. A3 records withdrawn or disqualified entries and an explanatory note as appropriate.
-2. The system builds the Provisional ranking and eligible team seeds using [F-07](03-analysis-model.md#algorithm-specifications)–[F-10](03-analysis-model.md#algorithm-specifications). A3 checks totals, counts and contributors.
-3. A3 confirms and the ranking becomes Official. Scores and counts are now fixed.
-4. If equal totals cross the cutoff, A3 records the shoot-off ends and closest ranks. [F-13](03-analysis-model.md#algorithm-specifications) orders the tied entries; their scores do not change.
-
-**Alternative flows:** Ordinary ties surviving countback share a rank. Withdrawn, disqualified and short-team rows have status instead of a rank. A tied entry absent when the Official results are announced forfeits the shoot-off. A corrected ranking is reviewed as a new Provisional version, and its cutoff order is resolved again.
-
-**Exceptions:** An unverified required score blocks official status. A shoot-off cannot be recorded on a published version. Until the cutoff order is resolved, the ranking cannot be published or used for a Final ranking.
-
-**Priority:** High  
-**Business rules:** BR-00, BR-01, BR-04, BR-06, BR-07, BR-12, BR-18, BR-20.
+| Field | Specification |
+|---|---|
+| **Owner** | M3 |
+| **Primary actor** | A3 Judge |
+| **Secondary actors** | None |
+| **Description** | A3 reviews qualification ranks and team seeds, makes the ranking Official, then resolves any tie at the cutoff by shoot-off. |
+| **Trigger** | Qualification ends or a correction requires recalculation. |
+| **Preconditions** | Each entry in scope has verified qualification evidence or a recorded status explaining why it cannot rank. |
+| **Postconditions** | An Official Qualification ranking identifies its ranked entries and counted cards. Its cutoff order is resolved once every shoot-off is recorded. It has not been published by this use case. |
+| **Normal flow** | 1. A3 records withdrawn or disqualified entries and an explanatory note as appropriate.<br>2. The system builds the Provisional ranking and eligible team seeds using [F-07](03-analysis-model.md#algorithm-specifications)–[F-10](03-analysis-model.md#algorithm-specifications). A3 checks totals, counts and contributors.<br>3. A3 confirms and the ranking becomes Official. Scores and counts are now fixed.<br>4. If equal totals cross the cutoff, A3 records the shoot-off ends and closest ranks. [F-13](03-analysis-model.md#algorithm-specifications) orders the tied entries; their scores do not change. |
+| **Alternative flows** | Ordinary ties surviving countback share a rank. Withdrawn, disqualified and short-team rows have status instead of a rank. A tied entry absent when the Official results are announced forfeits the shoot-off. A corrected ranking is reviewed as a new Provisional version, and its cutoff order is resolved again. |
+| **Exceptions** | An unverified required score blocks official status. A shoot-off cannot be recorded on a published version. Until the cutoff order is resolved, the ranking cannot be published or used for a Final ranking. |
+| **Priority** | High |
+| **Business rules** | BR-00, BR-01, BR-04, BR-06, BR-07, BR-12, BR-18, BR-20. |
 
 #### UC-07 Finalize Match Result
 
-**Owner:** M4  
-**Primary actor:** A3 Judge  
-**Secondary actors:** None  
-**Description:** A3 confirms the match winner and how the match was decided.  
-**Trigger:** The match ends or the Judge declares a forfeit.
-
-**Preconditions:** The match exists and is not Finalized.
-
-**Postconditions:** A finalized contested match identifies its winner and outcome. An official bye identifies the advancing entry without scores.
-
-**Normal flow:**
-
-1. A3 selects the match and reviews both verified cards.
-2. The system applies set points or cumulative scoring under [F-11](03-analysis-model.md#algorithm-specifications)–[F-12](03-analysis-model.md#algorithm-specifications). If tied, A3 records shoot-off ends and closest ranks; [F-13](03-analysis-model.md#algorithm-specifications) compares scores, then closeness, repeating if needed.
-3. A3 confirms. The system records the winner and outcome (score or shoot-off) and marks the match Finalized.
-
-**Alternative flows:** For a judge-declared forfeit, A3 records the winner and Forfeit outcome without invented arrow values. A bye recorded in UC-03 already identifies the advancing entry and Bye outcome; no scoring or second finalization is required.
-
-**Exceptions:** A missing verified card, incomplete played end or unresolved tie prevents a scored result.
-
-**Priority:** High  
-**Business rules:** BR-00, BR-06, BR-10, BR-12, BR-17, BR-18, BR-19.
+| Field | Specification |
+|---|---|
+| **Owner** | M4 |
+| **Primary actor** | A3 Judge |
+| **Secondary actors** | None |
+| **Description** | A3 confirms the match winner and how the match was decided. |
+| **Trigger** | The match ends or the Judge declares a forfeit. |
+| **Preconditions** | The match exists and is not Finalized. |
+| **Postconditions** | A finalized contested match identifies its winner and outcome. An official bye identifies the advancing entry without scores. |
+| **Normal flow** | 1. A3 selects the match and reviews both verified cards.<br>2. The system applies set points or cumulative scoring under [F-11](03-analysis-model.md#algorithm-specifications)–[F-12](03-analysis-model.md#algorithm-specifications). If tied, A3 records shoot-off ends and closest ranks; [F-13](03-analysis-model.md#algorithm-specifications) compares scores, then closeness, repeating if needed.<br>3. A3 confirms. The system records the winner and outcome (score or shoot-off) and marks the match Finalized. |
+| **Alternative flows** | For a judge-declared forfeit, A3 records the winner and Forfeit outcome without invented arrow values. A bye recorded in UC-03 already identifies the advancing entry and Bye outcome; no scoring or second finalization is required. |
+| **Exceptions** | A missing verified card, incomplete played end or unresolved tie prevents a scored result. |
+| **Priority** | High |
+| **Business rules** | BR-00, BR-06, BR-10, BR-12, BR-17, BR-18, BR-19. |
 
 #### UC-08 Correct Verified Score
 
-**Owner:** M4  
-**Primary actor:** A3 Judge  
-**Secondary actors:** None  
-**Description:** A3 approves an evidenced change to an arrow on a verified scorecard after reviewing its impact.  
-**Trigger:** Official evidence identifies an incorrect verified value.
-
-**Preconditions:** The scorecard is Verified.
-
-**Postconditions:** Each approved arrow change has a Correction. Each affected Official Qualification ranking has a new Provisional version. Published versions and finalized match outcomes stand. A published Final ranking that used the changed values is reported as outdated; the next publication compiles a new version.
-
-**Normal flow:**
-
-1. A3 selects the arrow or arrows, supplies the reason and proposes replacement values.
-2. ImpactAnalyzer previews affected rankings, seeds and finalized matches. It considers all eligible qualification contributors, including members entering or leaving the counted group.
-3. A3 approves the preview. The server records each old and new value, reason, approving Judge and time, recalculates affected scores and flags affected finalized matches for review. The flag is informational.
-
-**Alternative flows:** A3 cancels before approval. No score, ranking version or review flag changes.
-
-**Exceptions:** Invalid values or a changed source invalidate the proposal. A3 must review a fresh preview.
-
-**Priority:** High  
-**Business rules:** BR-00, BR-04, BR-09, BR-11, BR-12.
+| Field | Specification |
+|---|---|
+| **Owner** | M4 |
+| **Primary actor** | A3 Judge |
+| **Secondary actors** | None |
+| **Description** | A3 approves an evidenced change to an arrow on a verified scorecard after reviewing its impact. |
+| **Trigger** | Official evidence identifies an incorrect verified value. |
+| **Preconditions** | The scorecard is Verified. |
+| **Postconditions** | Each approved arrow change has a Correction. Each affected Official Qualification ranking has a new Provisional version. Published versions and finalized match outcomes stand. A published Final ranking that used the changed values is reported as outdated; the next publication compiles a new version. |
+| **Normal flow** | 1. A3 selects the arrow or arrows, supplies the reason and proposes replacement values.<br>2. ImpactAnalyzer previews affected rankings, seeds and finalized matches. It considers all eligible qualification contributors, including members entering or leaving the counted group.<br>3. A3 approves the preview. The server records each old and new value, reason, approving Judge and time, recalculates affected scores and flags affected finalized matches for review. The flag is informational. |
+| **Alternative flows** | A3 cancels before approval. No score, ranking version or review flag changes. |
+| **Exceptions** | Invalid values or a changed source invalidate the proposal. A3 must review a fresh preview. |
+| **Priority** | High |
+| **Business rules** | BR-00, BR-04, BR-09, BR-11, BR-12. |
 
 #### UC-09 Publish Official Results
 
-**Owner:** M5  
-**Primary actor:** A1 Results Manager  
-**Secondary actors:** None  
-**Description:** A1 publishes the Official Qualification ranking or compiles and publishes the Final ranking for an event.  
-**Trigger:** The committee requests publication or republication after a correction.
-
-**Preconditions:** The Qualification ranking is Official and its cutoff order is resolved. For final results all contested matches are finalized and official byes recorded.
-
-**Postconditions:** The published Official ranking has a version number and publication time. Earlier published versions remain available.
-
-**Normal flow:**
-
-1. A1 chooses the event and ranking kind. For a Final ranking, FinalRankingCalculator compiles placings in memory from the Official Qualification ranking and the finalized matches using [F-14](03-analysis-model.md#algorithm-specifications).
-2. The system checks the sources and shows the ranking, including status-only entries, the placing basis and any match flagged for review. A1 reviews the preview.
-3. A1 confirms. Under the event lock the server rechecks the source versions and the publication state the preview saw: the Qualification version is still unpublished, or the latest Final version is unchanged. It sets publishedAt on the Official Qualification version, or saves the Final rows as the next Official version with publishedAt, in one transaction. PDF and CSV use that version's saved rows.
-
-**Alternative flows:** After a correction and renewed Official status, A1 publishes the next version. The published version number increases once; the earlier version is unchanged. Cancelling the preview saves nothing.
-
-**Exceptions:** A Provisional Qualification ranking, an unresolved cutoff tie, open matches in scope, a stale preview or a repeated confirmation of the same preview block publication. If delivery fails after publication, use UC-10 rather than publishing again.
-
-**Priority:** High  
-**Business rules:** BR-00, BR-01, BR-11, BR-12, BR-20.
+| Field | Specification |
+|---|---|
+| **Owner** | M5 |
+| **Primary actor** | A1 Results Manager |
+| **Secondary actors** | None |
+| **Description** | A1 publishes the Official Qualification ranking or compiles and publishes the Final ranking for an event. |
+| **Trigger** | The committee requests publication or republication after a correction. |
+| **Preconditions** | The Qualification ranking is Official and its cutoff order is resolved. For final results all contested matches are finalized and official byes recorded. |
+| **Postconditions** | The published Official ranking has a version number and publication time. Earlier published versions remain available. |
+| **Normal flow** | 1. A1 chooses the event and ranking kind. For a Final ranking, the system compiles placings from the Official Qualification ranking and the finalized matches using [F-14](03-analysis-model.md#algorithm-specifications).<br>2. The system checks the sources and shows the ranking, including status-only entries, the placing basis and any match flagged for review. A1 reviews the preview.<br>3. A1 confirms. The system checks that the sources and the publication state are still those the preview showed: the Qualification version is still unpublished, or the latest Final version is unchanged. It then publishes the Qualification version, or saves the Final rows as the next Official version, with the publication time. Either the whole publication is recorded or nothing changes. PDF and CSV use that version's saved rows. |
+| **Alternative flows** | After a correction and renewed Official status, A1 publishes the next version. The published version number increases once; the earlier version is unchanged. Cancelling the preview saves nothing. |
+| **Exceptions** | A Provisional Qualification ranking, an unresolved cutoff tie, open matches in scope, a stale preview or a repeated confirmation of the same preview block publication. If delivery fails after publication, use UC-10 rather than publishing again. |
+| **Priority** | High |
+| **Business rules** | BR-00, BR-01, BR-11, BR-12, BR-20. |
 
 #### UC-10 Look Up Published Results
 
-**Owner:** M5  
-**Primary actor:** A1 Results Manager  
-**Secondary actors:** None  
-**Description:** A1 retrieves a selected published ranking version, without recalculating scores.  
-**Trigger:** An authorized recipient requests published results.
-
-**Preconditions:** The event exists.
-
-**Postconditions:** Lookup and download leave all versions unchanged.
-
-**Normal flow:**
-
-1. A1 selects the event and ranking kind. The system lists published versions and their publication times.
-2. A1 selects a version and reviews its saved rows, status-only entries and placing basis.
-3. A1 downloads the same version as PDF or CSV.
-
-**Alternative flows:** Selecting an older version returns that version even when a newer one has been published.
-
-**Exceptions:** If no published version matches, the system reports that no result is available. It never substitutes a Provisional ranking.
-
-**Priority:** Medium  
-**Business rules:** BR-11, BR-12, BR-20.
+| Field | Specification |
+|---|---|
+| **Owner** | M5 |
+| **Primary actor** | A1 Results Manager |
+| **Secondary actors** | None |
+| **Description** | A1 retrieves a selected published ranking version, without recalculating scores. |
+| **Trigger** | An authorized recipient requests published results. |
+| **Preconditions** | The event exists. |
+| **Postconditions** | Lookup and download leave all versions unchanged. |
+| **Normal flow** | 1. A1 selects the event and ranking kind. The system lists published versions and their publication times.<br>2. A1 selects a version and reviews its saved rows, status-only entries and placing basis.<br>3. A1 downloads the same version as PDF or CSV. |
+| **Alternative flows** | Selecting an older version returns that version even when a newer one has been published. |
+| **Exceptions** | If no published version matches, the system reports that no result is available. It never substitutes a Provisional ranking. |
+| **Priority** | Medium |
+| **Business rules** | BR-11, BR-12, BR-20. |
 
 ### 3.3 Business rules
 

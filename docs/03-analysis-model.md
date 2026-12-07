@@ -283,7 +283,7 @@ Figure 32. UC-10 communication: Look up published results. [Open image](../diagr
 
 ## 4. State-dependent control
 
-A failed guard leaves the state unchanged.
+A failed guard leaves the state unchanged. The Message column gives the use case and message number where the transition appears in the communication diagrams of section 3; the sequence diagrams use the same numbers.
 
 ### ScorecardControl
 
@@ -291,17 +291,17 @@ A failed guard leaves the state unchanged.
 
 Figure 33. ScorecardControl lifecycle. [Open image](../diagrams/analysis/state/scorecard.png).
 
-| From | Trigger and guard | Destination and effect |
-|---|---|---|
-| Initial | [UC-03](02-software-requirements.md#uc-03-prepare-scorecards) accepts a valid assignment | NotEntered; create a numbered blank. |
-| NotEntered or Draft | Assigned Scorer saves partial values | Draft; keep entered values. |
-| Returned | Assigned Scorer saves partial values | Returned; keep the reason visible until resubmission. |
-| NotEntered, Draft or Returned | Scorer submits all played ends with both signatures | Submitted; retain the recorded evidence. |
-| Submitted | Judge re-enters a decided arrow value before verification | Submitted; recalculate totals and reconcile again. |
-| Submitted | Independent Judge reconciles both records and accepts | Verified; link the verifier and lock the card against ordinary edits. |
-| Submitted | Judge requests a change or pauses verification | Returned or OnHold; record the reason. |
-| OnHold | Judge releases the hold | Submitted; resume review. |
-| Verified | Judge approves a Correction in [UC-08](02-software-requirements.md#uc-08-correct-verified-score) | Verified; retain old and new values and apply the reviewed impact. |
+| From | Trigger and guard | Destination and effect | Message |
+|---|---|---|---|
+| Initial | [UC-03](02-software-requirements.md#uc-03-prepare-scorecards) accepts a valid assignment | NotEntered; create a numbered blank. | UC-03: 11 |
+| NotEntered or Draft | Assigned Scorer saves partial values | Draft; keep entered values. | UC-04: 13 |
+| Returned | Assigned Scorer saves partial values | Returned; keep the reason visible until resubmission. | UC-04: 13 |
+| NotEntered, Draft or Returned | Scorer submits all played ends with both signatures | Submitted; retain the recorded evidence. | UC-04: 17 |
+| Submitted | Judge re-enters a decided arrow value before verification | Submitted; recalculate totals and reconcile again. | UC-05: 9 |
+| Submitted | Independent Judge reconciles both records and accepts | Verified; link the verifier and lock the card against ordinary edits. | UC-05: 16 |
+| Submitted | Judge requests a change or pauses verification | Returned or OnHold; record the reason. | UC-05: 19, 22 |
+| OnHold | Judge releases the hold | Submitted; resume review. | UC-05: 25 |
+| Verified | Judge approves a Correction in [UC-08](02-software-requirements.md#uc-08-correct-verified-score) | Verified; retain old and new values and apply the reviewed impact. | UC-08: 11 |
 
 ### MatchControl
 
@@ -309,16 +309,16 @@ Figure 33. ScorecardControl lifecycle. [Open image](../diagrams/analysis/state/s
 
 Figure 34. MatchControl lifecycle. [Open image](../diagrams/analysis/state/match.png).
 
-| From | Trigger and guard | Destination and effect |
-|---|---|---|
-| Supplied pairing | Results Manager records a bye | Bye; record outcome Bye and the advancing entry, without issuing cards. |
-| Supplied pairing | Two eligible entries are assigned cards | Ready; issue both numbered cards. |
-| Ready | First card submitted | Scoring. |
-| Scoring | Both cards verified | ReadyToFinalize; compare their scores. |
-| Ready or Scoring | Judge records a forfeit | ReadyToFinalize; identify the winning entry without requiring two verified cards. |
-| ReadyToFinalize | Regular scores tie | ReadyToFinalize; record shoot-off ends until the tie is resolved, or the Judge records a forfeit. |
-| ReadyToFinalize | Judge confirms the resolved outcome | Finalized; record outcome and winner. |
-| Finalized | Judge approves a correction affecting this match | Finalized; flag it for review without changing its result. |
+| From | Trigger and guard | Destination and effect | Message |
+|---|---|---|---|
+| Supplied pairing | Results Manager records a bye | Bye; record outcome Bye and the advancing entry, without issuing cards. | UC-03: 7 |
+| Supplied pairing | Two eligible entries are assigned cards | Ready; issue both numbered cards. | UC-03: 12 |
+| Ready | First card submitted | Scoring. | UC-04: 17 |
+| Scoring | Both cards verified | ReadyToFinalize; compare their scores. | UC-05: 16 |
+| Ready or Scoring | Judge records a forfeit | ReadyToFinalize; identify the winning entry without requiring two verified cards. | UC-07: 5–7 |
+| ReadyToFinalize | Regular scores tie | ReadyToFinalize; record shoot-off ends until the tie is resolved, or the Judge records a forfeit. | UC-07: 11–16 |
+| ReadyToFinalize | Judge confirms the resolved outcome | Finalized; record outcome and winner. | UC-07: 18–20 |
+| Finalized | Judge approves a correction affecting this match | Finalized; flag it for review without changing its result. | UC-08: 7 |
 
 ### RankingControl
 
@@ -326,15 +326,15 @@ Figure 34. MatchControl lifecycle. [Open image](../diagrams/analysis/state/match
 
 Figure 35. RankingControl lifecycle. [Open image](../diagrams/analysis/state/ranking.png).
 
-| From | Trigger and guard | Destination and effect |
-|---|---|---|
-| Open | Required evidence missing | Open; list missing verified cards or unresolved entry statuses. No Ranking exists yet. |
-| Open | Required evidence available | Provisional; compute the first Ranking and its RankingEntry records. |
-| Provisional | Changed input | Provisional; recompute the affected positions. |
-| Provisional | Judge confirms the ranking and its inputs are current | Official; scores and counts are fixed. |
-| Official | Judge records a cutoff shoot-off [tie pending; not published] | Official; order the tied entries with F-13 without changing scores. |
-| Official | Results Manager publishes this version [cutoff resolved] | Official; set publishedAt. |
-| Official | Judge approves a correction that affects this ranking | Provisional for the next version; preserve the prior Official version and its publication time. |
+| From | Trigger and guard | Destination and effect | Message |
+|---|---|---|---|
+| Open | Required evidence missing | Open; list missing verified cards or unresolved entry statuses. No Ranking exists yet. | UC-06: 8 |
+| Open | Required evidence available | Provisional; compute the first Ranking and its RankingEntry records. | UC-06: 11 |
+| Provisional | Changed input | Provisional; recompute the affected positions. | UC-06: 24 |
+| Provisional | Judge confirms the ranking and its inputs are current | Official; scores and counts are fixed. | UC-06: 16 |
+| Official | Judge records a cutoff shoot-off [tie pending; not published] | Official; order the tied entries with F-13 without changing scores. | UC-06: 17–23 |
+| Official | Results Manager publishes this version [cutoff resolved] | Official; set publishedAt. | UC-09: 15 |
+| Official | Judge approves a correction that affects this ranking | Provisional for the next version; preserve the prior Official version and its publication time. | UC-08: 12 |
 
 The lifecycle applies to Qualification rankings. A Final ranking is compiled from Official sources and saved as Official when it is published ([UC-09](02-software-requirements.md#uc-09-publish-official-results)), so it has no Provisional state.
 
