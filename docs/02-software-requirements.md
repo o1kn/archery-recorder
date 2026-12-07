@@ -1,5 +1,7 @@
 # Archery Recorder: Software Requirements Specification
 
+Use case traceability across documents: [00 · Use case traceability](00-brief-traceability.md#use-case-traceability).
+
 ## 1. Introduction
 
 ### 1.1 Purpose and scope
@@ -204,7 +206,7 @@ Each actor is signed in; a Scorer acts on assigned cards only. BR-00 and BR-12 a
 **Normal flow:**
 
 1. A3 checks identity, signatures, final values, written figures and any initialled forfeitures against the originals.
-2. For an electronic and paper scorecard, paper controls disputed values (F-05). For two paper scorecards, take lower disputed values and cap the total under F-06.
+2. For an electronic and paper scorecard, paper controls disputed values ([F-05](03-analysis-model.md#algorithm-specifications)). For two paper scorecards, take lower disputed values and cap the total under [F-06](03-analysis-model.md#algorithm-specifications).
 3. A3 verifies. The server checks that A3 did not enter the card and that the reviewed revision is current before locking it.
 
 **Alternative flows:** A Judge may re-enter a final value before verification and review the recalculated figures. A3 returns an incorrect card with a reason or holds it for evidence. An authorized Judge can release a held card to Submitted.
@@ -229,9 +231,9 @@ Each actor is signed in; a Scorer acts on assigned cards only. BR-00 and BR-12 a
 **Normal flow:**
 
 1. A3 records withdrawn or disqualified entries and an explanatory note as appropriate.
-2. The system builds the Provisional ranking and eligible team seeds using F-07–F-10. A3 checks totals, counts and contributors.
+2. The system builds the Provisional ranking and eligible team seeds using [F-07](03-analysis-model.md#algorithm-specifications)–[F-10](03-analysis-model.md#algorithm-specifications). A3 checks totals, counts and contributors.
 3. A3 confirms and the ranking becomes Official. Scores and counts are now fixed.
-4. If equal totals cross the cutoff, A3 records the shoot-off ends and closest ranks. F-13 orders the tied entries; their scores do not change.
+4. If equal totals cross the cutoff, A3 records the shoot-off ends and closest ranks. [F-13](03-analysis-model.md#algorithm-specifications) orders the tied entries; their scores do not change.
 
 **Alternative flows:** Ordinary ties surviving countback share a rank. Withdrawn, disqualified and short-team rows have status instead of a rank. A tied entry absent when the Official results are announced forfeits the shoot-off. A corrected ranking is reviewed as a new Provisional version, and its cutoff order is resolved again.
 
@@ -255,7 +257,7 @@ Each actor is signed in; a Scorer acts on assigned cards only. BR-00 and BR-12 a
 **Normal flow:**
 
 1. A3 selects the match and reviews both verified cards.
-2. The system applies set points or cumulative scoring under F-11–F-12. If tied, A3 records shoot-off ends and closest ranks; F-13 compares scores, then closeness, repeating if needed.
+2. The system applies set points or cumulative scoring under [F-11](03-analysis-model.md#algorithm-specifications)–[F-12](03-analysis-model.md#algorithm-specifications). If tied, A3 records shoot-off ends and closest ranks; [F-13](03-analysis-model.md#algorithm-specifications) compares scores, then closeness, repeating if needed.
 3. A3 confirms. The system records the winner and outcome (score or shoot-off) and marks the match Finalized.
 
 **Alternative flows:** For a judge-declared forfeit, A3 records the winner and Forfeit outcome without invented arrow values. A bye recorded in UC-03 already identifies the advancing entry and Bye outcome; no scoring or second finalization is required.
@@ -304,7 +306,7 @@ Each actor is signed in; a Scorer acts on assigned cards only. BR-00 and BR-12 a
 
 **Normal flow:**
 
-1. A1 chooses the event and ranking kind. For a Final ranking, FinalRankingCalculator compiles placings in memory from the Official Qualification ranking and the finalized matches using F-14.
+1. A1 chooses the event and ranking kind. For a Final ranking, FinalRankingCalculator compiles placings in memory from the Official Qualification ranking and the finalized matches using [F-14](03-analysis-model.md#algorithm-specifications).
 2. The system checks the sources and shows the ranking, including status-only entries, the placing basis and any match flagged for review. A1 reviews the preview.
 3. A1 confirms. Under the event lock the server rechecks the source versions and the publication state the preview saw: the Qualification version is still unpublished, or the latest Final version is unchanged. It sets publishedAt on the Official Qualification version, or saves the Final rows as the next Official version with publishedAt, in one transaction. PDF and CSV use that version's saved rows.
 

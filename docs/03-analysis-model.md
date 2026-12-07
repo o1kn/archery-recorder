@@ -1,5 +1,7 @@
 # Analysis model
 
+Use case traceability across documents: [00 · Use case traceability](00-brief-traceability.md#use-case-traceability).
+
 ## 1. Object structuring
 
 Boundary objects take requests, control objects coordinate one use case, and entity objects hold persisted facts.
@@ -45,7 +47,7 @@ Read each association name from source to target: the triangle points along the 
 | RankingEntry | Gives an entry’s placing and counted cards, or its reason for having no place. | rank, total, tens, xs, nines, status |
 | User | Identifies an operator who can enter, verify or approve a change according to role. | name, role |
 
-Audit history belongs to the design (BR-00, NFR-08), so it has no entity here.
+Audit history belongs to the design ([BR-00](02-software-requirements.md#33-business-rules), [NFR-08](02-software-requirements.md#35-non-functional-requirements)), so it has no entity here.
 
 ### Control hierarchy
 
@@ -59,12 +61,12 @@ Figure 4. Control class hierarchy. [Open image](../diagrams/analysis/control-cla
 
 Each «algorithm» class in Figure 4 returns a value; the calling control stores it. Calculations during entry and verification can use draft values. Rankings and scored match outcomes use verified cards. In F-01 to F-14, a is an arrow, e an end, c a scorecard, #{…} a count, and up3(x) means round upwards to three decimal places.
 
-**ScoreCalculator.calculate (UC-04, UC-05).** Turns the recorded arrow values of one card into totals. An empty cell is not a value: the card is incomplete and has no total.
+**ScoreCalculator.calculate ([UC-04](02-software-requirements.md#uc-04-enter-scorecard), [UC-05](02-software-requirements.md#uc-05-verify-scorecard)).** Turns the recorded arrow values of one card into totals. An empty cell is not a value: the card is incomplete and has no total.
 
 | No. | Formula or rule | Source |
 |---|---|---|
-| F-01 | v(a) = 0 for M; v(a) = n for n = 1…10; v(a) = 10 for X. | WA Book 3 Art. 12.2, 12.2.8; BR-05 |
-| F-02 | For an arrow whose score is lost under Art. 13.3, retain its recorded value and mark it forfeited as initialled by the judge. Its credited value is M (zero), including for countback. | Art. 13.3; BR-16 |
+| F-01 | v(a) = 0 for M; v(a) = n for n = 1…10; v(a) = 10 for X. | WA Book 3 Art. 12.2, 12.2.8; [BR-05](02-software-requirements.md#33-business-rules) |
+| F-02 | For an arrow whose score is lost under Art. 13.3, retain its recorded value and mark it forfeited as initialled by the judge. Its credited value is M (zero), including for countback. | Art. 13.3; [BR-16](02-software-requirements.md#33-business-rules) |
 | F-03 | E(e) = sum of the credited values in e. T(c) = sum of E(e) over played regular ends. Keep shoot-off ends separate: they decide a tie but do not add to the qualification or regular match total. | Art. 12.1.2, 12.5.2 |
 | F-04 | Among credited regular arrows, X(c) counts X, Ten(c) counts 10 and X, and Nine(c) counts 9. Compare with writtenXs, written10s and written9s as applicable to the distance. | Art. 12.4, 12.5.1 |
 
@@ -72,47 +74,47 @@ Each «algorithm» class in Figure 4 returns a value; the calling control stores
 
 | No. | Formula or rule | Source |
 |---|---|---|
-| F-05 | ElectronicAndPaper: take the paper value where arrow values differ, then recalculate T. Use the electronic total only if the paper card carries a writtenTotal. Register the calculated 10s and Xs (9s at short distances) only when the applicable counts are written on paper. A missing written count is not a recorded zero. | Art. 12.4.1; BR-13, BR-14 |
-| F-06 | TwoPaper: take the lower value for each disputed arrow. If 10 and X differ, use 10 rather than crediting an inner 10. Recalculate T and take min(W₁, W₂, T), where W₁ and W₂ are the two written totals. Example: 57, 60 and 58 yield 57. A missing total requires review, not substitution of a calculated value. | Art. 12.4.1; NFR-01 |
+| F-05 | ElectronicAndPaper: take the paper value where arrow values differ, then recalculate T. Use the electronic total only if the paper card carries a writtenTotal. Register the calculated 10s and Xs (9s at short distances) only when the applicable counts are written on paper. A missing written count is not a recorded zero. | Art. 12.4.1; [BR-13](02-software-requirements.md#33-business-rules), [BR-14](02-software-requirements.md#33-business-rules) |
+| F-06 | TwoPaper: take the lower value for each disputed arrow. If 10 and X differ, use 10 rather than crediting an inner 10. Recalculate T and take min(W₁, W₂, T), where W₁ and W₂ are the two written totals. Example: 57, 60 and 58 yield 57. A missing total requires review, not substitution of a calculated value. | Art. 12.4.1; [NFR-01](02-software-requirements.md#35-non-functional-requirements) |
 
-**RankingCalculator.rank (UC-06).** Builds a Qualification Ranking from verified scores (BR-06). A RankingEntry for a withdrawn or disqualified entry or a short team carries its status, without rank or total.
+**RankingCalculator.rank ([UC-06](02-software-requirements.md#uc-06-finalize-qualification-ranking)).** Builds a Qualification Ranking from verified scores ([BR-06](02-software-requirements.md#33-business-rules)). A RankingEntry for a withdrawn or disqualified entry or a short team carries its status, without rank or total.
 
 | No. | Formula or rule | Source |
 |---|---|---|
-| F-07 | Sort descending by the key K: (T, X, Ten) at long distances; (T, Ten, Nine) at 18 m and 25 m. T is the reconciled total; the other fields are the credited counts for the shooting distance. | Art. 12.5.1; BR-07 |
+| F-07 | Sort descending by the key K: (T, X, Ten) at long distances; (T, Ten, Nine) at 18 m and 25 m. T is the reconciled total; the other fields are the credited counts for the shooting distance. | Art. 12.5.1; [BR-07](02-software-requirements.md#33-business-rules) |
 | F-08 | Rank(c) = 1 + #{c′ : K(c′) > K(c)}. Entries with equal K share a rank (1, 2, 2, 4). | Art. 12.5.1 |
-| F-09 | At an elimination cutoff N (including the top eight on the applicable 104- or 24-place chart), let b be the number with strictly higher totals and g the size of the equal-total group. If b < N < b + g, the g entries shoot off after the ranking is Official; do not use Xs, 10s or 9s. Store the deciding arrows in shoot-off ends and order the group with F-13. Scores and counts do not change. /cutoffResolved is true when no such group lacks a recorded order. | Art. 12.5.2, 12.5.2.1; BR-07 |
+| F-09 | At an elimination cutoff N (including the top eight on the applicable 104- or 24-place chart), let b be the number with strictly higher totals and g the size of the equal-total group. If b < N < b + g, the g entries shoot off after the ranking is Official; do not use Xs, 10s or 9s. Store the deciding arrows in shoot-off ends and order the group with F-13. Scores and counts do not change. /cutoffResolved is true when no such group lacks a recorded order. | Art. 12.5.2, 12.5.2.1; [BR-07](02-software-requirements.md#33-business-rules) |
 
 **SeedCalculator.seed (UC-06).** Gives each team its qualification score from its members' individual results.
 
 | No. | Formula or rule | Source |
 |---|---|---|
-| F-10 | Team: sum the three highest official totals of eligible athletes of the same Member Association, division and gender. Mixed Team: use the highest eligible man and woman of the same Member Association and division. Sum the applicable counts from those same cards and link the cards to the RankingEntry. Insufficient eligible members gives ShortTeam and no seed; otherwise apply F-07 to F-09. | Art. 11.4.5; BR-03, BR-04 |
+| F-10 | Team: sum the three highest official totals of eligible athletes of the same Member Association, division and gender. Mixed Team: use the highest eligible man and woman of the same Member Association and division. Sum the applicable counts from those same cards and link the cards to the RankingEntry. Insufficient eligible members gives ShortTeam and no seed; otherwise apply F-07 to F-09. | Art. 11.4.5; [BR-03](02-software-requirements.md#33-business-rules), [BR-04](02-software-requirements.md#33-business-rules) |
 
-**MatchScoringPolicy.decide (UC-07).** Proposes a scored outcome from two verified cards. The Book 3 format for the event determines set points or cumulative score. A forfeit or bye records the outcome and winner without inventing arrow values. A tie goes to ShootOffComparator.
+**MatchScoringPolicy.decide ([UC-07](02-software-requirements.md#uc-07-finalize-match-result)).** Proposes a scored outcome from two verified cards. The Book 3 format for the event determines set points or cumulative score. A forfeit or bye records the outcome and winner without inventing arrow values. A tie goes to ShootOffComparator.
 
 | No. | Formula or rule | Source |
 |---|---|---|
-| F-11 | Set system: for each set s, with end totals E_A(s) and E_B(s), set points p_A(s) = 2 if E_A(s) > E_B(s), 1 if equal, 0 otherwise (and the same for B). SP_A = Σ p_A(s). The first side to reach 6 (individual) or 5 (team, mixed team) wins; the remaining sets are not shot. At 5–5 after five sets, or 4–4 after four team sets, a shoot-off decides (F-13). | Art. 12.1.4.1, 12.1.4.2; BR-17 |
-| F-12 | Cumulative: T_A = Σ E_A(e) over 5 ends (individual) or 4 ends (team, mixed team). The higher total wins; equal totals go to a shoot-off (F-13). | Art. 12.1.4.3, 12.1.4.4; BR-17 |
+| F-11 | Set system: for each set s, with end totals E_A(s) and E_B(s), set points p_A(s) = 2 if E_A(s) > E_B(s), 1 if equal, 0 otherwise (and the same for B). SP_A = Σ p_A(s). The first side to reach 6 (individual) or 5 (team, mixed team) wins; the remaining sets are not shot. At 5–5 after five sets, or 4–4 after four team sets, a shoot-off decides (F-13). | Art. 12.1.4.1, 12.1.4.2; [BR-17](02-software-requirements.md#33-business-rules) |
+| F-12 | Cumulative: T_A = Σ E_A(e) over 5 ends (individual) or 4 ends (team, mixed team). The higher total wins; equal totals go to a shoot-off (F-13). | Art. 12.1.4.3, 12.1.4.4; [BR-17](02-software-requirements.md#33-business-rules) |
 
 **ShootOffComparator.compare (UC-06, UC-07).** Orders two or more tied sides from their shoot-off ends. RankingControl uses it for a cutoff tie and MatchControl for a match tie, so both apply one rule.
 
 | No. | Formula or rule | Source |
 |---|---|---|
-| F-13 | Record an End of kind ShootOff for each side. An individual shoots one arrow; a team shoots one arrow per member and compares the sum. Order the sides by score. Within equal scores, order by the judge's closestRank: for an individual its one arrow; for a team its arrows nearest the centre in turn. Sides still equal, including equal distance or misses by all, shoot again; only they continue. A side absent at the announcement forfeits and is placed last. For a match the first side wins. | Art. 12.5.2.2 to 12.5.2.4; BR-18 |
+| F-13 | Record an End of kind ShootOff for each side. An individual shoots one arrow; a team shoots one arrow per member and compares the sum. Order the sides by score. Within equal scores, order by the judge's closestRank: for an individual its one arrow; for a team its arrows nearest the centre in turn. Sides still equal, including equal distance or misses by all, shoot again; only they continue. A side absent at the announcement forfeits and is placed last. For a match the first side wins. | Art. 12.5.2.2 to 12.5.2.4; [BR-18](02-software-requirements.md#33-business-rules) |
 
-**FinalRankingCalculator.compile (UC-09).** Builds the Final Ranking for one event from the Official Qualification ranking, with its cutoff resolved, and the finalized matches. It runs at preview and again at publication, so a Final version is saved only when it is published.
+**FinalRankingCalculator.compile ([UC-09](02-software-requirements.md#uc-09-publish-official-results)).** Builds the Final Ranking for one event from the Official Qualification ranking, with its cutoff resolved, and the finalized matches. It runs at preview and again at publication, so a Final version is saved only when it is published.
 
 | No. | Formula or rule | Source |
 |---|---|---|
-| F-14 | Places 1–4 come from the medal matches. Group the other match-play entries by the round in which they lost; later rounds rank higher. Within a group, compare the one-arrow averages from the losing round: A = up3(sum of credited arrow scores ÷ number of arrows shot), excluding shoot-off arrows. Equal averages share a place. An entry without any scored arrow in that round, such as a forfeit before shooting, has no average and follows the entries with one. Non-qualifiers follow in qualification order. Disqualified entries have no place. | Art. 12.6, 13.1, 13.5; BR-20 |
+| F-14 | Places 1–4 come from the medal matches. Group the other match-play entries by the round in which they lost; later rounds rank higher. Within a group, compare the one-arrow averages from the losing round: A = up3(sum of credited arrow scores ÷ number of arrows shot), excluding shoot-off arrows. Equal averages share a place. An entry without any scored arrow in that round, such as a forfeit before shooting, has no average and follows the entries with one. Non-qualifiers follow in qualification order. Disqualified entries have no place. | Art. 12.6, 13.1, 13.5; [BR-20](02-software-requirements.md#33-business-rules) |
 
-**ImpactAnalyzer.analyze (UC-08).** Preview which RankingEntry records count the corrected card. Recompute candidate team totals for the same Member Association, division and applicable gender so a change to a previously uncounted card can also change the seed. Report published Final versions that used the changed qualification positions or match arrows; they stay unchanged, and the next publication compiles a new version. Flag affected finalized matches for review without replacing their outcomes. On approval, start a new Provisional version for each affected Official Qualification Ranking; its published predecessor remains available unchanged.
+**ImpactAnalyzer.analyze ([UC-08](02-software-requirements.md#uc-08-correct-verified-score)).** Preview which RankingEntry records count the corrected card. Recompute candidate team totals for the same Member Association, division and applicable gender so a change to a previously uncounted card can also change the seed. Report published Final versions that used the changed qualification positions or match arrows; they stay unchanged, and the next publication compiles a new version. Flag affected finalized matches for review without replacing their outcomes. On approval, start a new Provisional version for each affected Official Qualification Ranking; its published predecessor remains available unchanged.
 
 ## 3. Dynamic model
 
-The two views use the same message numbers. Read them in ascending order, skipping any operand whose guard is false. A loop repeats its numbered messages. For UC-04 and UC-05, each `ref` frame names the detail page to read next.
+The two views use the same message numbers. Read them in ascending order, skipping any operand whose guard is false. A loop repeats its numbered messages. For [UC-04](02-software-requirements.md#uc-04-enter-scorecard) and [UC-05](02-software-requirements.md#uc-05-verify-scorecard), each `ref` frame names the detail page to read next.
 
 | Use case and discussion | Sequence drawing | Communication drawing |
 |---|---|---|
@@ -133,7 +135,7 @@ The Results Manager configures an event and its rounds. RuleValidator checks div
 
 ![UC-01 sequence: Configure event](../diagrams/analysis/sequence/UC-01-configure-event.png)
 
-Figure 5. UC-01 sequence: Configure event. [Open image](../diagrams/analysis/sequence/UC-01-configure-event.png).
+Figure 5. [UC-01](02-software-requirements.md#uc-01-configure-event) sequence: Configure event. [Open image](../diagrams/analysis/sequence/UC-01-configure-event.png).
 
 ![UC-01 communication: Configure event](../diagrams/analysis/communication/UC-01-configure-event.png)
 
@@ -145,7 +147,7 @@ EntryValidator checks identities, Member Association, duplicates, team eligibili
 
 ![UC-02 sequence: Record entries](../diagrams/analysis/sequence/UC-02-record-entries.png)
 
-Figure 7. UC-02 sequence: Record entries. [Open image](../diagrams/analysis/sequence/UC-02-record-entries.png).
+Figure 7. [UC-02](02-software-requirements.md#uc-02-record-entries) sequence: Record entries. [Open image](../diagrams/analysis/sequence/UC-02-record-entries.png).
 
 ![UC-02 communication: Record entries](../diagrams/analysis/communication/UC-02-record-entries.png)
 
@@ -157,7 +159,7 @@ The Results Manager assigns a target butt, position and scorer to each numbered 
 
 ![UC-03 sequence: Prepare scorecards](../diagrams/analysis/sequence/UC-03-prepare-scorecards.png)
 
-Figure 9. UC-03 sequence: Prepare scorecards. [Open image](../diagrams/analysis/sequence/UC-03-prepare-scorecards.png).
+Figure 9. [UC-03](02-software-requirements.md#uc-03-prepare-scorecards) sequence: Prepare scorecards. [Open image](../diagrams/analysis/sequence/UC-03-prepare-scorecards.png).
 
 ![UC-03 communication: Prepare scorecards](../diagrams/analysis/communication/UC-03-prepare-scorecards.png)
 
@@ -169,7 +171,7 @@ The Scorer enters arrow values for each played end, marks any judge-initialled f
 
 ![UC-04 sequence overview](../diagrams/analysis/sequence/UC-04-enter-scorecard-p1.png)
 
-Figure 11. UC-04 sequence overview: identify, enter and submit. [Open image](../diagrams/analysis/sequence/UC-04-enter-scorecard-p1.png).
+Figure 11. [UC-04](02-software-requirements.md#uc-04-enter-scorecard) sequence overview: identify, enter and submit. [Open image](../diagrams/analysis/sequence/UC-04-enter-scorecard-p1.png).
 
 ![UC-04 sequence: Identify card](../diagrams/analysis/sequence/UC-04-enter-scorecard-p2.png)
 
@@ -197,11 +199,11 @@ Figure 17. UC-04 communication: check and submit the signed card. [Open image](.
 
 ### UC-05 Verify scorecard
 
-The Judge must be independent of the Scorer. The Judge compares the two records under F-05 or F-06 and verifies, returns or holds the card. Before verification, a judge-decided arrow value is re-entered as decided. After verification, the value may change only through UC-08.
+The Judge must be independent of the Scorer. The Judge compares the two records under F-05 or F-06 and verifies, returns or holds the card. Before verification, a judge-decided arrow value is re-entered as decided. After verification, the value may change only through [UC-08](02-software-requirements.md#uc-08-correct-verified-score).
 
 ![UC-05 sequence overview](../diagrams/analysis/sequence/UC-05-verify-scorecard-p1.png)
 
-Figure 18. UC-05 sequence overview: open, review and decide. [Open image](../diagrams/analysis/sequence/UC-05-verify-scorecard-p1.png).
+Figure 18. [UC-05](02-software-requirements.md#uc-05-verify-scorecard) sequence overview: open, review and decide. [Open image](../diagrams/analysis/sequence/UC-05-verify-scorecard-p1.png).
 
 ![UC-05 sequence: Open card](../diagrams/analysis/sequence/UC-05-verify-scorecard-p2.png)
 
@@ -225,7 +227,7 @@ The Judge records withdrawals or disqualifications, checks the required verified
 
 ![UC-06 sequence: Finalize Qualification Ranking](../diagrams/analysis/sequence/UC-06-finalize-qualification-ranking.png)
 
-Figure 23. UC-06 sequence: Finalize Qualification Ranking. [Open image](../diagrams/analysis/sequence/UC-06-finalize-qualification-ranking.png).
+Figure 23. [UC-06](02-software-requirements.md#uc-06-finalize-qualification-ranking) sequence: Finalize Qualification Ranking. [Open image](../diagrams/analysis/sequence/UC-06-finalize-qualification-ranking.png).
 
 ![UC-06 communication: Finalize Qualification Ranking](../diagrams/analysis/communication/UC-06-finalize-qualification-ranking.png)
 
@@ -237,7 +239,7 @@ The Judge confirms the outcome and winning entry. A scored match requires two ve
 
 ![UC-07 sequence: Finalize match result](../diagrams/analysis/sequence/UC-07-finalize-match-result.png)
 
-Figure 25. UC-07 sequence: Finalize match result. [Open image](../diagrams/analysis/sequence/UC-07-finalize-match-result.png).
+Figure 25. [UC-07](02-software-requirements.md#uc-07-finalize-match-result) sequence: Finalize match result. [Open image](../diagrams/analysis/sequence/UC-07-finalize-match-result.png).
 
 ![UC-07 communication: Finalize match result](../diagrams/analysis/communication/UC-07-finalize-match-result.png)
 
@@ -249,7 +251,7 @@ The Judge proposes a replacement arrow value and reason, then reviews the affect
 
 ![UC-08 sequence: Correct Verified Score](../diagrams/analysis/sequence/UC-08-correct-verified-score.png)
 
-Figure 27. UC-08 sequence: Correct Verified Score. [Open image](../diagrams/analysis/sequence/UC-08-correct-verified-score.png).
+Figure 27. [UC-08](02-software-requirements.md#uc-08-correct-verified-score) sequence: Correct Verified Score. [Open image](../diagrams/analysis/sequence/UC-08-correct-verified-score.png).
 
 ![UC-08 communication: Correct Verified Score](../diagrams/analysis/communication/UC-08-correct-verified-score.png)
 
@@ -261,7 +263,7 @@ The Results Manager selects a ranking kind. A Qualification ranking must be Offi
 
 ![UC-09 sequence: Publish official results](../diagrams/analysis/sequence/UC-09-publish-official-results.png)
 
-Figure 29. UC-09 sequence: Publish official results. [Open image](../diagrams/analysis/sequence/UC-09-publish-official-results.png).
+Figure 29. [UC-09](02-software-requirements.md#uc-09-publish-official-results) sequence: Publish official results. [Open image](../diagrams/analysis/sequence/UC-09-publish-official-results.png).
 
 ![UC-09 communication: Publish official results](../diagrams/analysis/communication/UC-09-publish-official-results.png)
 
@@ -273,7 +275,7 @@ The Results Manager selects a published ranking version to view or download as P
 
 ![UC-10 sequence: Look up published results](../diagrams/analysis/sequence/UC-10-look-up-published-results.png)
 
-Figure 31. UC-10 sequence: Look up published results. [Open image](../diagrams/analysis/sequence/UC-10-look-up-published-results.png).
+Figure 31. [UC-10](02-software-requirements.md#uc-10-look-up-published-results) sequence: Look up published results. [Open image](../diagrams/analysis/sequence/UC-10-look-up-published-results.png).
 
 ![UC-10 communication: Look up published results](../diagrams/analysis/communication/UC-10-look-up-published-results.png)
 
@@ -291,7 +293,7 @@ Figure 33. ScorecardControl lifecycle. [Open image](../diagrams/analysis/state/s
 
 | From | Trigger and guard | Destination and effect |
 |---|---|---|
-| Initial | UC-03 accepts a valid assignment | NotEntered; create a numbered blank. |
+| Initial | [UC-03](02-software-requirements.md#uc-03-prepare-scorecards) accepts a valid assignment | NotEntered; create a numbered blank. |
 | NotEntered or Draft | Assigned Scorer saves partial values | Draft; keep entered values. |
 | Returned | Assigned Scorer saves partial values | Returned; keep the reason visible until resubmission. |
 | NotEntered, Draft or Returned | Scorer submits all played ends with both signatures | Submitted; retain the recorded evidence. |
@@ -299,7 +301,7 @@ Figure 33. ScorecardControl lifecycle. [Open image](../diagrams/analysis/state/s
 | Submitted | Independent Judge reconciles both records and accepts | Verified; link the verifier and lock the card against ordinary edits. |
 | Submitted | Judge requests a change or pauses verification | Returned or OnHold; record the reason. |
 | OnHold | Judge releases the hold | Submitted; resume review. |
-| Verified | Judge approves a Correction in UC-08 | Verified; retain old and new values and apply the reviewed impact. |
+| Verified | Judge approves a Correction in [UC-08](02-software-requirements.md#uc-08-correct-verified-score) | Verified; retain old and new values and apply the reviewed impact. |
 
 ### MatchControl
 
@@ -334,7 +336,7 @@ Figure 35. RankingControl lifecycle. [Open image](../diagrams/analysis/state/ran
 | Official | Results Manager publishes this version [cutoff resolved] | Official; set publishedAt. |
 | Official | Judge approves a correction that affects this ranking | Provisional for the next version; preserve the prior Official version and its publication time. |
 
-The lifecycle applies to Qualification rankings. A Final ranking is compiled from Official sources and saved as Official when it is published (UC-09), so it has no Provisional state.
+The lifecycle applies to Qualification rankings. A Final ranking is compiled from Official sources and saved as Official when it is published ([UC-09](02-software-requirements.md#uc-09-publish-official-results)), so it has no Provisional state.
 
 ## References
 
