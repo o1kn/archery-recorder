@@ -156,7 +156,7 @@ RankingControl governs Qualification rankings only. A Final ranking has no lifec
 |---|---|---|
 | `open` | A3; a contested Match exists. | Show the contestants and their cards. A1 records a bye in UC-03; the sole contestant advances without scoring. |
 | `recordForfeit` | A3; a contestant has forfeited. | Record the forfeit and winner without requiring scores for unplayed ends. |
-| `recordTieEnds` | A3; ReadyToFinalize; both verified scores tie. | Record each shoot-off as an End and its arrows. Compare scores, then the arrows closest to the centre; repeat if still tied. |
+| `recordTieEnds` | A3; ReadyToFinalize; both verified scores tie. | Record each shoot-off as an End and its arrows, then order the two sides with ShootOffComparator (F-13). |
 | `finalize` | A3; ReadyToFinalize; the scoring policy or a forfeit determines the winner. | Set Match.status to Finalized and record the outcome and winner. Later corrections flag the match for review without changing its outcome. |
 
 Publication is a coordinator operation, not a fourth lifecycle. For Qualification, UC-09 selects the Official version from UC-06 once its cutoff is resolved. For Final, UC-09 compiles the rows from current Official sources; review flags are shown but block nothing (DD-09). Publication sets `publishedAt` on that version; lookup ignores versions without it.
@@ -202,7 +202,7 @@ Publication is a coordinator operation, not a fourth lifecycle. For Qualificatio
 
 ### Server contracts and file boundaries
 
-The server holds no client state between calls. Each interface below is implemented by one provider.
+Each interface is a stateless contract implemented by the provider listed.
 
 | Interface | Provider |
 |---|---|

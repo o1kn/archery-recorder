@@ -205,7 +205,7 @@ Each actor is signed in; a Scorer acts on assigned cards only. BR-00 and BR-12 a
 
 1. A3 checks identity, signatures, final values, written figures and any initialled forfeitures against the originals.
 2. For an electronic and paper scorecard, paper controls disputed values (F-05). For two paper scorecards, take lower disputed values and cap the total under F-06.
-3. A3 verifies. The server checks independence, assignment and the reviewed revision before locking the card.
+3. A3 verifies. The server checks that A3 did not enter the card and that the reviewed revision is current before locking it.
 
 **Alternative flows:** A Judge may re-enter a final value before verification and review the recalculated figures. A3 returns an incorrect card with a reason or holds it for evidence. An authorized Judge can release a held card to Submitted.
 
