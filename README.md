@@ -38,7 +38,7 @@ python -m unittest discover -s tools
 
 ## RDS document
 
-`rds/G4-Archery-Recorder-RDS.docx` and `.pdf` are built from `docs/` into the course template (`rds/template-from-sample.docx`, not published; supply your own copy) with Microsoft Word on Windows (`pip install python-docx pywin32`). The public copy has no student IDs. To build the submission copy, add a gitignored `tools/members_local.py` with `IDS = {'Full name': 'student ID'}` and run with `ARS_PRIVATE=1`; output goes to `rds/private/`.
+`rds/G4-Archery-Recorder-RDS.docx` and `.pdf` are built from `docs/` into the course template (`rds/template-from-sample.docx`, not published; supply your own copy) with Microsoft Word on Windows and Python 3.10 or later (`pip install python-docx pywin32`). The public copy has no student IDs. To build the submission copy, add a gitignored `tools/members_local.py` with `IDS = {'Full name': 'student ID'}` and run with `ARS_PRIVATE=1`; output goes to `rds/private/`.
 
 ```
 python tools/build_rds.py
