@@ -83,7 +83,7 @@ def build():
                   figures_in(business,business.get('Business process'))+figures_in(analysis,entity), 'I')
     assign_labels(ordered(analysis, [control]+dynamic+states), 'II')
     design_first = ['1. From communication diagrams to architecture','2. Design decisions and transformations',
-                    '3. Design evaluation and improved architecture','Dynamic view','Deployment view',
+                    '3. Design evaluation and improved architecture','Concurrent tasks','Dynamic view','Deployment view',
                     '7. PIM and PSM grouping']
     assign_labels(ordered(design,[design.get(n) for n in design_first])+[package,component]+class_f+
                   figures_in(design,design.get('6. Database design')), 'III')
@@ -179,6 +179,7 @@ def build():
     h('III.2 System High-Level Design',2)
     h('Design decisions and transformations',4); sec(design,design_first[1], 'Design decisions and transformations')
     h('Design evaluation and improved architecture',4); b.markdown(design, design.get(design_first[2]).lines)
+    h('Concurrent tasks',5); b.markdown(design, design.get('Concurrent tasks').lines)
     h('Architecture views',4); sec(design,'4. Architecture views','Architecture viewpoints'); h(logical.title,5); b.markdown(design, logical.lines, figures=False)
     b.para(f'Figure {package.label} groups the design classes. Figure {component.label} shows the components. Figures {class_f[0].label}–{class_f[-1].label} give the class details.')
     for name in ('Dynamic view','Deployment view'):

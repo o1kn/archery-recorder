@@ -248,7 +248,7 @@ def improved():
     link(p, 'uc', 'docs', 'import / export', ((.1, 1), 'T'), points=[(1086, 326), (184, 326)])
     notes = [
         ('n_card', '{card lock}', 'Lock the scorecard row (SELECT … FOR UPDATE); reject when revision ≠ expectedVersion (DD-03).', 24, 'store', (.2, 1)),
-        ('n_event', '{event lock}', 'Correction and publication lock the event row and recheck the pinned source versions (DD-06).', 374, 'store', (.5, 1)),
+        ('n_event', '{event lock}', 'Correction, publication and the ranking and match commands lock the event row; publication rechecks the pinned source versions (DD-06, DD-21).', 374, 'store', (.5, 1)),
         ('n_audit', '{audit in same transaction}', 'Insert the AuditEntry before commit; a failed check or write leaves both unchanged (DD-04).', 724, 'store', (.8, 1)),
         ('n_judge', '{verifier ≠ enterer}', 'The server refuses verification by the user who entered the card (DD-02, BR-12).', 1074, 'policy', 'B'),
     ]
@@ -259,6 +259,42 @@ def improved():
         a = PORTS[port] if isinstance(port, str) else port
         p.edge('', f'html=1;dashed=1;endArrow=none;strokeColor={INK};exitX=0.5;exitY=0;entryX={a[0]};entryY={a[1]};',
                source=cid, target=target, kind='anchor', meta={'name': ''})
+    return p
+
+
+def tasks():
+    p = sheet('Concurrent tasks', 'Concurrent task architecture',
+              'Active tasks have bold borders; passive objects run in the task that calls them. Every message is synchronous with a reply (DD-17).', 1500, 730)
+    for name, x, w in [('«node» Browser client', 24, 360), ('«node» Application server', 560, 440), ('«node» Database server', 1100, 376)]:
+        p.vertex(name, x, 112, w, 596, 'dashed=1;fillColor=none;', kind='package',
+                 meta={'name': name.split('» ')[1], 'stereotype': 'node'})
+
+    def task(*args, **kwargs):
+        box(*args, **kwargs)
+        args[0].items[-1]['style'] += 'strokeWidth=3;'
+
+    for cid, name, role, work, y in [
+            ('a1', 'ResultsManagerSession', 'A1', 'Setup, entries, publication and lookup.', 152),
+            ('a2', 'ScorerSession', 'A2', 'Draft and submit assigned cards.', 340),
+            ('a3', 'JudgeSession', 'A3', 'Verification, rankings, matches, corrections.', 528)]:
+        task(p, cid, '«user interaction» «multiple-instance task»', name,
+             [f'One instance per signed-in {role}.', work, 'Sends a command and waits for the reply.'], 44, y, 320, 160)
+    task(p, 'rh', '«demand driven» «multiple-instance task»', 'RequestHandler',
+         ['One instance per request in progress,', 'from a bounded worker pool.', 'Checks session and role, then runs the command', 'in one transaction (DD-02).'], 580, 152, 400, 196)
+    box(p, 'passive', '«passive objects»', 'Clustered in the request task',
+        ['CommandGateway, coordinators, lifecycle controls,', 'policies, file adapters and repositories.', 'Control state is read from the database.'], 600, 400, 360, 140)
+    box(p, 'pool', '«passive» «resource monitor»', 'ConnectionPool', ['Lends one connection per request.'], 600, 592, 360, 96)
+    task(p, 'pg', '«demand driven» «multiple-instance task»', 'PostgreSQL backend',
+         ['One process per pooled connection.', 'Row locks serialize writers on one', 'card (DD-03) or one event (DD-06, DD-21).'], 1120, 152, 336, 196, BLUE)
+    box(p, 'db', '«data store»', 'ARS database', ['Domain, ranking and audit tables.', 'Readers see committed data.'], 1120, 400, 336, 140, GOLD)
+    task(p, 'wal', '«event driven» «task»', 'WAL archiver', ['PostgreSQL process; copies each', 'completed WAL segment (DD-20).'], 1120, 592, 336, 96, BLUE)
+    for src, y in (('a1', .2), ('a2', .5), ('a3', .8)):
+        link(p, src, 'rh', 'HTTPS request / reply', ('R', (0, y)))
+    link(p, 'rh', 'pg', 'SQL / rows')
+    link(p, 'rh', 'passive', 'executes', ('B', 'T'), kind='use')
+    link(p, 'passive', 'pool', 'acquire / release', ('B', 'T'))
+    link(p, 'pg', 'db', 'lock, read, write', ('B', 'T'), kind='use')
+    link(p, 'wal', 'db', 'read WAL', ('T', 'B'), kind='use')
     return p
 
 
@@ -397,7 +433,7 @@ def schema():
                           ('correction','arrow'), ('ranking_entry','ranking'), ('ranking_entry_card','ranking_entry')]:
         link(p, child, parent, 'FK', ('T', 'B'), 'fk')
     link(p, 'ranking', 'ranking', 'FK', ((1, .25), (1, .75)), 'fk', [(2030, 171), (2030, 304)])
-    text(p, 'A card lock protects entry and verification. An event lock serializes correction and publication. Read PDF and CSV from frozen ranking data, not live scorecards.', 24, 1612, 1920, 40)
+    text(p, 'A card lock protects entry and verification. An event lock serializes correction, publication and the ranking and match commands. Read PDF and CSV from frozen ranking data, not live scorecards.', 24, 1612, 1920, 40)
     return p
 
 
@@ -405,6 +441,7 @@ def build():
     class_pages = [entities(), controls(), boundaries()]
     return [(OUT / 'preliminary-architecture', [subsystem()]),
             (OUT / 'improved-architecture', [improved()]),
+            (OUT / 'task-architecture', [tasks()]),
             (OUT / 'design-classes', class_pages),
             (OUT / 'packages', [packages(class_pages)]),
             (OUT / 'components', [components()]),

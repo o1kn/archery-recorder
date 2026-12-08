@@ -58,6 +58,7 @@ Figure 2. Preliminary architecture derived from shared participants. [Open image
 | DD-18 | MatchControl calls the abstract MatchScoringPolicy; SetSystemPolicy and CumulativeScorePolicy implement it (Strategy pattern). The policy is chosen by division and event type. | One method in MatchControl with a branch per scoring method. | F-11 and F-12 differ in end count and in how the winner is decided. Separate classes can each be tested against one formula, and a rule change does not touch the match lifecycle in MatchControl. |
 | DD-19 | Coordinators use files through IEntryFile and IExport (adapters) and read published rankings through IRankingRepository, which offers published queries only. | Coordinators parse CSV and query ranking tables directly. | The committee supplies the entry format and may change it; only the reader class then changes. Lookup cannot reach an unpublished version by mistake, which supports DD-07. |
 | DD-20 | During an outage, scoring continues on the paper scorecards kept under [BR-13](02-software-requirements.md#33-business-rules); after recovery A2 reopens each card by number and types the missing values. PostgreSQL archives its write-ahead log continuously. | A second application server with database replication; or browsers that store scores offline and synchronize later. | A regional event runs for one or two days with one results office. Paper is already the record of score, so an outage delays results but loses no score. Failover would add a node to operate, and offline copies would break DD-16. WAL archiving restores every committed transaction. |
+| DD-21 | RankingControl and MatchControl writes lock the event row, as correction and publication do. The lock is taken before the command reads its inputs, and the inputs are rechecked under it. | Lock only the ranking or match row; or take no lock. | Found by the [concurrent task analysis](#concurrent-tasks) and exercised by S10. Without the lock, a ranking finalized while a correction commits could become Official from a value the correction replaced, and two judges finalizing one match could both read ReadyToFinalize. A ranking or match row lock would not stop a correction changing the cards they read. These writes run a few times per round and never take a card lock, so they do not queue Scorer submissions; their effect on NFR-02 is still to be confirmed by the NFR-02 test (DD-17). |
 
 | Analysis artifact | Design transformation | Result |
 |---|---|---|
@@ -74,6 +75,7 @@ The preliminary architecture (Figure 2) was evaluated against quality-attribute 
 |---|---|---|---|
 | Correctness | Concurrent writes to one card | S1 | H, H |
 | Correctness | Publication after the sources change | S3 | H, H |
+| Correctness | Correction concurrent with finalization | S10 | H, M |
 | Security | Requests that bypass the screens | S2 | H, M |
 | Reliability | Failure during publication | S4 | H, M |
 | Availability | Server outage during an end | S5 | H, M |
@@ -90,19 +92,21 @@ The preliminary architecture (Figure 2) was evaluated against quality-attribute 
 | S4. PDF rendering or the publication transaction fails ([NFR-08](02-software-requirements.md#35-non-functional-requirements)). | A reader must not see a partial publication. | Render before commit. Roll back the snapshot, timestamp and audit row together; the prior published version remains available. |
 | S5. The application server or the venue network fails during a qualification end. | Scorers cannot reach ARS, but shooting must continue. | Paper scorecards kept under [BR-13](02-software-requirements.md#33-business-rules) remain the record of score. No score depends on the server being up (DD-20). |
 | S6. Service returns after S5. | Some cards are Draft, some Submitted, and some replies were lost; a retry must not duplicate a submission. | A2 reopens each card by number in [UC-04](02-software-requirements.md#uc-04-enter-scorecard); its status and revision show what was committed ([NFR-09](02-software-requirements.md#35-non-functional-requirements)). Missing values are typed from paper. A card kept only on two paper copies is verified under [F-06](03-analysis-model.md#algorithm-specifications). Continuous WAL archiving restores the database to its last commit (DD-20). |
-| S7. 300 valid submissions arrive in the minutes after an end ([NFR-02](02-software-requirements.md#35-non-functional-requirements)). | p95 must stay within 2 seconds; one shared lock would queue every Scorer. | A submission locks only its own card row (DD-03). Only correction and publication take the event lock (DD-06), and both are rare. The NFR-02 test has not been run yet (DD-17). |
+| S7. 300 valid submissions arrive in the minutes after an end ([NFR-02](02-software-requirements.md#35-non-functional-requirements)). | p95 must stay within 2 seconds; one shared lock would queue every Scorer. | A submission locks only its own card row (DD-03) and runs in its own request task (Figure 4). Only correction, publication and the ranking and match commands of A3 take the event lock (DD-06, DD-21), and each runs a few times per round. The NFR-02 test has not been run yet (DD-17). |
 | S8. World Archery changes a match scoring or shoot-off rule. | A rule repeated in several controls would need several edits. | Change one MatchScoringPolicy strategy (DD-18) or ShootOffComparator (DD-11). RankingCalculator alone holds the [F-07](03-analysis-model.md#algorithm-specifications)–09 key. Lifecycle controls and screens stay unchanged. |
 | S9. The committee changes the entry file format. | Parsing spread across coordinators would need several edits. | Only EntryFileReader behind IEntryFile changes (DD-19). |
+| S10. A3 finalizes a Qualification ranking or a match while another judge applies a [UC-08](02-software-requirements.md#uc-08-correct-verified-score) correction to a card it counts. | Whichever commits second must not act on what the first replaced. | Both take the event lock before reading (DD-21), so one waits for the other. If finalization commits first, the correction sees an Official ranking and starts the next version, or flags the finalized match for review. If the correction commits first, finalization reads the corrected card: a ranking whose inputs changed is rejected until it is recomputed; a match is decided from the corrected scores. |
 
 A sensitivity point is a design property that one quality attribute depends on. A tradeoff point is a property that helps one attribute and hurts another.
 
 | Point | Kind | Attributes and scenarios | Effect |
 |---|---|---|---|
-| Scope of the lock a write takes: card row or event row | Sensitivity, tradeoff | Correctness (S1, S3), performance (S7) | A wider lock rejects more stale writes but queues more requests. Locking the card for scoring and the event only for correction and publication keeps both. |
+| Scope of the lock a write takes: card row or event row | Sensitivity, tradeoff | Correctness (S1, S3), performance (S7) | A wider lock rejects more stale writes but queues more requests. Locking the card for scoring and the event only for the rare A1 and A3 commands keeps both. |
 | One application server and one database node | Sensitivity | Availability (S5, S6), correctness (S1) | A single node is a single point of failure. Paper scorecards cover the outage instead of a second write copy. |
 | One authoritative copy with synchronous replies (DD-16, DD-17) | Tradeoff | Correctness, auditability (S1, S4) versus availability (S5) | Offline clients would keep working during an outage, but two copies of one card could disagree. ARS keeps one copy and relies on paper. |
 | Rendering the PDF before taking the event lock | Tradeoff | Performance of publication versus freshness (S3, S4) | The lock is held only for the recheck and commit. If the sources change after rendering, the recheck rejects the preview and the PDF is discarded. |
 | Pessimistic card lock with revision check | Tradeoff | Correctness (S1) versus usability ([NFR-09](02-software-requirements.md#35-non-functional-requirements)) | The second writer is rejected and must reload, rather than having values merged silently. |
+| Number of request task instances and pooled database connections | Sensitivity | Performance (S7) | Too few instances queue submissions behind each other; more instances than connections leave instances waiting on the pool. Both are sized together and checked by the NFR-02 test. |
 
 The chosen style was compared with two alternatives against the same scenarios.
 
@@ -115,6 +119,38 @@ The chosen style was compared with two alternatives against the same scenarios.
 ![Improved architecture with guarded writes and atomic release](../diagrams/design/improved-architecture.png)
 
 Figure 3. Improved architecture: the subsystems of Figure 2 with the checks found by the evaluation and the lock and audit constraints as notes. [Open image](../diagrams/design/improved-architecture.png).
+
+### Concurrent tasks
+
+COMET structures the improved architecture into concurrent tasks. A task is an active object with its own thread of control; every other object is passive and runs in the task that calls it. Each candidate below was tested against Gomaa's task structuring criteria: I/O tasks, internal tasks (periodic, demand driven, control, user interaction) and task clustering.
+
+![Concurrent task architecture](../diagrams/design/task-architecture.png)
+
+Figure 4. Concurrent tasks on the three nodes, their messages and the shared data. [Open image](../diagrams/design/task-architecture.png).
+
+| Candidate | Criterion | Result | Reason |
+|---|---|---|---|
+| Each operator's screens | User interaction task, event driven by operator input | ResultsManagerSession, ScorerSession, JudgeSession: one instance per signed-in user | Operators work independently and at the same time; each user's actions are sequential. ScorerSession has the most instances, at the end of each end (S7). |
+| Handling an HTTPS request | Demand driven task, multiple instances | RequestHandler: one instance per request in progress, from a bounded worker pool | Requests from different operators depend on each other only through shared data. A single task would queue 300 submissions one behind another (NFR-02). |
+| CommandGateway, coordinators, policies, repositories | Sequential clustering | Passive objects in the request task | Each runs only when the previous one calls it, and the caller waits for the result. Separate tasks would add handovers and no parallelism. |
+| ScorecardControl, RankingControl, MatchControl | Control task: rejected | Passive objects in the request task | Each card, ranking and match has its own state, stored in the database. A control task would keep that state in server memory, outside the transaction. The row lock gives the same one-event-at-a-time order per object (DD-03, DD-21). |
+| EntryFileReader, ResultExportWriter | Demand driven I/O, clustered | Passive objects in the request task | Files are read or written only when A1 uploads or downloads; no device sends input on its own. |
+| Publication and ranking calculation | Separate task fed by a queue: rejected | Run in the request task | A1 needs the published version in the reply (DD-17). |
+| Worklist refresh | Periodic task: rejected | None | Lists are queried when opened or reloaded (DD-05); NFR-03 measures reloads. |
+| Database access | Demand driven task, multiple instances | PostgreSQL backend: one process per pooled connection | Provided by PostgreSQL, not written in ARS. |
+| WAL archiving | Event driven task | PostgreSQL archiver | Runs on each completed WAL segment, with no ARS request (DD-20). |
+
+All messages between tasks are synchronous with a reply (DD-17). A session task sends one HTTPS request and waits; a lost reply is resolved by reopening the card (S6). A request task sends SQL over one pooled connection and opens one transaction per write command. Request task instances never message each other: they share data only through the database, so the server holds no in-memory state that needs a lock.
+
+| Shared data | Concurrent writers | Mutual exclusion |
+|---|---|---|
+| One scorecard row | ScorerSession (save draft, submit); JudgeSession (verify, return, hold, release, decided value) | Card lock and revision check (DD-03). |
+| Event row, with its rankings, matches and published versions | JudgeSession (ranking, match, correction); ResultsManagerSession (publication) | Event lock (DD-06, DD-21). |
+| `audit_entry` | Every write | Insert-only, in the writer's transaction (DD-04); no lock. |
+| Published ranking versions | None; LookupCoordinator only reads | Frozen at publication; readers see committed data. |
+| Connection pool | Every RequestHandler instance | Pool monitor; a request waits while every connection is lent. |
+
+The analysis found one gap in the evaluated design. Correction and publication took the event lock, but the A3 ranking and match commands took none, although they read cards that a correction changes and write the rows that publication rechecks. DD-21 extends the event lock to them; S10 checks both commit orders.
 
 ## 4. Architecture views
 
@@ -132,47 +168,47 @@ The browser uses separate interfaces for sessions, commands and published rankin
 
 ![Logical component dependencies](../diagrams/design/components.png)
 
-Figure 4. Logical component dependencies. [Open image](../diagrams/design/components.png).
+Figure 5. Logical component dependencies. [Open image](../diagrams/design/components.png).
 
 ![Logical packages and their member classes](../diagrams/design/packages.png)
 
-Figure 5. Package diagram for the ARS system. [Open image](../diagrams/design/packages.png).
+Figure 6. Package diagram for the ARS system. [Open image](../diagrams/design/packages.png).
 
 ![Domain entities](../diagrams/design/design-classes-p1.png)
 
-Figure 6. Domain entities. [Open image](../diagrams/design/design-classes-p1.png).
+Figure 7. Domain entities. [Open image](../diagrams/design/design-classes-p1.png).
 
 ![Controls and calculation policies](../diagrams/design/design-classes-p2.png)
 
-Figure 7. Controls and calculation policies. [Open image](../diagrams/design/design-classes-p2.png).
+Figure 8. Controls and calculation policies. [Open image](../diagrams/design/design-classes-p2.png).
 
 ![Boundaries and interfaces](../diagrams/design/design-classes-p3.png)
 
-Figure 8. Boundaries and interfaces. [Open image](../diagrams/design/design-classes-p3.png).
+Figure 9. Boundaries and interfaces. [Open image](../diagrams/design/design-classes-p3.png).
 
 ### Dynamic view
 
-Figures 9 and 10 refine two analysis interactions to design level: real design classes and operations, the repositories that issue SQL, and the transaction boundary. Figure 9 shows the card lock and revision check of [UC-04](02-software-requirements.md#uc-04-enter-scorecard) (DD-03, DD-04). Figure 10 shows [UC-09](02-software-requirements.md#uc-09-publish-official-results): the PDF is rendered first, then the event lock, the recheck of the preview's sources, the save and the audit row commit together (DD-06). The [UC-09 publication interaction](03-analysis-model.md#uc-09-publish-official-results) gives the same flow at analysis level.
+Figures 10 and 11 refine two analysis interactions to design level: real design classes and operations, the repositories that issue SQL, and the transaction boundary. Figure 10 shows the card lock and revision check of [UC-04](02-software-requirements.md#uc-04-enter-scorecard) (DD-03, DD-04). Figure 11 shows [UC-09](02-software-requirements.md#uc-09-publish-official-results): the PDF is rendered first, then the event lock, the recheck of the preview's sources, the save and the audit row commit together (DD-06). The [UC-09 publication interaction](03-analysis-model.md#uc-09-publish-official-results) gives the same flow at analysis level.
 
 ![UC-04 submit scorecard at design level](../diagrams/design/design-sequence-uc04-submit.png)
 
-Figure 9. Design sequence for submitting a scorecard: card lock, revision check and audit in one transaction. [Open image](../diagrams/design/design-sequence-uc04-submit.png).
+Figure 10. Design sequence for submitting a scorecard: card lock, revision check and audit in one transaction. [Open image](../diagrams/design/design-sequence-uc04-submit.png).
 
 ![UC-09 publish results at design level](../diagrams/design/design-sequence-uc09-publish.png)
 
-Figure 10. Design sequence for publishing results: PDF first, then event lock, recheck, save and audit in one transaction. [Open image](../diagrams/design/design-sequence-uc09-publish.png).
+Figure 11. Design sequence for publishing results: PDF first, then event lock, recheck, save and audit in one transaction. [Open image](../diagrams/design/design-sequence-uc09-publish.png).
 
 ### Deployment view
 
-Figure 11 places the browser, application server and database server. Only the application server reaches the database.
+Figure 12 places the browser, application server and database server. Only the application server reaches the database. Figure 4 shows the tasks that run on each node.
 
 ![Browser, application server and database server](../diagrams/design/deployment.png)
 
-Figure 11. Browser, application server and database server. [Open image](../diagrams/design/deployment.png).
+Figure 12. Browser, application server and database server. [Open image](../diagrams/design/deployment.png).
 
 ## 5. Detailed class specifications
 
-Figures 6–8 give full signatures. Operations take identifiers (`EventId`, `EntryId`, `MatchId`, `CardId`, `RoundId`), versioned references (`CardRef`, `RankingRef`) or value objects (`CardValues`, `ShootOffSide`); none passes or returns a domain entity, so a caller cannot change an entity outside its control.
+Figures 7–9 give full signatures. Operations take identifiers (`EventId`, `EntryId`, `MatchId`, `CardId`, `RoundId`), versioned references (`CardRef`, `RankingRef`) or value objects (`CardValues`, `ShootOffSide`); none passes or returns a domain entity, so a caller cannot change an entity outside its control.
 
 ### Use-case coordinators
 
@@ -187,7 +223,7 @@ Figures 6–8 give full signatures. Operations take identifiers (`EventId`, `Ent
 
 ### Lifecycle controls
 
-ScorecardControl checks role and card assignment. Each write compares `expectedVersion` with the stored revision under the card lock. Reassignment does not change the identity of the scorer who submitted the card.
+ScorecardControl checks role and card assignment. Each write compares `expectedVersion` with the stored revision under the card lock. Reassignment does not change the identity of the scorer who submitted the card. RankingControl and MatchControl writes run under the event lock (DD-21).
 
 #### ScorecardControl
 
@@ -277,11 +313,11 @@ Each interface is a stateless contract implemented by the provider listed.
 
 ## 6. Database design
 
-Figure 12 maps the fourteen domain classes to tables. Two link tables represent team membership and counted scorecards. A separate audit table records committed changes.
+Figure 13 maps the fourteen domain classes to tables. Two link tables represent team membership and counted scorecards. A separate audit table records committed changes.
 
 ![Selected PostgreSQL tables, keys and constraints](../diagrams/design/database-schema.png)
 
-Figure 12. Selected PostgreSQL tables, keys and constraints. [Open image](../diagrams/design/database-schema.png).
+Figure 13. Selected PostgreSQL tables, keys and constraints. [Open image](../diagrams/design/database-schema.png).
 
 | Tables | Keys and integrity boundary |
 |---|---|
@@ -298,12 +334,12 @@ SQL statements quote reserved identifiers such as `"user"` and `"end"`. The card
 
 ## 7. PIM and PSM grouping
 
-A PIM describes behavior or logical structure without a runtime. A PSM binds the design to protocols, nodes or a database. The server framework and programming language have not been chosen; the PSM below fixes only what the design already depends on: HTTPS with JSON requests, the three nodes of Figure 11, and PostgreSQL 16 (Figure 12).
+A PIM describes behavior or logical structure without a runtime. A PSM binds the design to protocols, nodes or a database. The server framework and programming language have not been chosen; the PSM below fixes only what the design already depends on: HTTPS with JSON requests, the three nodes of Figure 12, and PostgreSQL 16 (Figure 13).
 
 | Group | Contents |
 |---|---|
 | PIM | Ten use cases and the business process; actor boundaries, fourteen domain classes, interaction diagrams and the three lifecycle controls; integrated communication, architecture, components, packages and design classes. |
-| PSM | The browser, application server and database nodes; HTTPS and SQL paths; REST endpoints; PostgreSQL tables, keys, revision checks and transaction locks; the design-level sequences (Figures 9 and 10). |
+| PSM | The browser, application server and database nodes; HTTPS and SQL paths; REST endpoints; PostgreSQL tables, keys, revision checks and transaction locks; the design-level sequences (Figures 10 and 11). |
 
 Each PIM element maps to a platform mechanism that any server framework must provide. The mapping to framework classes will be added when the team chooses one.
 
@@ -311,10 +347,10 @@ Each PIM element maps to a platform mechanism that any server framework must pro
 |---|---|---|
 | Boundary class (ScoreEntryUI, PublicationUI, …) | Browser page calling the REST endpoints below | Requests and responses carry identifiers and values, never stored records. |
 | ICommand, CommandGateway | One HTTPS endpoint per command, behind session authentication | The server checks the role and card assignment on every request (DD-02). |
-| Coordinator and state dependent control | Server code that opens one database transaction per write command (UnitOfWork in Figures 9 and 10) | Publication renders the PDF before the transaction, then runs the locked recheck inside it (DD-06). |
+| Coordinator and state dependent control | Server code that opens one database transaction per write command (UnitOfWork in Figures 10 and 11) | Publication renders the PDF before the transaction, then runs the locked recheck inside it (DD-06). |
 | Algorithm and business-logic classes | Stateless server code | MatchScoringPolicy strategies are selected by division and event type (DD-18). |
-| Entity class | PostgreSQL table of Figure 12 | The `revision` column is compared with `expectedVersion` from the `If-Match` header. |
-| Card lock, event lock | `SELECT … FOR UPDATE` on the `scorecard` or `event` row | Held until commit or rollback (DD-03, DD-06). |
+| Entity class | PostgreSQL table of Figure 13 | The `revision` column is compared with `expectedVersion` from the `If-Match` header. |
+| Card lock, event lock | `SELECT … FOR UPDATE` on the `scorecard` or `event` row | Held until commit or rollback. The event lock covers correction, publication and the ranking and match commands (DD-03, DD-06, DD-21). |
 | AuditEntry | `INSERT INTO audit_entry` inside the caller's transaction | An audit row cannot commit without its change (DD-04). |
 | IEntryFile, IExport | CSV reader and PDF/CSV writer modules | Replaceable without touching coordinators (DD-19). |
 | IRankingRepository | Queries filtered on `published_at IS NOT NULL` | Lookup cannot reach an unpublished version (DD-07). |
