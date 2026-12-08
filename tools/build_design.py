@@ -112,9 +112,9 @@ def entities():
     p = sheet('1 · Entity design', 'Design classes  /  Domain and audit',
               'Fourteen domain classes and one design-only audit record. Selected associations are shown; the analysis class diagram gives the complete graph.', 1760, 1370)
     rows = [
-        [('Tournament', 'covers(date): Boolean'), ('Event', 'open(): void'), ('Round', 'isMatchPlay(): Boolean'), ('Match', 'finalize(winner, outcome): void')],
-        [('MemberAssociation', 'identifies(code): Boolean'), ('Athlete', 'matches(number): Boolean'), ('Entry', 'replaceMember(old, new): void'), ('Scorecard', 'verify(judge): void')],
-        [('User', 'hasRole(role): Boolean'), ('Correction', 'apply(arrow): void'), ('Arrow', 'scoredValue(): Integer'), ('End', 'sumArrows(): Integer')],
+        [('Tournament', 'covers(date: Date): Boolean'), ('Event', 'open(): void'), ('Round', 'isMatchPlay(): Boolean'), ('Match', 'finalize(winner: EntryId, outcome: Outcome): void')],
+        [('MemberAssociation', 'identifies(code: String): Boolean'), ('Athlete', 'matches(number: String): Boolean'), ('Entry', 'replaceMember(old: AthleteId, new: AthleteId): void'), ('Scorecard', 'verify(judge: UserId): void')],
+        [('User', 'hasRole(role: Role): Boolean'), ('Correction', 'apply(arrow: ArrowNo): void'), ('Arrow', 'scoredValue(): Integer'), ('End', 'sumArrows(): Integer')],
         [('AuditEntry', 'changes(): ChangeSet'), ('Ranking', 'makeOfficial(): void'), ('RankingEntry', 'isRanked(): Boolean')],
     ]
     positions = {}
@@ -152,7 +152,7 @@ def controls():
         ('EntryCoordinator', 'UC-02', ['checkEntries(rows: Row[*]): EntryCheck', 'saveEntries(rows: ConfirmedRow[*]): EntryId[*]', 'substitute(team, member, replacement, noticeTime): Receipt'], 'EntryValidator', 'business logic', ['validate(rows: Row[*], event: EventId): EntryCheck', 'checkSubstitution(team, replacement, noticeTime): Issues']),
         ('ScorecardSetupCoordinator', 'UC-03', ['createCards(round: RoundId, assignments: Assignment[*]): CardId[*]'], 'AssignmentValidator', 'business logic', ['check(round: RoundId, proposed: Assignment[*]): Issues']),
         ('CorrectionCoordinator', 'UC-08', ['preview(change: ArrowChange): Impact', 'apply(change: ArrowChange, impact: Impact): Receipt'], 'ImpactAnalyzer', 'algorithm', ['analyze(change: ArrowChange): Impact']),
-        ('PublicationCoordinator', 'UC-09', ['preview(event: EventId, kind: RankingKind): Preview', 'publish(approved: Preview): RankingRef'], 'FinalRankingCalculator', 'algorithm', ['compile(qualification: RankingRef, matches: Match[*]): RankingEntry[*]']),
+        ('PublicationCoordinator', 'UC-09', ['preview(event: EventId, kind: RankingKind): Preview', 'publish(approved: Preview): RankingRef'], 'FinalRankingCalculator', 'algorithm', ['compile(qualification: RankingRef, matches: MatchId[*]): RankingRow[*]']),
         ('LookupCoordinator', 'UC-10', ['find(criteria: LookupCriteria): RankingRef[*]', 'detail(version: RankingRef): RankingView', 'export(version: RankingRef, format: Format): FileRef'], 'IRankingRepository', 'interface', ['findPublished(criteria: LookupCriteria): RankingRef[*]', 'readPublished(version: RankingRef): RankingView'])]
     for i, (n, uc, ops, peer, tag, other_ops) in enumerate(rows):
         y = 145 + 207*i
@@ -170,24 +170,25 @@ def controls():
     c('AuthorizationPolicy', 'business logic', 3, 145, 86, [], ['mayVerify(user: UserId, card: CardRef): Boolean'])
     c('ScoreCalculator', 'algorithm', 3, 250, 110, [], ['calculate(values: CardValues): Totals', 'reconcile(card: CardRef, paper: PaperFigures): Totals'])
     c('RankingControl', 'state dependent control', 2, 500, 235, ['state: RankingState'],
-      ['compute(event: EventId, entries: Entry[*]): RankingRef', 'finalize(ranking: RankingRef, inputs: SourceVersions): RankingRef',
+      ['compute(event: EventId, entries: EntryId[*]): RankingRef', 'finalize(ranking: RankingRef, inputs: SourceVersions): RankingRef',
        'recordCutoff(ranking: RankingRef, sides: ShootOffSide[2..*]): ShootOffOrder', 'nextVersion(ranking: RankingRef): RankingRef'], trace='A3 · UC-06, UC-08')
-    c('RankingCalculator', 'algorithm', 3, 480, 112, [], ['rank(cards: CardRef[*], entries: Entry[*], round: Round): RankingEntry[*]'])
-    c('SeedCalculator', 'algorithm', 3, 622, 102, [], ['seed(entries: Entry[*], cards: CardRef[*]): Seed[*]'])
+    c('RankingCalculator', 'algorithm', 3, 480, 112, [], ['rank(cards: CardRef[*], entries: EntryId[*], round: RoundId): RankingRow[*]'])
+    c('SeedCalculator', 'algorithm', 3, 622, 102, [], ['seed(entries: EntryId[*], cards: CardRef[*]): Seed[*]'])
     c('ShootOffComparator', 'algorithm', 3, 770, 115, [], ['compare(sides: ShootOffSide[2..*]): ShootOffOrder'], trace='F-13 · UC-06, UC-07')
     c('MatchControl', 'state dependent control', 2, 914, 220, ['state: MatchState'],
       ['open(id: MatchId): MatchView', 'recordTieEnds(id: MatchId, sides: ShootOffSide[2]): Outcome',
-       'recordForfeit(id: MatchId, winner: Entry): void', 'finalize(id: MatchId): Match'], trace='A3 · UC-07')
-    decide = ['decide(a: Scorecard, b: Scorecard): Outcome']
+       'recordForfeit(id: MatchId, winner: EntryId): Outcome', 'finalize(id: MatchId): Outcome'], trace='A3 · UC-07')
+    decide = ['decide(a: CardRef, b: CardRef): Outcome']
     c('MatchScoringPolicy', 'abstract algorithm', 3, 950, 130, [], decide, True)
     classifier(p, 'SetSystemPolicy', 'algorithm', [], decide, 1445, 1175, 255, 100, BLUE)
     classifier(p, 'CumulativeScorePolicy', 'algorithm', [], decide, 1730, 1175, 270, 100, BLUE)
     for src, dst, exit_y in [('ScorecardControl', 'AuthorizationPolicy', .18), ('ScorecardControl', 'ScoreCalculator', .55),
                              ('RankingControl', 'RankingCalculator', .26), ('RankingControl', 'SeedCalculator', .78)]:
         link(p, src, dst, ports=((1, exit_y), 'L'), kind='use')
-    link(p, 'RankingControl', 'ShootOffComparator', 'F-09', ports=((1, .94), (0, .27)), kind='use')
-    link(p, 'MatchControl', 'ShootOffComparator', 'F-11/F-12', ports=((1, .12), (0, .73)), kind='use')
-    link(p, 'MatchControl', 'MatchScoringPolicy', ports=((1, .55), 'L'), kind='use')
+    link(p, 'RankingControl', 'ShootOffComparator', 'F-09 cutoff tie → F-13', ports=((1, .94), (0, .27)), kind='use')
+    link(p, 'MatchControl', 'ShootOffComparator', 'F-13 match tie', ports=((1, .12), (0, .73)), kind='use')
+    link(p, 'MatchControl', 'MatchScoringPolicy', 'F-11 / F-12', ports=((1, .55), 'L'), kind='use')
+    text(p, '<b>Types:</b> operations take identifiers (EventId, EntryId, MatchId, CardId, RoundId), versioned references (CardRef, RankingRef) or value objects; none passes or returns a domain entity.', 24, 1305, 1940, 36)
     for sub, target in [('SetSystemPolicy', .25), ('CumulativeScorePolicy', .78)]:
         link(p, sub, 'MatchScoringPolicy', ports=('T', (target, 1)), kind='general')
     text(p, '<b>Verification:</b> Judge role; verifier must differ from the recorded enterer. F-05 reconciles electronic and paper records; F-06 uses both signed paper scorecards.', 24, 1345, 1940, 36)
@@ -207,10 +208,10 @@ def boundaries():
         ('ScorecardSetupUI', 'A1 · UC-03', 'create(plan: AssignmentPlan): CardId[*]', 'ICommand'),
         ('PublicationUI', 'A1 · UC-09', 'approve(preview: Preview): RankingRef', 'ICommand'),
         ('LookupUI', 'A1 · UC-10', 'detail(version: RankingRef): RankingView', 'IRankingRead'),
-        ('ScoreEntryUI', 'A2 · UC-04', 'submit(card, values, expectedVersion): CardRef', 'ICommand'),
+        ('ScoreEntryUI', 'A2 · UC-04', 'submit(card: CardId, values: CardValues, expectedVersion: Integer): CardRef', 'ICommand'),
         ('VerificationUI', 'A3 · UC-05', 'verify(card: CardId, expectedVersion: Integer): CardRef', 'ICommand'),
         ('RankingUI', 'A3 · UC-06', 'finalize(ranking: RankingRef): RankingRef', 'ICommand'),
-        ('MatchResultUI', 'A3 · UC-07', 'finalize(id: MatchId): Match', 'ICommand'),
+        ('MatchResultUI', 'A3 · UC-07', 'finalize(id: MatchId): Outcome', 'ICommand'),
         ('CorrectionUI', 'A3 · UC-08', 'preview(change: ArrowChange): Impact', 'ICommand'),
         ('LoginUI', 'A1, A2, A3', 'login(credentials: Credentials): SessionRef', 'ISession')]
     for i, (n, actor, op, port) in enumerate(uis):
@@ -233,43 +234,31 @@ def boundaries():
 
 def improved():
     p = sheet('Evaluated design', 'Improved architecture',
-              'The server checks the role on each request. Publication rechecks the approved preview under the event lock.', 1260, 760)
-
-    def frame(cid, title, x, y, w, h):
-        p.vertex('', x, y, w, h, 'rounded=0;dashed=1;fillColor=none;', cid=cid,
-                 kind='frame', meta={'name': title})
-        text(p, title, x+12, y+4, w-24, 30, 14, bold=True)
-
-    frame('server', 'Application server', 16, 88, 1228, 648)
-    frame('txn', 'Transaction boundary · one write command', 630, 128, 588, 580)
-    box(p, 'gate', '«application service»', 'Request handling',
-        ['Authenticate and check role. For Scorer writes, check the card assignment. Judges and Managers need no event assignment.'],
-        36, 174, 218, 166)
-    box(p, 'card', '«control»', 'ScorecardControl',
-        ['For verification, the Judge must differ from the recorded enterer.'], 346, 174, 228, 122)
-    box(p, 'issue', '«coordinator»', 'PublicationCoordinator',
-        ['Require cutoff-resolved Official Qualification. For Final, require all contests Finalized and byes recorded; compile F-14 in memory. Show flags as information only.'], 346, 347, 228, 184)
-    box(p, 'lookup', '«coordinator»', 'LookupCoordinator',
-        ['A1 only. Read the selected published ranking version.'], 36, 398, 218, 122)
-    box(p, 'writer', '«file boundary»', 'ResultExportWriter',
-        ['Prepare the PDF from the preview before taking the event lock.'], 346, 559, 228, 106, BLUE)
-    box(p, 'cardlock', '«persistence»', 'Card lock',
-        ['Recheck role, card state and revision; Scorer assignment on entry, Judge independence on verification.'], 650, 174, 267, 147, GOLD)
-    box(p, 'scopelock', '«persistence»', 'Event lock',
-        ['Recheck pinned source versions and eligibility. For Final, insert the Official version with publishedAt. For Qualification, stamp its Official version. Freeze the snapshot and PDF in the same commit.'],
-        650, 347, 267, 215, GOLD)
-    box(p, 'audit', '«persistence»', 'AuditEntry',
-        ['Insert the actor, time, target and change before commit.'], 1002, 279, 181, 137, GOLD)
-    link(p, 'gate', 'card', kind='use')
-    link(p, 'gate', 'issue', ports=((1, .84), (0, .34)), kind='use')
-    link(p, 'gate', 'lookup', ports=('B', 'T'), kind='use')
-    link(p, 'issue', 'writer', ports=('B', 'T'), kind='use')
-    link(p, 'card', 'cardlock', kind='use')
-    link(p, 'issue', 'scopelock', kind='use')
-    link(p, 'cardlock', 'audit', ports=('R', (0, .22)), kind='use')
-    link(p, 'scopelock', 'audit', ports=('R', (0, .8)), kind='use')
-    text(p, 'Commit the change and audit row together. A failed check or write leaves both unchanged.',
-         650, 574, 455, 68)
+              'Same subsystems as the preliminary architecture; the evaluation adds the checks and constraints in bold and the notes below.', 1440, 790)
+    box(p, 'views', '«presentation»', 'Browser views', ['A1: setup, entries and publication', 'A2: assigned score entry', 'A3: verification and correction', '<b>Send expectedVersion with each write.</b>'], 24, 132, 320, 162)
+    box(p, 'app', '«application»', 'Request handling', ['Authenticate and check the role.', 'Scope Scorer writes to assigned cards.', '<b>Check the role on every request (BR-12).</b>'], 535, 132, 320, 162)
+    box(p, 'uc', '«application»', 'Use-case controls', ['Setup, scoring, verification and ranking', 'Correction, publication and lookup', '<b>State controls: Scorecard, Ranking, Match.</b>', '<b>One transaction per write command.</b>'], 1050, 132, 360, 162)
+    box(p, 'docs', '«file boundaries»', 'Entry and result files', ['EntryFileReader reads supplied entries.', 'ResultExportWriter produces PDF and CSV.', '<b>Render the PDF before taking the event lock.</b>'], 24, 400, 320, 152, BLUE)
+    box(p, 'store', '«persistence»', 'Domain records', ['Scorecards, corrections and audit history', 'Official and published ranking versions', '<b>revision column; published snapshots immutable.</b>'], 535, 400, 320, 152, GOLD)
+    box(p, 'policy', '«domain logic»', 'Calculation policies', ['Validate entries, rounds and assignments.', 'Calculate scores, seeds and final rankings.', '<b>Stateless; one strategy per scoring system.</b>'], 1050, 400, 360, 152)
+    link(p, 'views', 'app', 'command / query')
+    link(p, 'app', 'uc', 'dispatch')
+    link(p, 'uc', 'policy', 'evaluate', ('B', 'T'))
+    link(p, 'uc', 'store', 'read / write', ((.25, 1), 'T'), points=[(1140, 356), (695, 356)])
+    link(p, 'uc', 'docs', 'import / export', ((.1, 1), 'T'), points=[(1086, 326), (184, 326)])
+    notes = [
+        ('n_card', '{card lock}', 'Lock the scorecard row (SELECT … FOR UPDATE); reject when revision ≠ expectedVersion (DD-03).', 24, 'store', (.2, 1)),
+        ('n_event', '{event lock}', 'Correction and publication lock the event row and recheck the pinned source versions (DD-06).', 374, 'store', (.5, 1)),
+        ('n_audit', '{audit in same transaction}', 'Insert the AuditEntry before commit; a failed check or write leaves both unchanged (DD-04).', 724, 'store', (.8, 1)),
+        ('n_judge', '{verifier ≠ enterer}', 'The server refuses verification by the user who entered the card (DD-02, BR-12).', 1074, 'policy', 'B'),
+    ]
+    for cid, name, body, x, target, port in notes:
+        p.vertex(f'<b>{name}</b><br>{body}', x, 640, 330, 110,
+                 'shape=note;size=16;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=10;'
+                 f'fontSize=13;fillColor=#fffbe6;strokeColor={INK};{FONT}', cid=cid, kind='note', meta={'text': plain(f'{name} {body}')})
+        a = PORTS[port] if isinstance(port, str) else port
+        p.edge('', f'html=1;dashed=1;endArrow=none;strokeColor={INK};exitX=0.5;exitY=0;entryX={a[0]};entryY={a[1]};',
+               source=cid, target=target, kind='anchor', meta={'name': ''})
     return p
 
 

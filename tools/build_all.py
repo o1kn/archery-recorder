@@ -6,6 +6,7 @@ import xml.etree.ElementTree as ET
 sys.dont_write_bytecode = True
 import build_communication
 import build_design
+import build_design_sequences
 import build_models
 import build_process
 import build_sequences
@@ -16,7 +17,7 @@ from drawio_writer import write_drawio, export_png
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT/'diagrams/.generated'
 MODULES = (build_usecase, build_process, build_static, build_models,
-           build_sequences, build_communication, build_design)
+           build_sequences, build_communication, build_design, build_design_sequences)
 
 
 def prune(manifest, outputs):
