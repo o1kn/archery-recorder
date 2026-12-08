@@ -116,6 +116,8 @@ Each «algorithm» class in Figure 4 returns a value; the calling control stores
 
 The two views use the same message numbers. Messages are numbered with integers in time order. Gomaa adds a letter per scenario (A1, B1); each diagram here covers one use case and shows its alternatives as guarded operands, so the letter is not needed. Read the numbers in ascending order, skipping any operand whose guard is false. A loop repeats its numbered messages. For [UC-04](02-software-requirements.md#uc-04-enter-scorecard) and [UC-05](02-software-requirements.md#uc-05-verify-scorecard), each `ref` frame names the detail page to read next.
 
+A message between two software objects is written as an operation with its arguments and, where useful, its result, for example `submit(card, values, expectedVersion)` or `decide(cardA, cardB): Outcome`. The names match the operations of the design classes in the [architecture and detailed design](04-architecture-design.md#5-detailed-class-specifications). Messages from an actor describe what the user does.
+
 | Use case and discussion | Sequence drawing | Communication drawing |
 |---|---|---|
 | [UC-01 Configure event](#uc-01-configure-event) | [Sequence](../diagrams/analysis/sequence/UC-01-configure-event.png) | [Communication](../diagrams/analysis/communication/UC-01-configure-event.png) |

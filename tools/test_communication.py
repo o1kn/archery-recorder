@@ -36,7 +36,7 @@ class CommunicationTests(unittest.TestCase):
         pages = communication_pages('UC-04', *SEQ['UC-04'])
         page = pages[0]
         body = next(rest for _, _, ends, rest in messages('UC-04')
-                    if ends == ('ctl', 'ui') and 'Show return reason' in rest)
+                    if ends == ('ctl', 'ui') and 'returnReason' in rest)
         self.assertTrue(body.startswith(' [G3]:'))
         legend = next(item['meta']['text'] for item in page.items
                       if item['kind'] == 'note' and 'Guard key' in item['meta']['text'])
@@ -62,12 +62,12 @@ class CommunicationTests(unittest.TestCase):
 
     def test_tie_resolution_and_publication_follow_their_prerequisites(self):
         for uc, before, after in (
-            ('UC-06', 'Set Qualification Official', 'Enter cutoff shoot-off evidence'),
-            ('UC-06', 'compare(sides:', 'Apply determined cutoff places'),
+            ('UC-06', 'makeOfficial()', 'Enter cutoff shoot-off evidence'),
+            ('UC-06', 'compare(sides:', 'setCutoffPlace(order)'),
             ('UC-07', 'compare(sides:', 'Confirm winner'),
-            ('UC-09', 'Compile Final in memory', 'Render PDF from approved ranking'),
-            ('UC-09', 'Recheck match source versions', 'Atomically save compiled Official Final'),
-            ('UC-09', 'Recheck current Qualification version', 'Set publishedAt on the approved Official Qualification'),
+            ('UC-09', 'compile(qualification, matches)', 'write(snapshot, PDF)'),
+            ('UC-09', 'recheck(matchVersions)', 'saveOfficialFinal('),
+            ('UC-09', 'recheck(sourceVersions', 'setPublishedAt(now)'),
         ):
             with self.subTest(uc=uc):
                 labels = [(int(n), rest) for _, n, _, rest in messages(uc)]
