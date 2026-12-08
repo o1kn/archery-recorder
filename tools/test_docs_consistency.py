@@ -1,0 +1,82 @@
+"""Cross-checks of the Markdown documents: links, images, anchors and requirement identifiers."""
+from pathlib import Path
+import re
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+DOCS = sorted((ROOT / 'docs').rglob('*.md')) + [ROOT / 'README.md']
+LINK = re.compile(r'!?\[[^\]]*\]\(([^)\s]+)\)')
+FENCE = re.compile(r'^```.*?^```', re.M | re.S)
+IDENT = re.compile(r'\b(UC|BR|NFR|DD|F|IF)-\d{2}\b')
+
+
+def text(path):
+    return FENCE.sub('', path.read_text(encoding='utf-8'))
+
+
+def slug(heading):
+    """GitHub's anchor for a heading."""
+    heading = re.sub(r'[`*_]|\[([^\]]*)\]\([^)]*\)', r'\1', heading).strip().lower()
+    return re.sub(r'[^\w\- ]', '', heading).replace(' ', '-')
+
+
+def anchors(path):
+    seen, result = {}, set()
+    for heading in re.findall(r'^#{1,6} (.+)$', text(path), re.M):
+        base = slug(heading)
+        n = seen.get(base, 0)
+        seen[base] = n + 1
+        result.add(base if n == 0 else f'{base}-{n}')
+    return result
+
+
+class DocsConsistency(unittest.TestCase):
+    def test_links_and_images_resolve(self):
+        cache = {}
+        for doc in DOCS:
+            for target in LINK.findall(text(doc)):
+                if re.match(r'[a-z]+:', target):
+                    continue
+                file, _, anchor = target.partition('#')
+                dest = (doc.parent / file).resolve() if file else doc
+                with self.subTest(doc=doc.name, target=target):
+                    self.assertTrue(dest.exists(), f'missing {dest}')
+                    if anchor and dest.suffix == '.md':
+                        if dest not in cache:
+                            cache[dest] = anchors(dest)
+                        self.assertIn(anchor, cache[dest])
+
+    def test_every_figure_has_a_numbered_caption(self):
+        for doc in (ROOT / 'docs').glob('0*.md'):
+            lines = [l for l in text(doc).splitlines() if l.strip()]
+            for i, line in enumerate(lines):
+                if line.startswith('!['):
+                    with self.subTest(doc=doc.name, image=line):
+                        self.assertRegex(lines[i + 1] if i + 1 < len(lines) else '', r'^Figure \w+\. ')
+
+    def test_identifiers_are_defined(self):
+        defined = set()
+        for doc in DOCS:
+            body = text(doc)
+            defined |= set(m.group(0) for m in re.finditer(r'^\| \**((UC|BR|NFR|DD|F|IF)-\d{2})', body, re.M)
+                           for m in [IDENT.search(m.group(0))])
+            defined |= {m.group(0) for line in re.findall(r'^#{1,6} .*$', body, re.M) for m in [IDENT.search(line)] if m}
+            for line in re.findall(r'^.*\bretired\b.*$', body, re.M):
+                for a, b in re.findall(r'\b([A-Z]+-\d{2}) through ([A-Z]+-\d{2})', line):
+                    prefix = a.split('-')[0]
+                    defined |= {f'{prefix}-{n:02}' for n in range(int(a[-2:]), int(b[-2:]) + 1)}
+                defined |= {m.group(0) for m in IDENT.finditer(line)}
+        for doc in DOCS:
+            for ident in sorted({m.group(0) for m in IDENT.finditer(text(doc))}):
+                with self.subTest(doc=doc.name, ident=ident):
+                    self.assertIn(ident, defined)
+
+    def test_design_figures_are_numbered_in_order(self):
+        body = text(ROOT / 'docs' / '04-architecture-design.md')
+        numbers = [int(n) for n in re.findall(r'^Figure (\d+)[a-z]?\. ', body, re.M)]
+        self.assertEqual(sorted(set(numbers)), list(range(1, max(numbers) + 1)))
+        self.assertEqual(numbers, sorted(numbers))
+
+
+if __name__ == '__main__':
+    unittest.main()

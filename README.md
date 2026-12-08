@@ -21,15 +21,16 @@ docs/                     documents 00–04, brief/
 diagrams/
   requirements/           use case, business process
   analysis/               context, classes, sequence/, communication/, state/
-  design/                 architecture, design classes, components, deployment, database schema
-tools/                    Python diagram generators, draw.io exporter, tests
+  design/                 architecture, design classes, design sequences, components, deployment, database schema
+tools/                    Python diagram generators, draw.io exporter, RDS builder (build_rds, rds_markdown, rds_word), tests
+.github/workflows/        CI: runs the unit and document consistency tests
 ```
 
 ## Diagrams
 
 Each draw.io file has a PNG preview beside it; multi-page files get one PNG per page, named `-p1`, `-p2`, and so on. The generators in `tools/` are the source, a rebuild overwrites generated files, and only files listed in `diagrams/.generated` are deleted.
 
-Requirements: Python 3.9 or later and draw.io Desktop. Set `DRAWIO_EXE` if draw.io is not at `%LOCALAPPDATA%\Programs\draw.io\draw.io.exe`.
+All tools require Python 3.10 or later. Diagrams also need draw.io Desktop; set `DRAWIO_EXE` if draw.io is not at `%LOCALAPPDATA%\Programs\draw.io\draw.io.exe`. The tests need neither draw.io nor Word.
 
 ```
 python tools/build_all.py
@@ -38,7 +39,7 @@ python -m unittest discover -s tools
 
 ## RDS document
 
-`rds/G4-Archery-Recorder-RDS.docx` and `.pdf` are built from `docs/` into the course template (`rds/template-from-sample.docx`, not published; supply your own copy) with Microsoft Word on Windows and Python 3.10 or later (`pip install python-docx pywin32`). The public copy has no student IDs. To build the submission copy, add a gitignored `tools/members_local.py` with `IDS = {'Full name': 'student ID'}` and run with `ARS_PRIVATE=1`; output goes to `rds/private/`.
+`rds/G4-Archery-Recorder-RDS.docx` and `.pdf` are built from `docs/` into the course template (`rds/template-from-sample.docx`, not published; supply your own copy) with Microsoft Word on Windows (`pip install python-docx pywin32`). The public copy has no student IDs. To build the submission copy, add a gitignored `tools/members_local.py` with `IDS = {'Full name': 'student ID'}` and run with `ARS_PRIVATE=1`; output goes to `rds/private/`.
 
 ```
 python tools/build_rds.py
