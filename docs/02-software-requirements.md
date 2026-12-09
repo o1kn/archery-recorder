@@ -28,7 +28,7 @@ The results office records scores for about 100 athletes. The application makes 
 | Withdrawn / disqualified | Entry statuses; neither is a score of zero. |
 | Correction | A judge-approved change to an arrow on a verified scorecard. |
 | Official results / published results | A Qualification ranking becomes Official when the Judge confirms it, and it can be released only after its cutoff order is resolved. A Final ranking is compiled from Official sources and is saved only when published. A published ranking is a saved Official version with a publication time. |
-| One-arrow average | Score per arrow in the losing match, rounded up to three decimal places for final ranking. |
+| One-arrow average | Score per regulation arrow in the losing match, rounded to three decimal places for final ranking. A shoot-off average uses the shoot-off arrows of that match only. |
 | PDF / CSV | Portable Document Format / comma-separated values. |
 
 ## 2. Overall description
@@ -277,14 +277,14 @@ Each actor is signed in; a Scorer acts on assigned cards only. BR-00 and BR-12 a
 | BR-10 | Recurve and Barebow use the set system; Compound uses cumulative scoring. | WA Book 3 Art. 12.1.4 |
 | BR-11 | Publish only an Official ranking whose cutoff order is resolved. Compile a Final ranking only from such a Qualification ranking, finalized contested matches and recorded byes. Preserve each published version; republication after correction uses a higher version. | Committee publication policy |
 | BR-12 | Check role on the server, and the card assignment for a Scorer. Preserve actual entry provenance after reassignment. A Judge must not verify a card they entered. | Access policy |
-| BR-13 | Keep an electronic and paper scorecard or two independently kept paper scorecards. The athlete and Scorer sign; another athlete on the same butt signs the Scorer's own card. | WA Book 3 Art. 12.4 |
+| BR-13 | Keep an electronic and paper scorecard or two independently kept paper scorecards. The athlete and Scorer sign; another athlete on the same butt signs the Scorer's own card. | WA Book 3 Arts. 12.1.1, 12.4 |
 | BR-14 | For an electronic and paper scorecard use paper for disputed arrows. A written total is required for verification; unwritten counts are not registered. For two paper scorecards use lower disputed values and the lesser of the lower written total and reconciled arrow sum. Missing evidence is not zero. | WA Book 3 Art. 12.4.1 |
 | BR-15 | Record only the final arrow value. A value decided by a Judge is entered as decided. | WA Book 3 Arts. 12.1–12.2 |
 | BR-16 | Keep the value of a forfeited arrow, flag it and count it as M. The Judge initials the forfeiture on paper. | WA Book 3 Art. 13.3 |
 | BR-17 | A won set earns 2 points; a tied set earns 1 per entry. First to 6 points wins an individual match; first to 5 wins a team or Mixed Team match. For cumulative scoring compare totals after 5 individual or 4 team ends. | WA Book 3 Art. 12.1.4 |
 | BR-18 | For a shoot-off between two or more sides compare one arrow per individual or one per team member. Compare scores, then closest arrows in order; repeat for sides still tied. A side absent at the announcement forfeits. | WA Book 3 Art. 12.5.2 |
-| BR-19 | A bye advances the entry without scoring. Record a forfeit declared by a Judge as the match outcome without fabricating scores. | WA Book 3 Art. 11.4.2 |
-| BR-20 | Medal matches determine ranks 1–4. Within the same elimination stage order eligible losing entries by their losing-match one-arrow average rounded up to 0.001; equal averages share a place. Entries without an average, such as a forfeit before shooting, follow them in that stage. Order nonqualifiers by qualification ranking. A disqualified entry loses its placing. Status-only rows have no rank or countable total. | WA Book 3 Arts. 12.6, 13.1, 13.5 |
+| BR-19 | A bye advances the entry without scoring. Arrows shot during a bye are practice and are not recorded. Record a forfeit declared by a Judge as the match outcome without fabricating scores. | WA Book 3 Arts. 10.2, 11.4.2 |
+| BR-20 | Medal matches determine ranks 1–4. Within the same elimination stage order eligible losing entries by their losing-match one-arrow average of regulation arrows, rounded to 0.001. Among equal averages, entries that lost in a shoot-off rank higher, ordered by their shoot-off arrow average; entries still equal share a place. Entries without an average, such as a forfeit before shooting, follow them in that stage. Order nonqualifiers by qualification ranking. A disqualified entry loses its placing. Status-only rows have no rank or countable total. | WA Book 3 Arts. 12.6 (version 2026-08-15), 13.1, 13.5 |
 
 ### 3.4 External interfaces
 
@@ -314,7 +314,7 @@ Correct scores, independent verification and attributable changes take priority 
 
 | ID | Acceptance criterion | How to measure |
 |---|---|---|
-| NFR-01 | Match the Judge-approved answer sheet for ordinary and cutoff ties, a short team, substitution, forfeited arrow, forfeit, two-paper reconciliation and a correction after publication. | Compare winners, seed contributors and published ranks. For written totals 57 and 60 and reconciled sum 58, accept 57. A missing written total blocks verification. |
+| NFR-01 | Match the Judge-approved answer sheet for ordinary and cutoff ties, a short team, substitution, forfeited arrow, forfeit, bye, two-paper reconciliation, final-ranking ties and a correction after publication. | Compare winners, seed contributors and published ranks. For written totals 57 and 60 and reconciled sum 58, accept 57. A missing written total blocks verification. Entry A scores 140 with 15 arrows and loses a shoot-off; entry B scores 84 with 9 arrows and loses without one, in the same stage. Both averages are 9.333, and A ranks above B. A recurve entry with a bye that shoots three practice arrows in each of the first three sets advances with no scorecard or recorded arrows and gets the same Final place as without the practice. |
 | NFR-02 | At peak, p95 from Submit to committed response is at most 2 seconds. | Time 300 valid submissions at the browser; count timeouts as failures. |
 | NFR-03 | At least 95% of authorized worklist reloads at peak finish within 3 seconds; each successful load contains all in-scope submissions awaiting verification at query start. | Time from reload to display and compare rows with records at query start. Exclude operator delay. |
 | NFR-07 | Zero unauthorized reads or writes across roles and card assignments. | Exercise direct requests and screens for card reassignment, self-verification and restricted publication and lookup. |
@@ -343,4 +343,5 @@ The [entity class diagram](../diagrams/analysis/entity-classes.png) shows all 14
 - [SWD392 project brief](brief/project-brief.md) and [business requirements](01-business-requirements.md).
 - [ISO/IEC/IEEE 29148:2018, Requirements engineering](https://www.iso.org/standard/72089.html).
 - [ISO/IEC 25010:2023, Product quality model](https://www.iso.org/standard/78176.html).
-- [World Archery, Book 3: Target Archery, 27 January 2026](https://extranet.worldarchery.sport/documents/index.php/Rules/Rule_Book_versions/2026-01-27/EN-Book_3_-_2026-01-27_Version.pdf) and [World Archery rulebooks, including Book 2 age classes and match charts](https://www.worldarchery.sport/rulebook).
+- World Archery, Book 3: Target Archery, [version 2026-01-27](https://extranet.worldarchery.sport/documents/index.php/Rules/Rule_Book_versions/2026-01-27/EN-Book_3_-_2026-01-27_Version.pdf) and [differences 2026-08-15](https://extranet.worldarchery.sport/documents/index.php/Rules/Rule_Book_versions/2026-08-15/EN/EN-Book_3_-_Differences_-_2026-08-15_Version.pdf) (Art. 12.6).
+- [World Archery rulebooks, including Book 2 age classes and match charts](https://www.worldarchery.sport/rulebook).

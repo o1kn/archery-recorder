@@ -59,7 +59,7 @@ Figure 4. Control class hierarchy. [Open image](../diagrams/analysis/control-cla
 
 ### Algorithm specifications
 
-Each «algorithm» class in Figure 4 returns a value; the calling control stores it. Calculations during entry and verification can use draft values. Rankings and scored match outcomes use verified cards. In F-01 to F-14, a is an arrow, e an end, c a scorecard, #{…} a count, and up3(x) means round upwards to three decimal places.
+Each «algorithm» class in Figure 4 returns a value; the calling control stores it. Calculations during entry and verification can use draft values. Rankings and scored match outcomes use verified cards. In F-01 to F-14, a is an arrow, e an end, c a scorecard, #{…} a count, and r3(x) means x rounded to three decimal places.
 
 **ScoreCalculator.calculate ([UC-04](02-software-requirements.md#uc-04-enter-scorecard), [UC-05](02-software-requirements.md#uc-05-verify-scorecard)).** Turns the recorded arrow values of one card into totals. An empty cell in a played end is not a value: the card is incomplete and has no total.
 
@@ -108,7 +108,7 @@ Each «algorithm» class in Figure 4 returns a value; the calling control stores
 
 | No. | Formula or rule | Source |
 |---|---|---|
-| F-14 | Places 1–4 come from the medal matches. Group the other match-play entries by the round in which they lost; later rounds rank higher. Within a group, compare the one-arrow averages from the losing round: A = up3(sum of credited arrow scores ÷ number of arrows shot), excluding shoot-off arrows. Equal averages share a place. An entry without any scored arrow in that round, such as a forfeit before shooting, has no average and follows the entries with one. Non-qualifiers follow in qualification order. Disqualified entries have no place. | Art. 12.6, 13.1, 13.5; [BR-20](02-software-requirements.md#33-business-rules) |
+| F-14 | Places 1–4 come from the medal matches. Group the other match-play entries by the stage in which they lost; later stages rank higher. Within a group, compare the one-arrow averages from the losing match: A = r3(sum of credited regulation arrow scores ÷ number of regulation arrows shot); shoot-off arrows are excluded. Among entries with equal A, those that lost in a shoot-off rank higher, ordered by S = sum of credited shoot-off arrow scores ÷ number of shoot-off arrows shot, not rounded. An entry that forfeited the shoot-off without shooting has no S and follows those with one. Entries still equal share a place. An entry without any scored arrow in that match, such as a forfeit before shooting, has no average and follows the entries with one. Non-qualifiers follow in qualification order. Disqualified entries have no place. | Art. 12.6 (2026-08-15), 13.1, 13.5; [BR-20](02-software-requirements.md#33-business-rules) |
 
 **ImpactAnalyzer.analyze ([UC-08](02-software-requirements.md#uc-08-correct-verified-score)).** Preview which RankingEntry records count the corrected card. Recompute candidate team totals for the same Member Association, division and applicable gender so a change to a previously uncounted card can also change the seed. Report published Final versions that used the changed qualification positions or match arrows; they stay unchanged, and the next publication compiles a new version. Flag affected finalized matches for review without replacing their outcomes. On approval, start a new Provisional version for each affected Official Qualification Ranking; its published predecessor remains available unchanged.
 
@@ -343,6 +343,6 @@ The lifecycle applies to Qualification rankings. A Final ranking is compiled fro
 ## References
 
 - [Software requirements: use cases and business rules](02-software-requirements.md).
-- World Archery, [Book 3: Target Archery, 27 January 2026](https://extranet.worldarchery.sport/documents/index.php/Rules/Rule_Book_versions/2026-01-27/EN-Book_3_-_2026-01-27_Version.pdf), Arts. 11–15.
+- World Archery, Book 3: Target Archery, [version 2026-01-27](https://extranet.worldarchery.sport/documents/index.php/Rules/Rule_Book_versions/2026-01-27/EN-Book_3_-_2026-01-27_Version.pdf), Arts. 10–15, and [differences 2026-08-15](https://extranet.worldarchery.sport/documents/index.php/Rules/Rule_Book_versions/2026-08-15/EN/EN-Book_3_-_Differences_-_2026-08-15_Version.pdf) (Art. 12.6).
 - Hassan Gomaa, *Software Modeling and Design: UML, Use Cases, Patterns, and Software Architectures*, Cambridge University Press, 2011.
 - Object Management Group, [Unified Modeling Language 2.5.1](https://www.omg.org/spec/UML/2.5.1/).
