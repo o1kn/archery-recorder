@@ -38,7 +38,7 @@
         <mxCell id="e4" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=none;html=1;rounded=0;endArrow=none;startArrow=none;fontSize=12;fontStyle=1;fontColor=#116958;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;edgeStyle=none;strokeColor=#69877d;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;" source="a1" target="ui">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e4.1" parent="e4" vertex="1" connectable="0" value="&lt;b&gt;→ 1&lt;/b&gt;: Search by event, round or entry" style="edgeLabel;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontSize=13;fontFamily=Segoe UI;fontColor=#253d38;">
+        <mxCell id="e4.1" parent="e4" vertex="1" connectable="0" value="&lt;b&gt;→ 1&lt;/b&gt;: Select event and ranking kind" style="edgeLabel;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontSize=13;fontFamily=Segoe UI;fontColor=#253d38;">
           <mxGeometry x="0.0" relative="1" width="310" height="20" as="geometry">
             <mxPoint x="-155.0" y="-65" as="offset" />
           </mxGeometry>
@@ -103,7 +103,7 @@
             <mxPoint x="-155.0" y="-62" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e6.8" parent="e6" vertex="1" connectable="0" value="&lt;b&gt;→ 8&lt;/b&gt; [G2]: readSnapshot(): rows incl.&lt;br&gt;status-only entries" style="edgeLabel;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontSize=13;fontFamily=Segoe UI;fontColor=#253d38;">
+        <mxCell id="e6.8" parent="e6" vertex="1" connectable="0" value="&lt;b&gt;→ 8&lt;/b&gt; [G2]: readSnapshot(): rows, status-only&lt;br&gt;entries, placing basis" style="edgeLabel;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontSize=13;fontFamily=Segoe UI;fontColor=#253d38;">
           <mxGeometry x="0.15148625869896848" relative="1" width="310" height="37" as="geometry">
             <mxPoint x="-155.0" y="-42" as="offset" />
           </mxGeometry>

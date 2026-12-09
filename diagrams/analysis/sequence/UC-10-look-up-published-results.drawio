@@ -47,7 +47,7 @@
         <mxCell id="v2.guard0" value="[download requested]" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=text;strokeColor=none;fillColor=none;align=left;spacing=0;fontStyle=2;fontSize=10;labelBackgroundColor=#ffffff;" parent="1" vertex="1">
           <mxGeometry x="81.0" y="576" width="996.0" height="18" as="geometry" />
         </mxCell>
-        <mxCell id="e3" parent="1" edge="1" value="1: Search by event, round or entry" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=block;endFill=1;verticalAlign=bottom;edgeStyle=none;exitX=0.5;exitY=0.11363636363636363;exitPerimeter=0;entryX=0.5;entryY=0.11363636363636363;entryPerimeter=0;" source="ll_a1" target="ll_ui">
+        <mxCell id="e3" parent="1" edge="1" value="1: Select event and ranking kind" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=block;endFill=1;verticalAlign=bottom;edgeStyle=none;exitX=0.5;exitY=0.11363636363636363;exitPerimeter=0;entryX=0.5;entryY=0.11363636363636363;entryPerimeter=0;" source="ll_a1" target="ll_ui">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="122.0" y="130" as="sourcePoint" />
             <mxPoint x="338.0" y="130" as="targetPoint" />
@@ -89,7 +89,7 @@
             <mxPoint x="554.0" y="454" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e10" parent="1" edge="1" value="8: readSnapshot(): rows incl. status-only entries" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=block;endFill=1;verticalAlign=bottom;edgeStyle=none;exitX=0.5;exitY=0.577020202020202;exitPerimeter=0;entryX=0.5;entryY=0.577020202020202;entryPerimeter=0;" source="ll_co" target="ll_rt">
+        <mxCell id="e10" parent="1" edge="1" value="8: readSnapshot(): rows, status-only entries, placing basis" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=block;endFill=1;verticalAlign=bottom;edgeStyle=none;exitX=0.5;exitY=0.577020202020202;exitPerimeter=0;entryX=0.5;entryY=0.577020202020202;entryPerimeter=0;" source="ll_co" target="ll_rt">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="554.0" y="497" as="sourcePoint" />
             <mxPoint x="770.0" y="497" as="targetPoint" />

@@ -58,4 +58,4 @@ Each member owns the use case specification, the sequence diagram, and the commu
 | M2 | | UC-04, UC-05 |
 | M3 | | UC-06 |
 | M4 | | UC-07, UC-08 |
-| M5 | | UC-09, UC-10 |
+| M5 | Nong Tuan Anh | UC-09, UC-10 |

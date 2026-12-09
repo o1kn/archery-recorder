@@ -72,7 +72,7 @@
             <mxPoint x="-155.0" y="-119" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e5.8" parent="e5" vertex="1" connectable="0" value="&lt;b&gt;← 8&lt;/b&gt; [G3]: return Preview: rows, source&lt;br&gt;versions, informational flags" style="edgeLabel;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontSize=13;fontFamily=Segoe UI;fontColor=#253d38;">
+        <mxCell id="e5.8" parent="e5" vertex="1" connectable="0" value="&lt;b&gt;← 8&lt;/b&gt; [G3]: return Preview: rows, placing&lt;br&gt;basis, source versions, informational flags" style="edgeLabel;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontSize=13;fontFamily=Segoe UI;fontColor=#253d38;">
           <mxGeometry x="0.0" relative="1" width="310" height="37" as="geometry">
             <mxPoint x="-155.0" y="-99" as="offset" />
           </mxGeometry>

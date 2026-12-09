@@ -176,7 +176,7 @@
             <mxPoint x="554.0" y="532" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e18" parent="1" edge="1" value="8: Preview: rows, source versions, informational flags" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;dashed=1;endArrow=open;endFill=0;verticalAlign=bottom;edgeStyle=none;exitX=0.5;exitY=0.3653974615898464;exitPerimeter=0;entryX=0.5;entryY=0.3653974615898464;entryPerimeter=0;" source="ll_co" target="ll_ui">
+        <mxCell id="e18" parent="1" edge="1" value="8: Preview: rows, placing basis, source versions, informational flags" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;dashed=1;endArrow=open;endFill=0;verticalAlign=bottom;edgeStyle=none;exitX=0.5;exitY=0.3653974615898464;exitPerimeter=0;entryX=0.5;entryY=0.3653974615898464;entryPerimeter=0;" source="ll_co" target="ll_ui">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="554.0" y="587" as="sourcePoint" />
             <mxPoint x="338.0" y="587" as="targetPoint" />
