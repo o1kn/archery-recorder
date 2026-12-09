@@ -38,13 +38,13 @@
         <mxCell id="state dependent control" value="«state dependent control»" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=0;fontStyle=1;fillColor=#dcebe5;strokeColor=#9eb4ab;" parent="1" vertex="1">
           <mxGeometry x="290" y="225" width="250" height="40" as="geometry" />
         </mxCell>
-        <mxCell id="state dependent control-MatchControl" value="&lt;b&gt;MatchControl&lt;/b&gt;&lt;br&gt;UC-07, UC-08" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=0;fontSize=12;" parent="1" vertex="1">
+        <mxCell id="state dependent control-MatchControl" value="&lt;b&gt;MatchControl&lt;/b&gt;&lt;br&gt;UC-03, UC-07, UC-08" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=0;fontSize=12;" parent="1" vertex="1">
           <mxGeometry x="330" y="290" width="210" height="44" as="geometry" />
         </mxCell>
         <mxCell id="state dependent control-RankingControl" value="&lt;b&gt;RankingControl&lt;/b&gt;&lt;br&gt;UC-06, UC-08" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=0;fontSize=12;" parent="1" vertex="1">
           <mxGeometry x="330" y="344" width="210" height="44" as="geometry" />
         </mxCell>
-        <mxCell id="state dependent control-ScorecardControl" value="&lt;b&gt;ScorecardControl&lt;/b&gt;&lt;br&gt;UC-04, UC-05" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=0;fontSize=12;" parent="1" vertex="1">
+        <mxCell id="state dependent control-ScorecardControl" value="&lt;b&gt;ScorecardControl&lt;/b&gt;&lt;br&gt;UC-03, UC-04, UC-05" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=0;fontSize=12;" parent="1" vertex="1">
           <mxGeometry x="330" y="398" width="210" height="44" as="geometry" />
         </mxCell>
         <mxCell id="application logic" value="«application logic»" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=0;fontStyle=1;fillColor=#dcebe5;strokeColor=#9eb4ab;" parent="1" vertex="1">
