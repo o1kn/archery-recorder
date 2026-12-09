@@ -377,6 +377,71 @@ Figure 37. RankingControl lifecycle. [Open image](../diagrams/analysis/state/ran
 
 The lifecycle applies to Qualification rankings. A Final ranking is compiled from Official sources and saved as Official when it is published ([UC-09](02-software-requirements.md#uc-09-publish-official-results)), so it has no Provisional state.
 
+## Appendix A. Replay of Paris 2024, men's individual recurve
+
+This appendix runs the formulas of section 2 on one real event and compares the outcome with the published results. The data come from the Paris 2024 Results Book issued by Ianseo ([BOOK.pdf](https://www.ianseo.net/TourData/2024/19201/BOOK.pdf)): the Qualification Round on pages 19–20 and the Individual Matches Scorecards on pages 34–35. The data and checks are in `tools/test_replay_paris2024.py`, which runs with the other tests.
+
+Source labels:
+
+- **Results Book:** the value is printed in the official results.
+- **Broadcast:** seen in a rebroadcast of the final ([thOw7t0E5_E](https://www.youtube.com/watch?v=thOw7t0E5_E)). It is not an official record.
+- **Computed:** derived by the replay from values in the Results Book.
+- **Inferred:** the model requires the step, but no source shows it, for example score entry, paper signatures and the Judge's verification.
+- **Constructed:** test data made for a rule that the event did not exercise.
+
+### Rule version
+
+Paris 2024 used the Book 3 rules of 2024. They agree with the 2026 rules on set points and on the shoot-off. They differ in two places:
+
+- Ordinary ties at long distance. In 2024 they were broken by 10s (including Xs), then Xs. Book 3 2026-01-27, Art. 12.5.1, uses Xs, then 10s ([Judging Newsletter 117](https://extranet.worldarchery.sport/documents/index.php/Judging/Judging_Newsletter/Newsletter117_March2026.pdf) lists the change). F-07 follows the 2026 order.
+- Final places below the medals. Paris 2024 ranked places 5–8 by its own rule and shared places 9, 17 and 33. F-14 follows Art. 12.6 (2026-08-15).
+
+The replay therefore checks the Qualification ranking with the 2024 key and reports what F-07 would change, and checks F-14 on constructed data.
+
+### Qualification (UC-06)
+
+| Check | Result | Source |
+|---|---|---|
+| F-03 on the printed halves: 70m-1 + 70m-2 equals the score | 64 of 64 archers | Computed |
+| Ranking by (T, 10s including Xs, Xs) | Reproduces the official places 1 to 64 | Computed |
+| Ranking by F-07 (T, Xs, 10s) | 24 archers change place, within 11 groups of equal scores. LEE Wooseok (681, 35 10s, 19 Xs) goes from 5th to 3rd, ahead of UNRUH and BOMMADEVARA (681, 39 10s). | Computed |
+
+The Results Book prints only half totals and counts, not arrow values, so F-04 cannot be checked. The bracket is seeded from this ranking, so F-07 would also change the first-round pairings. A replay of Paris needs the 2024 tie order, but the tie order is fixed by the current Book 3 and is not configured ([SRS §2.4](02-software-requirements.md#24-assumptions-and-limitations)).
+
+### Gold medal match 176: KIM Woojin (KOR) v ELLISON Brady (USA)
+
+| Step | Use case and messages | State and values | Source |
+|---|---|---|---|
+| 1 | UC-03: 9 `createCards(round, assignments)`, 12 `markReady(cardA, cardB)` | Cards NotEntered; MatchControl Ready. Kim on target 1 (seed 1), Ellison on target 2 (seed 7). Line Judge BROWN Hannah, Target Judge KARLE Friedrich. | Targets, seeds and judges: Results Book. States: Inferred. |
+| 2 | UC-04: 12 `saveDraft(card, values, expectedVersion)`, once per set | Cards Draft; MatchControl Ready. Kim 27, 28, 27, 29, 30. Ellison 29, 24, 29, 27, 30. | Set totals: Results Book. Entry: Inferred. |
+| 3 | UC-11: 6 `cardChanged(card, revision)`, 8 `build(cards)`, 9 `push(changedRows)` | After each set: 0–2, 2–2, 2–4, 4–4, 5–5. A match row has no place. | Points: Computed. Board: Inferred. |
+| 4 | UC-04: 15 `submit(card, values, expectedVersion)` with both signatures | Cards Submitted; MatchControl Scoring | Inferred |
+| 5 | UC-05: 15 `verify(card, expectedVersion)`, once per card | Cards Verified; MatchControl ReadyToFinalize | Inferred |
+| 6 | UC-07: 9 `decide(cardA, cardB)` (F-11) | 5–5, so a shoot-off is needed | Computed from the printed set points |
+| 7 | UC-07: 12 `recordTieEnds(match, sides)`, 15 `compare(sides)` (F-13), 19 `finalize(match)` | The broadcast showed Ellison's arrow as 9\* before the Judge's call; the Results Book has 10. Only the decided 10 is entered ([BR-15](02-software-requirements.md#33-business-rules)). Both arrows score 10; the Judge's closestRank puts Kim first. Final score 6–5, Kim wins. MatchControl Finalized. | Arrows, "Closest to the center" and 6–5: Results Book. 9\*: Broadcast. Judge's entry and states: Inferred. |
+| 8 | UC-09: 6 `compile(qualification, matches)` (F-14), places 1–4 | 1 KIM Woojin, 2 ELLISON Brady, 3 LEE Wooseok (bronze match 175, 6–0), 4 UNRUH Florian | Results Book, pages 9 and 34 |
+
+The rebroadcast is edited, so its times are positions in that file, not match clock times, and it is not an official source. Set 5 ends at 9:29, with the graphic showing 30–30 and 5–5. Kim's shoot-off arrow appears as 10, 55.8 mm, at 10:48. Ellison's appears as 9\*, 61.2 mm, at 11:00, then 60.7 mm from 11:02. The official replay on Olympics.com could not be opened, so these times are not checked against it.
+
+The Results Book gives no distances in millimetres for the shoot-off, so F-13 uses only the Judge's order. The broadcast figures are not part of the record.
+
+A one-off script also ran over every individual match in the book, 64 men's and 64 women's. In all 128, the arrow values add up to each set total, the set points follow F-11, and the regulation set points agree with the printed match score. In the 17 matches tied at 5–5, the printed extra point comes from the shoot-off. The repository test keeps only matches 173 to 176.
+
+### Final ranking below the medals (F-14, Constructed)
+
+Six of the eight losers of a 1/8 elimination round, which fill places 9–16:
+
+| Entry | Regulation arrows | A | Shoot-off | Place |
+|---|---|---|---|---|
+| A | 9 arrows, 85 | 9.444 | none | 9 |
+| B | 9 arrows, 85 | 9.444 | none | 9 |
+| C | 15 arrows, 140 | 9.333 | lost, 9 | 11 |
+| D | 15 arrows, 140 | 9.333 | lost, 8 | 12 |
+| E | 15 arrows, 140 | 9.333 | none | 13 |
+| F | no arrow (forfeit) | none | none | 14 |
+
+Two more cases check that an entry that forfeited its shoot-off follows one that shot it, and that A is rounded to three decimals, halves up ([DD-15](04-architecture-design.md#2-design-decisions-and-transformations)).
+
 ## References
 
 - [Software requirements: use cases and business rules](02-software-requirements.md).
