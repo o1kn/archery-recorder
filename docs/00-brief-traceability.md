@@ -54,7 +54,7 @@ Each member owns the use case specification, the sequence diagram, and the commu
 
 | Slot | Member | Use cases |
 |---|---|---|
-| M1 | | UC-01, UC-02, UC-03 |
+| M1 |Do Khac Trung | UC-01, UC-02, UC-03 |
 | M2 | | UC-04, UC-05 |
 | M3 | | UC-06 |
 | M4 | | UC-07, UC-08 |
