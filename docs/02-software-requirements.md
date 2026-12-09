@@ -101,7 +101,7 @@ Each actor is signed in; a Scorer acts on assigned cards only. BR-00 and BR-12 a
 | **Trigger** | The committee approves the programme. |
 | **Preconditions** | The tournament and approved programme are available. |
 | **Postconditions** | The event is Open with validated round settings. |
-| **Normal flow** | 1. A1 selects the tournament and enters division, gender, age class and event type.<br>2. A1 specifies the kind, distance, number of ends and arrows per end for each round, including the stage for match play.<br>3. The system checks the combination against Book 3. A1 confirms and opens the event. |
+| **Normal flow** | 1. A1 selects the tournament and enters division, gender, age class, event type and the Article 11.4.5 substitution deadline from the committee's approved schedule.<br>2. A1 specifies the kind, distance, number of ends and arrows per end for each round, including the stage for match play.<br>3. The system checks the combination against Book 3 and saves the event as Draft.<br>4. A1 confirms the Draft and the system opens the event. |
 | **Alternative flows** | A1 revises a Draft event before opening it. |
 | **Exceptions** | Missing settings, a duplicate event or an unsupported combination block opening. |
 | **Priority** | High |
@@ -118,9 +118,9 @@ Each actor is signed in; a Scorer acts on assigned cards only. BR-00 and BR-12 a
 | **Trigger** | An approved entry list or substitution notice arrives. |
 | **Preconditions** | The event is Open. |
 | **Postconditions** | Confirmed entries belong to the event; a valid substitution changes team membership, not the qualification seed. |
-| **Normal flow** | 1. A1 chooses the event and enters rows or uploads the approved entry file.<br>2. The system checks athlete numbers, Member Associations, event eligibility, duplicates, one age class per athlete in the tournament and team composition. It previews errors before saving.<br>3. A1 confirms the valid entries and their members. |
-| **Alternative flows** | **A2.1 Substitution (Step 2):** A1 identifies the team, outgoing member and replacement and records the receipt time of the Team Manager's written notice. The system compares that time with the Article 11.4.5 deadline taken from the committee's approved schedule, and checks team composition, that the replacement shot the Qualification Round for the same Member Association and division, and that the team has no match-play scorecard. The checks are repeated when the change is saved. |
-| **Exceptions** | Invalid rows are corrected or excluded. A late notice, ineligible replacement or existing first match-play card blocks a substitution without changing the team. |
+| **Normal flow** | 1. A1 chooses the event and enters rows or uploads the approved entry file.<br>2. The system checks athlete numbers, Member Associations, event eligibility, duplicates, one age class per athlete in the tournament and team composition. It previews errors before saving.<br>3. A1 confirms the valid entries and their members. The system repeats the checks when it saves them and creates one entry per confirmed row or team. |
+| **Alternative flows** | **A2.1 Substitution (Step 2):** A1 identifies the team, outgoing member and replacement and records the receipt time of the Team Manager's written notice. The system compares that time with the event's substitution deadline (Article 11.4.5), recorded in UC-01 from the committee's approved schedule, and checks team composition, that the replacement shot the Qualification Round for the same Member Association and division, and that the team has no match-play scorecard. The checks are repeated when the change is saved. |
+| **Exceptions** | Invalid rows are corrected or excluded. If the checks fail at save because the data changed after the preview, nothing is saved and A1 reviews a fresh preview. A late notice, ineligible replacement or existing first match-play card blocks a substitution without changing the team. |
 | **Priority** | High |
 | **Business rules** | BR-00, BR-02, BR-03, BR-04, BR-08, BR-12. |
 
@@ -135,7 +135,7 @@ Each actor is signed in; a Scorer acts on assigned cards only. BR-00 and BR-12 a
 | **Trigger** | The committee releases the session plan or match pairings. |
 | **Preconditions** | Event entries and the relevant round exist. |
 | **Postconditions** | Each qualification athlete or contested match entry has one numbered blank assigned to a Scorer. A bye has no card. |
-| **Normal flow** | 1. A1 selects the round and the individual qualification entries or the entries in each match.<br>2. A1 assigns the target butt, position and Scorer. The system checks for conflicting placements and assignments.<br>3. On confirmation the system creates NotEntered cards and matching numbered paper blanks. |
+| **Normal flow** | 1. A1 selects the round and the individual qualification entries or the entries in each match. For a match-play round whose pairings are not yet recorded, A1 first enters the committee's supplied pairings; the system checks that each names entries of the event and records it as a Paired match.<br>2. A1 assigns the target butt, position, detail and Scorer. The system checks for conflicting placements and assignments.<br>3. On confirmation the system creates NotEntered cards and matching numbered paper blanks. |
 | **Alternative flows** | A1 records an official bye. The single entry advances without a scorecard. Reopening an existing blank retrieves the same number. |
 | **Exceptions** | An incomplete pairing is not a bye. Missing assignments and conflicting placements block card creation. |
 | **Priority** | High |
@@ -329,10 +329,10 @@ NFR-04 through NFR-06 and NFR-10 are retired identifiers and have not been reass
 
 | Records | Required distinction or relationship |
 |---|---|
-| Tournament, Event, Round | Tournament dates and venue; event division, gender, age class and type; qualification or match-play round with stage, distance, ends and arrows per end. |
+| Tournament, Event, Round | Tournament dates and venue; event division, gender, age class, type and substitution deadline; qualification or match-play round with stage, distance, ends and arrows per end. |
 | MemberAssociation, Athlete, Entry | An association registers athletes. Each event entry has one to three members and an eligibility status distinct from a score. |
-| Match | The round schedules matches. Identify the entries, winner and outcome; a bye has one entry and no card. |
-| Scorecard, End, Arrow | A numbered card belongs to one entry and round and optionally a match. Keep position, card pair, written figures and signatures apart from derived totals. Ends contain arrows; shoot-off arrows can carry closest ranks. |
+| Match | The round schedules matches recorded from the supplied pairings. Identify the entries, winner and outcome; a bye has one entry and no card. |
+| Scorecard, End, Arrow | A numbered card belongs to one entry and round and optionally a match. Keep target butt, position, detail, card pair, written figures and signatures apart from derived totals. Ends contain arrows; shoot-off arrows can carry closest ranks. |
 | Correction, User | Identify the Scorer assigned to a card, its verifier and the Judge who approved each arrow correction, including reason, old and new values and time. |
 | Ranking, RankingEntry | Each qualification or final ranking has a version, status and optional publication time. Rows place entries and identify counted cards; a status-only row has no rank. |
 
