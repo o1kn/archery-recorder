@@ -19,8 +19,9 @@ PALETTE = {'actor': '#e9edf5', 'user interaction': '#e8f2ff', 'coordinator': '#d
 # A transition on an entity-only lifeline is a lifecycle consequence, not a new call.
 STATE = {
     'UC-03': ('ScorecardControl · MatchControl', {
-        '7': 'Bye: advance the entry without scoring',
-        '11': 'issued scorecard → NotEntered', '12': 'paired match with two cards → Ready'}),
+        '4.5': 'supplied pairing recorded → Paired',
+        '7.1': 'Paired → Bye: advance the entry without scoring',
+        '11.1': 'issued scorecard → NotEntered', '12.1': 'Paired match with two cards → Ready'}),
     'UC-04': ('ScorecardControl · MatchControl', {
         '7.3': 'save draft; returned card retains its return reason',
         '11': 'signed submission → Submitted; first submitted match card moves Ready → Scoring'}),
@@ -135,6 +136,19 @@ def communication_layout(uc, parts, links, captions):
     hub_rank = 2
     rank = {k: hub_rank + 1 for k, _, _ in parts}
     rank.update({actor: 0, 'ui': 1, ctl: hub_rank})
+    # An object reached only through a leaf (a state dependent control's own
+    # entity) sits one column further right, level with that leaf.
+    near = {k: set() for k in rank}
+    for a, b in links:
+        near[a].add(b)
+        near[b].add(a)
+    parent = {}
+    for leaf in [k for k in rank if rank[k] == hub_rank + 1 and ctl in near[k]]:
+        for k in near[leaf]:
+            if rank[k] == hub_rank + 1 and ctl not in near[k] and k not in parent:
+                parent[k] = leaf
+    for k, leaf in parent.items():
+        rank[k] = hub_rank + 2
     # Each connection owns a clear horizontal shelf. Only the short sloping
     # stretches beside the object boxes fan in/out; no text is put on a bend.
     stacks, lanes = {}, {}
@@ -146,6 +160,8 @@ def communication_layout(uc, parts, links, captions):
     for pair, lane in lanes.items():
         _, above, below = stacks[pair]
         bounds[lane] = [max(bounds[lane][0], above), max(bounds[lane][1], below)]
+    for k, leaf in parent.items():
+        bounds[leaf] = [max(bounds[leaf][0], bounds[k][0]), max(bounds[leaf][1], bounds[k][1])]
     def band(keys):
         centers, cursor = {}, 0
         for key in keys:
@@ -156,12 +172,13 @@ def communication_layout(uc, parts, links, captions):
     y = {actor: 0, 'ui': 0, ctl: 0}
     leaves = [k for k in rank if rank[k] == hub_rank + 1]
     # A note attached below a leaf needs an unobstructed route to the footer.
-    footer_owner = {'UC-03': 'sc', 'UC-09': 'rt', 'UC-10': 'rt'}.get(uc)
-    if footer_owner:
+    footer_owner = {'UC-03': 'sctl', 'UC-09': 'rt', 'UC-10': 'rt'}.get(uc)
+    if footer_owner in leaves:
         leaves = [k for k in leaves if k != footer_owner] + [footer_owner]
     centers = band(leaves)
     mid = (centers[leaves[0]] + centers[leaves[-1]]) / 2
     y.update({k: v - mid for k, v in centers.items()})
+    y.update({k: y[leaf] for k, leaf in parent.items()})
     dy = 110 - min(y[k] - bounds[k][0] for k in y)
     coords = {k: (32 + rank[k] * COLUMN, yy + dy) for k, yy in y.items()}
     bottom = max(coords[k][1] + bounds[k][1] for k in coords)
@@ -221,13 +238,13 @@ def communication(uc, title, parts, rows):
         owners, events = STATE[uc]
         # Some scenarios observe/affect an entity without messaging its state
         # controller. Attach that note to the real participant, never a fake one.
-        owner = {'UC-03': 'sc', 'UC-08': 'rctl', 'UC-09': 'rt', 'UC-10': 'rt'}.get(uc, ctl)
+        owner = {'UC-03': 'sctl', 'UC-08': 'rctl', 'UC-09': 'rt', 'UC-10': 'rt'}.get(uc, ctl)
         cx = coords[owner][0] + NODE_W/2
         width = 670
         x = min(cx - width/2, p.width - width - 32)
         note, h = notes(p, f'Lifecycle conditions  |  {owners}',
                         (f'{n}: {effect}' for n, effect in events.items()), x, y, width)
-        if uc != 'UC-08':  # The correction note applies to both state controllers.
+        if uc not in ('UC-03', 'UC-08'):  # These notes apply to both state controllers.
             p.edge('', f'exitX=.5;exitY=1;exitPerimeter=0;entryX={(cx-x)/width};entryY=0;entryPerimeter=0;',
                    source=owner, target=note, kind='anchor')
         p.height = max(p.height, y + h)
