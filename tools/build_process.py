@@ -4,16 +4,16 @@ from pathlib import Path
 from diagram_lib import FONT, INK, Page
 
 OUT = Path(__file__).resolve().parents[1] / 'diagrams/requirements/business-process'
-LANES = ['A1 · Results Manager', 'Field officials + athletes', 'A2 · Scorer', 'A3 · Judge', 'System']
+LANES = ['A1 · Results Manager', 'Field officials + athletes', 'A2 · Scorer', 'A3 · Judge', 'System', 'A4 · Viewer']
 W, STEP = 240, 88
 
 
 class Activity:
     def __init__(self, name, note, rows):
-        self.p = Page(name, W * 5 + 40, 165 + rows * STEP)
+        self.p = Page(name, W * len(LANES) + 40, 165 + rows * STEP)
         self.pos = {}
         self.objects = set()
-        self.p.vertex(f'<b>{name}</b><br><font style="font-size:13px">{note}</font>', 20, 8, W * 5, 62,
+        self.p.vertex(f'<b>{name}</b><br><font style="font-size:13px">{note}</font>', 20, 8, W * len(LANES), 62,
                       'text;align=left;html=1;fontSize=22;' + FONT, kind="title", meta={"name": name, "text": note})
         self.lanes = []
         for i, title in enumerate(LANES):
@@ -31,6 +31,8 @@ class Activity:
             'activity_final': (24, 24, f'shape=endState;fillColor={INK};'),
             'fork': (180, 7, f'fillColor={INK};'),
             'join': (180, 7, f'fillColor={INK};'),
+            'flow_final': (24, 24, 'ellipse;fillColor=#ffffff;'),
+            'accept_event': (180, 54, 'shape=mxgraph.sysml.accEvent;fillColor=#f1f7f4;'),
         }
         w, h, style = specs[kind]
         w = width or w
@@ -42,7 +44,7 @@ class Activity:
             name, _, state = text.partition(' [')
             meta = {'name': name, 'state': state.rstrip(']')}
             self.objects.add(key)
-        self.p.vertex(label, x-w/2, y-h/2, w, h, style + 'html=1;whiteSpace=wrap;fontSize=13;spacing=2;strokeColor=' + INK + ';' + FONT, cid=key, parent=self.lanes[lane], kind=kind, meta=meta)
+        self.p.vertex(label, x-w/2, y-h/2, w, h, 'html=1;whiteSpace=wrap;fontSize=13;spacing=2;' + style + 'strokeColor=' + INK + ';' + FONT, cid=key, parent=self.lanes[lane], kind=kind, meta=meta)
 
     def edge(self, a, b, guard='', via=None):
         x, y = self.pos[a]; xx, yy = self.pos[b]
@@ -69,6 +71,10 @@ def competition():
     n('paper',1,4.4,'Sign paper scorecard with scorer','Field')
     n('merge',2,4.4,kind='merge')
     n('enter',2,5.3,'Enter arrows, written figures and signatures','UC-04')
+    n('changed',4,4.0,'Card change committed','UC-11',kind='accept_event')
+    n('live',4,5.0,'Push changed rows to live boards','UC-11')
+    n('watch',5,5.0,'View rows labelled Unofficial','UC-11')
+    n('liveend',5,5.8,'×',kind='flow_final')
     n('review',3,5.3,'Reconcile the two scorecards','UC-05')
     n('ok',3,6.2,kind='decision',dx=56)
     n('reason',3,6.2,'Return with reason','UC-05',dx=-56,width=110)
@@ -97,6 +103,7 @@ def competition():
     n('end',3,19.3,kind='activity_final')
     g.chain('start','config','entries','prep','blank','shoot','paper','merge','enter','review','ok')
     e('ok','reason','[not reconciled]')
+    g.chain('changed','live','watch','liveend')
     e('reason','merge',via=[(710,g.pos['reason'][1]),(710,g.pos['merge'][1])])
     e('ok','verify','[accepted]')
     e('verify','rank','[all required inputs ready]')
@@ -171,7 +178,7 @@ def publication():
     e('export','done')
     e('want','done','[otherwise]',via=[(30,g.pos['want'][1]),(30,g.pos['done'][1])])
     e('done','end')
-    g.p.vertex('<b>Alternate activity · Two paper scorecards at one target butt</b>',20,g.pos['end'][1]+30,5*W,32,'html=1;align=left;spacingLeft=12;fillColor=#dcebe5;strokeColor=#9eb4ab;fontSize=15;' + FONT, kind='text')
+    g.p.vertex('<b>Separate activities · Two paper scorecards at one target butt (Field to A3) · Viewer lookup (A4)</b>',20,g.pos['end'][1]+30,len(LANES)*W,32,'html=1;align=left;spacingLeft=12;fillColor=#dcebe5;strokeColor=#9eb4ab;fontSize=15;' + FONT, kind='text')
     n('out',1,17.1,kind='activity_initial')
     n('fork',1,17.8,kind='fork')
     n('a',1,18.8,'Keep signed paper card A','Field · UC-04',dx=-57,width=106)
@@ -182,6 +189,10 @@ def publication():
     n('sum',4,21.6,'Use lower disputed arrows; cap sum at lower written total','UC-05 · F-06')
     n('judge',3,22.4,'Verify against both signed originals','UC-05')
     n('closed',2,22.4,kind='activity_final')
+    n('vstart',5,17.1,kind='activity_initial')
+    n('vlookup',5,18.0,'Look up a stored published ranking version; no export','UC-10')
+    n('vend',5,18.9,kind='activity_final')
+    g.chain('vstart','vlookup','vend')
     e('out','fork')
     for k in ('a','b'):
         x,y=g.pos[k]

@@ -72,7 +72,7 @@ Figure 2. Preliminary architecture derived from shared participants. [Open image
 | External and boundary classes | One command or query per screen; commands need a session, A4 queries do not. | Browser screens and server interfaces. |
 | Entity diagram | Map ownership and versions to keys and constraints. | Design classes and database schema. |
 | Three control statecharts | Guard scorecard, match and ranking transitions by role, state and the applicable Book 3 policy. | ScorecardControl, MatchControl and RankingControl. |
-| [UC-04](02-software-requirements.md#uc-04-enter-scorecard), [UC-05](02-software-requirements.md#uc-05-verify-scorecard) and [UC-08](02-software-requirements.md#uc-08-correct-verified-score)–10 communications | Compare the expected revision on writes; separate correction, publication and retrieval. | Conflicting writes are rejected (DD-03). Earlier published versions remain readable (DD-05–07). |
+| [UC-04](02-software-requirements.md#uc-04-enter-scorecard), [UC-05](02-software-requirements.md#uc-05-verify-scorecard) and [UC-08](02-software-requirements.md#uc-08-correct-verified-score)–10 communications | Compare the expected revision on writes; separate correction, publication and retrieval. | Conflicting writes are rejected (DD-03). Earlier published versions remain readable (DD-06, DD-07). |
 
 ## 3. Design evaluation and improved architecture
 
@@ -95,7 +95,7 @@ The preliminary architecture (Figure 2) was evaluated against quality-attribute 
 
 | Scenario | Problem found | Improvement |
 |---|---|---|
-| S1. Two [UC-04](02-software-requirements.md#uc-04-enter-scorecard) changes cite one revision ([NFR-02](02-software-requirements.md#35-non-functional-requirements)). | One must lose; the two sets of arrows cannot merge. | DD-03 rejects the stale write for that card only. |
+| S1. Two [UC-04](02-software-requirements.md#uc-04-enter-scorecard) changes cite one revision ([IF-16](02-software-requirements.md#34-external-interfaces)). | One must lose; the two sets of arrows cannot merge. | DD-03 rejects the stale write for that card only. |
 | S2. A judge tries to verify a card they entered, or A2 submits values to a card assigned to another Scorer ([NFR-07](02-software-requirements.md#35-non-functional-requirements)). | Neither request may be served. | DD-02 checks identity, role and card assignment at the server. |
 | S3. A3 corrects a score after A1 previews a ranking ([NFR-01](02-software-requirements.md#35-non-functional-requirements)). | Releasing the stale preview would publish wrong figures. | DD-06 compares the ranking version and its sources under the event lock and rejects the preview. |
 | S4. PDF rendering or the publication transaction fails ([NFR-08](02-software-requirements.md#35-non-functional-requirements)). | A reader must not see a partial publication. | Render before commit. Roll back the snapshot, timestamp and audit row together; the prior published version remains available. |
@@ -174,7 +174,7 @@ Each view below answers questions from particular stakeholders, following the vi
 | View | Stakeholders | Questions answered | Model kind | Decisions |
 |---|---|---|---|---|
 | Logical and structural | Development team | Which components and classes exist, what each depends on, and where rules and permissions are enforced. | UML component, package and class diagrams | DD-01, DD-02, DD-11, DD-16, DD-18, DD-19, DD-24 |
-| Dynamic | Development team; Results Manager (A1) | How a write is locked, checked, audited and committed, and what happens when a correction or another publication changes the sources after A1 has seen the preview. | UML design-level sequence diagrams | DD-03, DD-04, DD-06, DD-08, DD-17 |
+| Dynamic | Development team; Results Manager (A1) | How a write is locked, checked, audited and committed, and what happens when a correction or another publication changes the sources after A1 has seen the preview. | UML design-level sequence diagrams | DD-03, DD-04, DD-06, DD-08, DD-17, DD-23 |
 | Deployment | Organizing committee; data custodian; development team | Where each part runs, which node reaches the database, and what A1–A4 and a venue screen need to connect. | UML deployment diagram | DD-01, DD-16, DD-23 |
 
 ### Logical and structural view
@@ -203,11 +203,11 @@ Figure 9. Boundaries and interfaces. [Open image](../diagrams/design/design-clas
 
 ### Dynamic view
 
-Figures 10 and 11 refine two analysis interactions to design level: real design classes and operations, the repositories that issue SQL, and the transaction boundary. Figure 10 shows the card lock and revision check of [UC-04](02-software-requirements.md#uc-04-enter-scorecard) (DD-03, DD-04). Figure 11 shows [UC-09](02-software-requirements.md#uc-09-publish-official-results): the PDF is rendered first, then the event lock, the recheck of the preview's sources, the save and the audit row commit together (DD-06). The [UC-09 publication interaction](03-analysis-model.md#uc-09-publish-official-results) gives the same flow at analysis level.
+Figures 10 and 11 refine two analysis interactions to design level: real design classes and operations, the repositories that issue SQL, and the transaction boundary. Figure 10 shows the card lock and revision check of [UC-04](02-software-requirements.md#uc-04-enter-scorecard) (DD-03, DD-04); after the commit it signals ScoreFeedPublisher (DD-23). Figure 11 shows [UC-09](02-software-requirements.md#uc-09-publish-official-results): the PDF is rendered first, then the event lock, the recheck of the preview's sources, the save and the audit row commit together (DD-06). The [UC-09 publication interaction](03-analysis-model.md#uc-09-publish-official-results) gives the same flow at analysis level.
 
 ![UC-04 submit scorecard at design level](../diagrams/design/design-sequence-uc04-submit.png)
 
-Figure 10. Design sequence for submitting a scorecard: card lock, revision check and audit in one transaction. [Open image](../diagrams/design/design-sequence-uc04-submit.png).
+Figure 10. Design sequence for submitting a scorecard: card lock, revision check and audit in one transaction, then the live-scoreboard signal. [Open image](../diagrams/design/design-sequence-uc04-submit.png).
 
 ![UC-09 publish results at design level](../diagrams/design/design-sequence-uc09-publish.png)
 
@@ -280,7 +280,7 @@ Publication is a coordinator operation, not a fourth lifecycle. For Qualificatio
 | Class | Operation | Purpose |
 |---|---|---|
 | RuleValidator | `validate` | Check event settings and positive round dimensions. Scoring method, thresholds and tie order come from Book 3, not user settings. |
-| EntryValidator | `validate`, `checkSubstitution` | Check identifiers, team composition and that each athlete's entries share one age class ([BR-02](02-software-requirements.md#33-business-rules)). Before the team’s first match-play card exists, a replacement must have shot Qualification for the same Member Association and division. Record the Team Manager’s written notice time (Art. 11.4.5; [BR-08](02-software-requirements.md#33-business-rules)). |
+| EntryValidator | `validate`, `checkSubstitution` | Check identifiers, team composition and that each athlete's entries share one age class ([BR-02](02-software-requirements.md#33-business-rules), [BR-03](02-software-requirements.md#33-business-rules)). Before the team’s first match-play card exists, a replacement must have shot Qualification for the same Member Association and division. Record the Team Manager’s written notice time (Art. 11.4.5; [BR-08](02-software-requirements.md#33-business-rules)). |
 | AssignmentValidator | `check` | Reject duplicate target butt and position in the same detail, mismatched entries and cards for a bye. |
 | AuthorizationPolicy | `mayVerify` | Check role and original enterer. Reassignment cannot authorize self-verification. |
 | ScoreCalculator | `calculate`, `reconcile` | Score arrows and total regular ends ([F-01](03-analysis-model.md#algorithm-specifications)–04). A judge-initialled forfeited arrow retains its value but counts as M. Reconcile electronic and paper scorecards under [F-05](03-analysis-model.md#algorithm-specifications); for two paper scorecards use [F-06](03-analysis-model.md#algorithm-specifications). |
@@ -333,9 +333,9 @@ Each interface is a stateless contract implemented by the provider listed.
 
 Figure 13 maps the fourteen domain classes to tables. Two link tables represent team membership and counted scorecards. A separate audit table records committed changes.
 
-![Selected PostgreSQL tables, keys and constraints](../diagrams/design/database-schema.png)
+![PostgreSQL tables, keys and constraints](../diagrams/design/database-schema.png)
 
-Figure 13. Selected PostgreSQL tables, keys and constraints. [Open image](../diagrams/design/database-schema.png).
+Figure 13. PostgreSQL tables, keys and constraints. [Open image](../diagrams/design/database-schema.png).
 
 | Tables | Keys and integrity boundary |
 |---|---|
@@ -371,7 +371,7 @@ Each PIM element maps to a platform mechanism that any server framework must pro
 | Card lock, event lock | `SELECT … FOR UPDATE` on the `scorecard` or `event` row | Held until commit or rollback. The event lock covers correction, publication and the ranking and match commands (DD-03, DD-06, DD-21). |
 | AuditEntry | `INSERT INTO audit_entry` inside the caller's transaction | An audit row cannot commit without its change (DD-04). |
 | IEntryFile, IExport | CSV reader and PDF/CSV writer modules | Replaceable without touching coordinators (DD-19). |
-| IRankingRepository | Queries filtered on `published_at IS NOT NULL` | Lookup cannot reach an unpublished version (DD-07). |
+| IRankingRepository | Queries filtered on `published_at IS NOT NULL` | Lookup cannot reach an unpublished version (DD-19, DD-07). |
 | IScoreFeed | A `text/event-stream` response over HTTPS; the first event holds all rows, later events the changed rows | Events carry a sequence number in send order; the browser applies them in order and replaces all rows on the first event (DD-23). |
 
 Writes send the card or ranking revision in `If-Match`. A stale revision returns 409 Conflict, a failed role or assignment check 403 Forbidden, and invalid values 422 Unprocessable Content with the issues listed.

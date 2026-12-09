@@ -31,6 +31,7 @@ SHAPES = {
     'state': 'rounded=1;arcSize=18;', 'action': 'rounded=1;arcSize=30;',
     'fork': f'fillColor={INK};', 'join': f'fillColor={INK};',
     'flow_final': 'shape=ellipse;perimeter=ellipsePerimeter;aspect=fixed;fillColor=#ffffff;',
+    'accept_event': 'shape=mxgraph.sysml.accEvent;',
     'object_node': BOX, 'object': BOX,
     'partition': 'shape=swimlane;horizontal=1;startSize=36;collapsible=0;swimlaneFillColor=#ffffff;',
     'activation': 'fillColor=#e0ece7;', 'port': 'fillColor=#ffffff;',

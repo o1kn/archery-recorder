@@ -223,7 +223,7 @@ A1, A2 and A3 are signed in; a Scorer acts on assigned cards only. A4 only reads
 | **Alternative flows** | For a judge-declared forfeit, A3 records the winner and Forfeit outcome without invented arrow values. A bye recorded in UC-03 already identifies the advancing entry and Bye outcome; no scoring or second finalization is required. |
 | **Exceptions** | A missing verified card, incomplete played end or unresolved tie prevents a scored result. |
 | **Priority** | High |
-| **Business rules** | BR-00, BR-06, BR-10, BR-12, BR-17, BR-18, BR-19. |
+| **Business rules** | BR-00, BR-01, BR-06, BR-10, BR-12, BR-17, BR-18, BR-19. |
 
 #### UC-08 Correct Verified Score
 
@@ -257,7 +257,7 @@ A1, A2 and A3 are signed in; a Scorer acts on assigned cards only. A4 only reads
 | **Alternative flows** | After a correction and renewed Official status, A1 publishes the next version. The published version number increases once; the earlier version is unchanged. Cancelling the preview saves nothing. |
 | **Exceptions** | A Provisional Qualification ranking, an unresolved cutoff tie, open matches in scope, a stale preview or a repeated confirmation of the same preview block publication. If delivery fails after publication, use UC-10 rather than publishing again. |
 | **Priority** | High |
-| **Business rules** | BR-00, BR-01, BR-11, BR-12, BR-20. |
+| **Business rules** | BR-00, BR-11, BR-12, BR-20. |
 
 #### UC-10 Look Up Published Results
 

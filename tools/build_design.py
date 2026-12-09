@@ -240,7 +240,7 @@ def boundaries():
 def improved():
     p = sheet('Evaluated design', 'Improved architecture',
               'Same subsystems as the preliminary architecture; the evaluation adds the checks and constraints in bold and the notes below.', 1440, 790)
-    box(p, 'views', '«presentation»', 'Browser views', ['A1: setup, entries and publication', 'A2: assigned score entry', 'A3: verification and correction', '<b>Send expectedVersion with each write.</b>'], 24, 132, 320, 162)
+    box(p, 'views', '«presentation»', 'Browser views', ['A1: setup, entries and publication', 'A2: assigned score entry', 'A3: verification and correction', 'A4: live scoreboard and lookup', '<b>Send expectedVersion with each write.</b>'], 24, 132, 320, 162)
     box(p, 'app', '«application»', 'Request handling', ['Authenticate and check the role.', 'Scope Scorer writes to assigned cards.', '<b>Check the role on every write and export (BR-12).</b>'], 535, 132, 320, 162)
     box(p, 'uc', '«application»', 'Use-case controls', ['Setup, scoring, verification and ranking', 'Correction, publication and lookup', '<b>State controls: Scorecard, Ranking, Match.</b>', '<b>One transaction per write command.</b>'], 1050, 132, 360, 162)
     box(p, 'docs', '«file boundaries»', 'Entry and result files', ['EntryFileReader reads supplied entries.', 'ResultExportWriter produces PDF and CSV.', '<b>Render the PDF before taking the event lock.</b>'], 24, 400, 320, 152, BLUE)

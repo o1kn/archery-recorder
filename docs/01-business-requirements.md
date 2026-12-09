@@ -68,7 +68,7 @@ Figure 2. Correction and publication. [Open image](../diagrams/requirements/busi
 | BRQ-04 | Only the assigned Scorer enters a card. Submission needs signed evidence; a blank is not a miss. | [UC-04](02-software-requirements.md#uc-04-enter-scorecard) |
 | BRQ-05 | An independent Judge reconciles both records and checks any judge-initialled forfeited arrow. | [UC-05](02-software-requirements.md#uc-05-verify-scorecard) |
 | BRQ-06 | Verified qualification scores and resolved cutoff ties determine ranking and seeding. Identify counted contributors. | [UC-06](02-software-requirements.md#uc-06-finalize-qualification-ranking) |
-| BRQ-07 | Check team membership and the Team Manager's written notice before accepting a substitution. Keep the seed unchanged. | [UC-02](02-software-requirements.md#uc-02-record-entries), [UC-03](02-software-requirements.md#uc-03-prepare-scorecards) |
+| BRQ-07 | Check team membership and the Team Manager's written notice before accepting a substitution. Keep the seed unchanged. | [UC-02](02-software-requirements.md#uc-02-record-entries) |
 | BRQ-08 | Each completed match identifies its outcome and winner. A forfeit needs no invented scores. | [UC-07](02-software-requirements.md#uc-07-finalize-match-result), [UC-09](02-software-requirements.md#uc-09-publish-official-results) |
 | BRQ-09 | Show the impact before correcting a verified score. Preserve earlier publications and finalized match outcomes. | [UC-08](02-software-requirements.md#uc-08-correct-verified-score) |
 | BRQ-10 | Publish only Official rankings with resolved cutoff ties. For final rankings require all contested matches finalized and all byes recorded. | [UC-09](02-software-requirements.md#uc-09-publish-official-results) |
