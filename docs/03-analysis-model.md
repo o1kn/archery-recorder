@@ -25,12 +25,14 @@ Candidate entity classes come from the nouns in the business requirements and th
 | Venue | Attribute of Tournament | Printed in the results heading; nothing else refers to it. |
 | Signals, timers, target faces | Dropped | Field equipment outside scope ([01 Scope](01-business-requirements.md#scope)). |
 | Team Manager, coaches, Technical Delegate, director of shooting | Dropped | ARS stores no data about them; see [02 §2.2](02-software-requirements.md#22-user-classes-and-permissions). |
+| Viewer, spectator | Dropped | A4 has no account, so ARS stores nothing about a viewer. |
+| Live scoreboard, provisional place | LiveScoreboard (algorithm) | Rows are calculated from the current scorecards on each change and are never saved ([DD-24](04-architecture-design.md#2-design-decisions-and-transformations)). |
 
 ## 2. Static model
 
 ### Context and external boundaries
 
-A1 (Results Manager), A2 (Scorer) and A3 (Judge) are the only external users of ARS. The Results Manager imports entry lists and exports published results. Athletes and Team Managers supply signed scorecards and written notices through these users; neither they nor the director of shooting need an account. No external system exchanges results with ARS.
+A1 (Results Manager), A2 (Scorer) and A3 (Judge) are the only external users who change records. A4 (Viewer) reads live scores and published results without an account; a venue screen is a browser used by A4, not a separate device. The Results Manager imports entry lists and exports published results. Athletes and Team Managers supply signed scorecards and written notices through the operators. No external system exchanges results with ARS.
 
 ![Software system context](../diagrams/analysis/context.png)
 
@@ -79,7 +81,7 @@ Figure 4. Control class hierarchy. [Open image](../diagrams/analysis/control-cla
 
 ### Algorithm specifications
 
-Each «algorithm» class in Figure 4 returns a value; the calling control stores it. Calculations during entry and verification can use draft values. Rankings and scored match outcomes use verified cards. In F-01 to F-14, a is an arrow, e an end, c a scorecard, #{…} a count, and r3(x) means x rounded to three decimal places.
+Each «algorithm» class in Figure 4 returns a value without changing state; the calling class stores it or, for LiveScoreboard, sends it. Calculations during entry and verification can use draft values. Rankings and scored match outcomes use verified cards. In F-01 to F-14, a is an arrow, e an end, c a scorecard, #{…} a count, and r3(x) means x rounded to three decimal places.
 
 **ScoreCalculator.calculate ([UC-04](02-software-requirements.md#uc-04-enter-scorecard), [UC-05](02-software-requirements.md#uc-05-verify-scorecard)).** Turns the recorded arrow values of one card into totals. An empty cell in a played end is not a value: the card is incomplete and has no total.
 
@@ -132,6 +134,8 @@ Each «algorithm» class in Figure 4 returns a value; the calling control stores
 
 **ImpactAnalyzer.analyze ([UC-08](02-software-requirements.md#uc-08-correct-verified-score)).** Preview which RankingEntry records count the corrected card. Recompute candidate team totals for the same Member Association, division and applicable gender so a change to a previously uncounted card can also change the seed. Report published Final versions that used the changed qualification positions or match arrows; they stay unchanged, and the next publication compiles a new version. Flag affected finalized matches for review without replacing their outcomes. On approval, start a new Provisional version for each affected Official Qualification Ranking; its published predecessor remains available unchanged.
 
+**LiveScoreboard.build ([UC-11](02-software-requirements.md#uc-11-view-live-scores)).** Builds the scoreboard rows of one round from the latest saved values and statuses of its cards, under [BR-21](02-software-requirements.md#33-business-rules). In the Qualification Round each card's total and counts come from F-03 and F-04 over the arrows saved so far, and rows are ordered by the F-07 key; equal keys share a provisional place. In a Match Play round each match row shows the set points of F-11 or the running total of F-12. Nothing is stored.
+
 ## 3. Dynamic model
 
 The two views use the same message numbers. Messages are numbered with integers in time order. Gomaa adds a letter per scenario (A1, B1); each diagram here covers one use case and shows its alternatives as guarded operands, so the letter is not needed. Read the numbers in ascending order, skipping any operand whose guard is false. A loop repeats its numbered messages. For [UC-04](02-software-requirements.md#uc-04-enter-scorecard) and [UC-05](02-software-requirements.md#uc-05-verify-scorecard), each `ref` frame names the detail page to read next.
@@ -150,6 +154,7 @@ A message between two software objects is written as an operation with its argum
 | [UC-08 Correct Verified Score](#uc-08-correct-verified-score) | [Sequence](../diagrams/analysis/sequence/UC-08-correct-verified-score.png) | [Communication](../diagrams/analysis/communication/UC-08-correct-verified-score.png) |
 | [UC-09 Publish official results](#uc-09-publish-official-results) | [Sequence](../diagrams/analysis/sequence/UC-09-publish-official-results.png) | [Communication](../diagrams/analysis/communication/UC-09-publish-official-results.png) |
 | [UC-10 Look up published results](#uc-10-look-up-published-results) | [Sequence](../diagrams/analysis/sequence/UC-10-look-up-published-results.png) | [Communication](../diagrams/analysis/communication/UC-10-look-up-published-results.png) |
+| [UC-11 View live scores](#uc-11-view-live-scores) | [Sequence](../diagrams/analysis/sequence/UC-11-view-live-scores.png) | [Communication](../diagrams/analysis/communication/UC-11-view-live-scores.png) |
 
 ### UC-01 Configure event
 
@@ -293,7 +298,7 @@ Figure 30. UC-09 communication: Publish official results. [Open image](../diagra
 
 ### UC-10 Look up published results
 
-The Results Manager selects a published ranking version to view or download as PDF or CSV. Lookup reads that version without recalculating results.
+The Results Manager or a Viewer selects a published ranking version to view; only the Results Manager downloads it as PDF or CSV. Lookup reads that version without recalculating results. The diagrams show the Results Manager; a Viewer sends the same messages up to the detail view.
 
 ![UC-10 sequence: Look up published results](../diagrams/analysis/sequence/UC-10-look-up-published-results.png)
 
@@ -303,6 +308,18 @@ Figure 31. [UC-10](02-software-requirements.md#uc-10-look-up-published-results) 
 
 Figure 32. UC-10 communication: Look up published results. [Open image](../diagrams/analysis/communication/UC-10-look-up-published-results.png).
 
+### UC-11 View live scores
+
+The Viewer opens the scoreboard of a round. LiveScoreCoordinator reads the latest saved values and statuses of the round's cards, and LiveScoreboard builds the rows under BR-21. After that, the coordinator does not wait for the Viewer: every committed change to a card of the round reaches it as an asynchronous `cardChanged` signal from ScorecardControl, or from CorrectionCoordinator after a UC-08 correction. The coordinator reads the round again and rebuilds its rows, because one changed total can move other entries' places, then pushes the rows that differ. The signal is sent after commit, so a rolled-back write never appears.
+
+![UC-11 sequence: View live scores](../diagrams/analysis/sequence/UC-11-view-live-scores.png)
+
+Figure 33. [UC-11](02-software-requirements.md#uc-11-view-live-scores) sequence: View live scores. [Open image](../diagrams/analysis/sequence/UC-11-view-live-scores.png).
+
+![UC-11 communication: View live scores](../diagrams/analysis/communication/UC-11-view-live-scores.png)
+
+Figure 34. UC-11 communication: View live scores. [Open image](../diagrams/analysis/communication/UC-11-view-live-scores.png).
+
 ## 4. State-dependent control
 
 A failed guard leaves the state unchanged. The Message column gives the use case and message number where the transition appears in the communication diagrams of section 3; the sequence diagrams use the same numbers.
@@ -311,7 +328,7 @@ A failed guard leaves the state unchanged. The Message column gives the use case
 
 ![ScorecardControl lifecycle](../diagrams/analysis/state/scorecard.png)
 
-Figure 33. ScorecardControl lifecycle. [Open image](../diagrams/analysis/state/scorecard.png).
+Figure 35. ScorecardControl lifecycle. [Open image](../diagrams/analysis/state/scorecard.png).
 
 | From | Trigger and guard | Destination and effect | Message |
 |---|---|---|---|
@@ -329,7 +346,7 @@ Figure 33. ScorecardControl lifecycle. [Open image](../diagrams/analysis/state/s
 
 ![MatchControl lifecycle](../diagrams/analysis/state/match.png)
 
-Figure 34. MatchControl lifecycle. [Open image](../diagrams/analysis/state/match.png).
+Figure 36. MatchControl lifecycle. [Open image](../diagrams/analysis/state/match.png).
 
 | From | Trigger and guard | Destination and effect | Message |
 |---|---|---|---|
@@ -346,7 +363,7 @@ Figure 34. MatchControl lifecycle. [Open image](../diagrams/analysis/state/match
 
 ![RankingControl lifecycle](../diagrams/analysis/state/ranking.png)
 
-Figure 35. RankingControl lifecycle. [Open image](../diagrams/analysis/state/ranking.png).
+Figure 37. RankingControl lifecycle. [Open image](../diagrams/analysis/state/ranking.png).
 
 | From | Trigger and guard | Destination and effect | Message |
 |---|---|---|---|

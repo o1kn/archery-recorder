@@ -35,17 +35,18 @@ The results office records scores for about 100 athletes. The application makes 
 
 ### 2.1 Product perspective
 
-One browser application serves three roles. The application server checks access and applies Book 3 scoring rules. The database holds the authoritative records. The Judge makes a Qualification ranking Official; the Results Manager publishes it in a separate action. A Final ranking is calculated from Official sources and saved when published, so no one approves it a second time.
+One browser application serves three operator roles and read-only viewers. The application server checks access and applies Book 3 scoring rules. The database holds the authoritative records. The Judge makes a Qualification ranking Official; the Results Manager publishes it in a separate action. A Final ranking is calculated from Official sources and saved when published, so no one approves it a second time.
 
 ### 2.2 User classes and permissions
 
 | Actor | Permitted work | Restriction |
 |---|---|---|
 | A1 Results Manager | Configure events, record entries and substitutions, prepare cards, publish and retrieve results. | Cannot enter, verify or correct scores. |
-| A2 Scorer | Enter, save or submit assigned cards. | Cannot verify a card or access publication and lookup. |
+| A2 Scorer | Enter, save or submit assigned cards. | Cannot verify a card, publish results or download result files. |
 | A3 Judge | Verify cards, finalize Qualification rankings and matches, approve corrections. | Cannot verify a card they entered or publish results. |
+| A4 Viewer | Follow the live scores of a round; view published ranking versions. | No account. Reads only; cannot download files or see an unpublished ranking. |
 
-Operators sign in individually. Each request is checked against the operator's role; a Scorer's request is also checked against the card assignment. Athletes, the Team Manager and the director of shooting supply evidence but have no account.
+Operators sign in individually. Each request is checked against the operator's role; a Scorer's request is also checked against the card assignment. A4 does not sign in and has no write request ([BR-22](#33-business-rules)). Athletes, the Team Manager and the director of shooting supply evidence but have no operator account; when they follow scores they do so as A4.
 
 Tournament roles map to ARS actors as follows. The first three rows cover the four groups named in the course case.
 
@@ -53,10 +54,11 @@ Tournament roles map to ARS actors as follows. The first three rows cover the fo
 |---|---|---|
 | Organizers | A1 Results Manager | The organizers' results office keeps entries and publishes results lists. |
 | Judges | A3 Judge | Judges rule on arrow values and signed cards. |
-| Individual archers, team squads | None | Athletes call arrow values and sign the paper cards; a Scorer types what they sign. |
+| Individual archers, team squads | A4 Viewer | Athletes call arrow values and sign the paper cards; a Scorer types what they sign. In ARS they only read scores. |
 | Scorers | A2 Scorer | Each target needs a scorer; scorers who are not athletes work under officials appointed by the organizers (Book 2 Art. 3.13). |
-| Team Manager | None | Submits substitution notices on paper ([BR-08](#33-business-rules)); A1 records them. |
-| Director of shooting, Technical Delegate, coaches | None | They control shooting, supervise the event or advise athletes; none records or approves a score in ARS. |
+| Team Manager | A4 Viewer when following scores | Submits substitution notices on paper ([BR-08](#33-business-rules)); A1 records them. |
+| Director of shooting, Technical Delegate, coaches | A4 Viewer when following scores | They control shooting, supervise the event or advise athletes; none records or approves a score in ARS. |
+| Spectators, media, venue screen | A4 Viewer | They follow the scoreboard. A venue screen is a browser showing the same scoreboard. |
 
 ### 2.3 Operating environment and constraints
 
@@ -76,7 +78,7 @@ The browser needs a server connection to read or save records. Numbered paper bl
 
 ### 3.1 Use case diagram and owners
 
-![Three actors and ten Archery Recorder use cases](../diagrams/requirements/use-case.png)
+![Four actors and eleven Archery Recorder use cases](../diagrams/requirements/use-case.png)
 
 Figure 1. Actor participation in Archery Recorder. [Open image](../diagrams/requirements/use-case.png)
 
@@ -97,11 +99,12 @@ The diagram has no «include» or «extend» relationships. The main optional be
 | UC-07 | Finalize Match Result | A3 | M4 |
 | UC-08 | Correct Verified Score | A3 | M4 |
 | UC-09 | Publish Official Results | A1 | M5 |
-| UC-10 | Look Up Published Results | A1 | M5 |
+| UC-10 | Look Up Published Results | A1, A4 | M5 |
+| UC-11 | View Live Scores | A4 | M3 |
 
 ### 3.2 Use case specifications
 
-Each actor is signed in; a Scorer acts on assigned cards only. BR-00 and BR-12 apply throughout. Rejected commands leave official records unchanged.
+A1, A2 and A3 are signed in; a Scorer acts on assigned cards only. A4 only reads ([BR-22](#33-business-rules)). BR-00 and BR-12 apply to every write. Rejected commands leave official records unchanged.
 
 #### UC-01 Configure Event
 
@@ -261,17 +264,34 @@ Each actor is signed in; a Scorer acts on assigned cards only. BR-00 and BR-12 a
 | Field | Specification |
 |---|---|
 | **Owner** | M5 |
-| **Primary actor** | A1 Results Manager |
+| **Primary actor** | A1 Results Manager or A4 Viewer |
 | **Secondary actors** | None |
-| **Description** | A1 retrieves a selected published ranking version, without recalculating scores. |
-| **Trigger** | An authorized recipient requests published results. |
+| **Description** | The actor retrieves a selected published ranking version, without recalculating scores. Only A1 downloads files. |
+| **Trigger** | An authorized recipient or a viewer requests published results. |
 | **Preconditions** | The event exists. |
 | **Postconditions** | Lookup and download leave all versions unchanged. |
-| **Normal flow** | 1. A1 selects the event and ranking kind. The system lists published versions and their publication times.<br>2. A1 selects a version and reviews its saved rows, status-only entries and placing basis.<br>3. A1 downloads the same version as PDF or CSV. |
-| **Alternative flows** | Selecting an older version returns that version even when a newer one has been published. |
+| **Normal flow** | 1. The actor selects the event and ranking kind. The system lists published versions and their publication times.<br>2. The actor selects a version and reviews its saved rows, status-only entries and placing basis.<br>3. A1 downloads the same version as PDF or CSV. |
+| **Alternative flows** | Selecting an older version returns that version even when a newer one has been published. A4 has no download, so the flow ends at step 2. |
 | **Exceptions** | If no published version matches, the system reports that no result is available. It never substitutes a Provisional ranking. |
 | **Priority** | Medium |
-| **Business rules** | BR-11, BR-12, BR-20. |
+| **Business rules** | BR-11, BR-12, BR-20, BR-22. |
+
+#### UC-11 View Live Scores
+
+| Field | Specification |
+|---|---|
+| **Owner** | M3 |
+| **Primary actor** | A4 Viewer |
+| **Secondary actors** | None |
+| **Description** | A4 follows the running scores of a round while the cards are being entered. The board is always labelled Unofficial; each row shows whether its card is verified. |
+| **Trigger** | A viewer, or the committee for a venue screen, opens the scoreboard. |
+| **Preconditions** | The event and round exist and the round has issued scorecards. |
+| **Postconditions** | No record changes. |
+| **Normal flow** | 1. A4 selects the event and round.<br>2. The system shows the rows of BR-21 under the label Unofficial. In the Qualification Round there is one row per card: target and position, athlete name, Member Association code, running total, the two BR-07 counts for the distance, card status and a provisional place. In a Match Play round there is one row per match: both entries, set points or running score, and card status.<br>3. When a card of the round is saved, submitted, verified, returned, held, released, given a decided value or corrected, the system sends the changed rows to every open scoreboard of that round.<br>4. A4 closes the scoreboard. |
+| **Alternative flows** | **A11.1 Reconnect (Step 3):** If the connection drops, the scoreboard shows that it is reconnecting, receives all current rows again, replacing what it showed, and continues. |
+| **Exceptions** | If no card of the round has a saved value, the system shows the entries with empty scores. |
+| **Priority** | Medium |
+| **Business rules** | BR-07, BR-21, BR-22. |
 
 ### 3.3 Business rules
 
@@ -298,12 +318,14 @@ Each actor is signed in; a Scorer acts on assigned cards only. BR-00 and BR-12 a
 | BR-18 | For a shoot-off between two or more sides compare one arrow per individual or one per team member. Compare scores, then closest arrows in order; repeat for sides still tied. A side absent at the announcement forfeits. | WA Book 3 Art. 12.5.2 |
 | BR-19 | A bye advances the entry without scoring. Arrows shot during a bye are practice and are not recorded. Record a forfeit declared by a Judge as the match outcome without fabricating scores. | WA Book 3 Arts. 10.2, 11.4.2 |
 | BR-20 | Medal matches determine ranks 1–4. Within the same elimination stage order eligible losing entries by their losing-match one-arrow average of regulation arrows, rounded to 0.001. Among equal averages, entries that lost in a shoot-off rank higher, ordered by their shoot-off arrow average; entries still equal share a place. Entries without an average, such as a forfeit before shooting, follow them in that stage. Order nonqualifiers by qualification ranking. A disqualified entry loses its placing. Status-only rows have no rank or countable total. | WA Book 3 Arts. 12.6 (version 2026-08-15), 13.1, 13.5 |
+| BR-21 | Live scores are unofficial. Show the latest saved values of each card in the round with its status; "awaiting the Judge" is shown only for a Submitted card. In the Qualification Round order rows by running total, then the BR-07 counts; the provisional place is for display only and never feeds a ranking, seed or publication. In a Match Play round show each match with its set points or running score and no place. | Committee display policy; BR-06 |
+| BR-22 | A Viewer needs no account and only reads. The scoreboard and lookup show names, Member Association codes, target positions, arrow values, totals, statuses and published rows. They never show PINs, signatures, contact fields or an unpublished ranking. Only A1 downloads result files. | Access policy; NFR-11 |
 
 ### 3.4 External interfaces
 
 | ID | Interface | Input, action and response |
 |---|---|---|
-| IF-01 | LoginUI: all actors | Accept operator ID and masked PIN; show the active identity and permitted work. |
+| IF-01 | LoginUI: A1, A2, A3 | Accept operator ID and masked PIN; show the active identity and permitted work. |
 | IF-02 | EventConfigUI: A1 | Enter event and round settings; show validation errors or the saved event. |
 | IF-03 | EntryListUI: A1 | Enter or import athletes and members; preview errors and record eligible substitutions with written notice time. |
 | IF-04 | ScorecardSetupUI: A1 | Assign target butt, position and Scorer; record supplied matches and byes and retrieve numbered blanks. |
@@ -313,11 +335,12 @@ Each actor is signed in; a Scorer acts on assigned cards only. BR-00 and BR-12 a
 | IF-08 | MatchResultUI: A3 | Show entries and scoring basis; record shoot-off values and closest ranks or a forfeit; confirm the outcome and winner. |
 | IF-09 | CorrectionUI: A3 | Accept the proposed arrow value and reason; preview affected results and allow approval or cancellation. |
 | IF-10 | PublicationUI: A1 | Select event and ranking kind, preview or show blockers, confirm publication and return version and time. |
-| IF-11 | LookupUI: A1 | Select a published ranking version, inspect its rows and download PDF or CSV. |
+| IF-11 | LookupUI: A1, A4 | Select a published ranking version and inspect its rows. A1 can also download PDF or CSV. |
 | IF-13 | EntryFileReader: entry file | Read athlete number, name, gender, Member Association and event entry from an approved file; preview errors before saving. |
 | IF-14 | ResultExportWriter: result files | Render the selected published version as PDF or CSV with its event, ranking kind, version and publication time. No external results API is required. |
 | IF-15 | Hardware | Standard browser device with display, keyboard or touch and ordinary upload and download. |
-| IF-16 | Communications | Authenticated HTTPS request and reply. Reject stale writes and return the committed state or a reason. |
+| IF-16 | Communications | HTTPS request and reply, signed in for A1, A2 and A3. Reject stale writes and return the committed state or a reason. A4 reads published lookups and the scoreboard without sign-in; the scoreboard receives its rows over a one-way server-sent event stream. |
+| IF-17 | ScoreboardUI: A4 | Select event and round; show rows labelled Unofficial, apply the changes in the order received and show when the stream is reconnecting. |
 
 IF-12 is retired and has not been reassigned.
 
@@ -330,11 +353,12 @@ Correct scores, independent verification and attributable changes take priority 
 | NFR-01 | Match the Judge-approved answer sheet for ordinary and cutoff ties, a short team, substitution, forfeited arrow, forfeit, bye, two-paper reconciliation, final-ranking ties and a correction after publication. | Compare winners, seed contributors and published ranks. For written totals 57 and 60 and reconciled sum 58, accept 57. A missing written total blocks verification. Entry A scores 140 with 15 arrows and loses a shoot-off; entry B scores 84 with 9 arrows and loses without one, in the same stage. Both averages are 9.333, and A ranks above B. A recurve entry with a bye that shoots three practice arrows in each of the first three sets advances with no scorecard or recorded arrows and gets the same Final place as without the practice. |
 | NFR-02 | At peak, p95 from Submit to committed response is at most 2 seconds. | Time 300 valid submissions at the browser; count timeouts as failures. |
 | NFR-03 | At least 95% of authorized worklist reloads at peak finish within 3 seconds; each successful load contains all in-scope submissions awaiting verification at query start. | Time from reload to display and compare rows with records at query start. Exclude operator delay. |
-| NFR-07 | Zero unauthorized reads or writes across roles and card assignments. | Exercise direct requests and screens for card reassignment, self-verification and restricted publication and lookup. |
+| NFR-07 | Zero unauthorized reads or writes across roles and card assignments. | Exercise direct requests and screens for card reassignment, self-verification, publication and downloads. Send every write request and every download without an account, as A4 would. |
 | NFR-08 | Every tested business write meets BR-00 with no unmatched audit entries. | Compare committed changes with audit history, including drafts, substitutions, corrections and publication. Force a failure before commit; neither change may survive. |
 | NFR-09 | Five of five operators pick the correct assigned card and distinguish saved draft, committed submission, rejection and unknown outcome without help. | Present similar paper codes and each outcome, including a lost reply. Observe identification and recovery by reload. |
-| NFR-11 | No PINs, signature images or private contact fields appear in PDF or CSV; each rehearsal recipient has a designated custodian. | Inspect both formats and reconcile recipients with the approved distribution list. |
+| NFR-11 | No PINs, signature images or private contact fields appear in PDF, CSV or scoreboard rows; each rehearsal recipient of a file has a designated custodian. | Inspect both formats and the stream payload, and reconcile recipients with the approved distribution list. |
 | NFR-12 | Substitution eligibility uses documented notice receipt time, not the browser clock or later confirmation time. | With no match-play card, test receipt one second before, at and one second after the deadline; accept the first two only. An existing match-play card blocks all three. |
+| NFR-13 | With 300 open scoreboards during the peak in NFR-02, 95% of committed card changes appear on every open scoreboard of the round within 5 seconds, and NFR-02 still holds. | Open 300 test clients that log, for each change, the time it is applied. Compare the last client's time with the commit time. A dropped stream must recover to the current rows. |
 
 NFR-04 through NFR-06 and NFR-10 are retired identifiers and have not been reassigned.
 

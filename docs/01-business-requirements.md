@@ -13,12 +13,13 @@ The results office must account for the scores of about 100 athletes at a region
 | Organizing committee and Results Manager (A1) | The committee approves the programme, entries and pairings. A1 records them and publishes official rankings. |
 | Scorer (A2) | Records the final arrow values and signed figures on an assigned scorecard. |
 | Judge (A3) | Reconciles cards, finalizes qualification rankings and match outcomes, and approves corrections. |
-| Athletes and paper scorers | Check and sign the target record. |
+| Athletes and paper scorers | Check and sign the target record. Athletes also follow scores as viewers (A4). |
 | Member Association and Team Manager | Identify eligible athletes and submit written substitution notices. |
 | Director of shooting and field officials | Conduct shooting and supply official outcomes. |
+| Spectators and media (A4 Viewer) | Follow unofficial live scores and published results. |
 | Data custodian | Agrees access, recipients, retention and disposal. |
 
-Only A1, A2 and A3 operate the application.
+Only A1, A2 and A3 change records. A4 reads without an account.
 
 ## Business objectives
 
@@ -34,14 +35,14 @@ BO-03 follows how World Archery events divide the work. A scorer may correct an 
 
 ## Scope
 
-**In scope:** Event and round settings, approved entries and team members, substitutions, supplied pairings, target butt and position, numbered scorecards, paper reconciliation, qualification rankings, match outcomes, corrections and publication. The Results Manager can retrieve a published ranking version as PDF or CSV.
+**In scope:** Event and round settings, approved entries and team members, substitutions, supplied pairings, target butt and position, numbered scorecards, paper reconciliation, qualification rankings, match outcomes, corrections and publication. The Results Manager can retrieve a published ranking version as PDF or CSV. Viewers can follow unofficial live scores of a round and view published versions.
 
-**Out of scope:** Athlete self-registration, payments, scheduling, bracket generation, field rulings and appeals, shooting signals, electronic target measurement, public access, field infrastructure, offline synchronization, peripheral integration, push feeds and concurrent-task design.
+**Out of scope:** Athlete self-registration, payments, scheduling, bracket generation, field rulings and appeals, shooting signals, electronic target measurement, field infrastructure, offline synchronization and peripheral integration. Broadcast and training data (heart rate, arrow positions on the face, continuous wind readings, athlete profiles) need sensors or editorial staff that the results office does not have. Medal tables are left to the committee, which compiles them from the published Final rankings. Records need ratification by World Archery. Weather is not recorded because it does not change a score.
 
 ## Business process
 
 1. The Results Manager records the approved event, rounds and entries. The Manager assigns targets and Scorers from the session plan and releases numbered qualification blanks.
-2. The Scorer matches the number to the paper record, enters each played end and submits the signed figures. The Judge compares the two records and verifies, returns or holds the card. Only verified cards count.
+2. The Scorer matches the number to the paper record, enters each played end and submits the signed figures. The Judge compares the two records and verifies, returns or holds the card. Only verified cards count. Meanwhile viewers follow the saved totals on a scoreboard marked Unofficial.
 3. The Judge reviews the qualification ranking and team seeds and makes the ranking Official. Equal totals across the cutoff are then shot off, and the Judge records the result. Before a team's first match-play card exists, the Results Manager may record an eligible substitution on written notice from the Team Manager.
 4. The Results Manager prepares cards for supplied matches and records byes without cards. The Judge finalizes a scored match from both verified cards or records a declared forfeit. The record identifies the winner, not the incident on the field.
 
@@ -73,6 +74,7 @@ Figure 2. Correction and publication. [Open image](../diagrams/requirements/busi
 | BRQ-10 | Publish only Official rankings with resolved cutoff ties. For final rankings require all contested matches finalized and all byes recorded. | [UC-09](02-software-requirements.md#uc-09-publish-official-results) |
 | BRQ-11 | Retrieve the selected published version, including status-only rows and the basis of final placings. | [UC-10](02-software-requirements.md#uc-10-look-up-published-results) |
 | BRQ-12 | Attribute every business change to its operator. Entry and verification remain independent after reassignment. | [UC-01](02-software-requirements.md#uc-01-configure-event)–[UC-09](02-software-requirements.md#uc-09-publish-official-results) |
+| BRQ-13 | Let athletes and spectators follow running scores while cards are entered, on a board labelled unofficial that shows which cards are verified, without giving them write access. | [UC-11](02-software-requirements.md#uc-11-view-live-scores) |
 
 ## References
 
