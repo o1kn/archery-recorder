@@ -30,6 +30,8 @@ Only A1, A2 and A3 operate the application.
 | BO-04 | Trace the impact of a correction. | A Judge can see affected ranks, seeds and finalized matches before approval. Earlier published results remain retrievable. |
 | BO-05 | Prevent premature publication. | A Provisional ranking cannot be published; each published version identifies its event, ranking kind, version and time. |
 
+BO-03 follows how World Archery events divide the work. A scorer may correct an addition but not an arrow value; that needs the agreement of the athletes on the target or a Judge, before the arrows are withdrawn (Judge Guidebook 5.6). Scorers who are not athletes work under officials appointed by the organizers (Book 2 Art. 3.13.1.2), and the Technical Delegate verifies results and the publication of the results lists (Art. 3.4.4.1). Results operations are a separate team: at the 2026 Asian Games the Result Team conducts the qualification target draw under the Technical Delegate's supervision (Team Leaders Guide 3.1.1). In ARS, the Judge verifies the card and the Results Manager publishes the ranking ([DD-06](04-architecture-design.md#2-design-decisions-and-transformations)), so no one approves their own work.
+
 ## Scope
 
 **In scope:** Event and round settings, approved entries and team members, substitutions, supplied pairings, target butt and position, numbered scorecards, paper reconciliation, qualification rankings, match outcomes, corrections and publication. The Results Manager can retrieve a published ranking version as PDF or CSV.
@@ -77,3 +79,6 @@ Figure 2. Correction and publication. [Open image](../diagrams/requirements/busi
 - [SWD392 project brief](brief/project-brief.md)
 - [Archery Recorder software requirements and business rules](02-software-requirements.md)
 - World Archery, Book 3: Target Archery, [version 2026-01-27](https://extranet.worldarchery.sport/documents/index.php/Rules/Rule_Book_versions/2026-01-27/EN-Book_3_-_2026-01-27_Version.pdf) and [differences 2026-08-15](https://extranet.worldarchery.sport/documents/index.php/Rules/Rule_Book_versions/2026-08-15/EN/EN-Book_3_-_Differences_-_2026-08-15_Version.pdf) (Art. 12.6)
+- World Archery, [Book 2: Events, version 2026-01-27](https://extranet.worldarchery.sport/documents/index.php/Rules/Rule_Book_versions/2026-01-27/EN-Book_2_-_2026-01-27_Version.pdf) (Arts. 3.4.4.1, 3.13.1.2)
+- World Archery, [Judge Guidebook](https://extranet.worldarchery.sport/documents/index.php/Judging/Manuals/JudgeGuidebook_ENG.pdf) (Section 5.6)
+- Aichi-Nagoya 2026 Asian Games, [Archery Team Leaders Guide](https://www.ianseo.net/TourData/2026/30226/05.TLG-Archery_Asian-Games.pdf) (Section 3.1.1)

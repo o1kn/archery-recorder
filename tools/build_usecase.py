@@ -21,5 +21,6 @@ def build():
         for i, uid in enumerate(ids):
             name = f'{uid} {SEQ[uid][0]}'
             p.vertex(name,cx,top+i*row_h,208,62,cid=uid,kind='usecase',parent='system',meta={'name':name})
-            p.edge('', 'exitX=1;exitY=0.33;' if side == 'left' else '', source=aid,target=uid,kind='association')
+            p.edge('', 'exitX=1;exitY=0.33;' if side == 'left' else '', source=aid,target=uid,kind='association',
+                   meta={'navigable': True})
     return [(ROOT/'diagrams/requirements/use-case',[p])]

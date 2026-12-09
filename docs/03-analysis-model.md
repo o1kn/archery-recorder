@@ -6,6 +6,26 @@ Use case traceability across documents: [00 · Use case traceability](00-brief-t
 
 Boundary objects take requests, control objects coordinate one use case, and entity objects hold persisted facts.
 
+Candidate entity classes come from the nouns in the business requirements and the use case steps. Each noun was kept as a class, folded into another class as an attribute, or dropped.
+
+| Noun | Result | Reason |
+|---|---|---|
+| Tournament, event, round | Classes | Each has its own settings and lifetime; one tournament holds many events, one event many rounds. |
+| Athlete, Member Association | Classes | An athlete is identified by number and may enter several events; the association owns the code shown in results. |
+| Entry, team | Entry | A team has no data of its own beyond its members, so one Entry holds one, two or three athletes ([DD-22](04-architecture-design.md#2-design-decisions-and-transformations)). |
+| Match, bracket | Match | The committee supplies the bracket; ARS records the supplied matches and their outcomes, including byes and forfeits. |
+| Scorecard, end, arrow | Classes | Each level carries its own status or value; a forfeited arrow keeps its recorded value but counts as M (F-02). |
+| Score, total, set points, 10s, Xs | Attributes | They are derived from arrows or written on the card. |
+| Target, target butt, position | Attributes of Scorecard | They place a card; nothing else refers to them. |
+| Shoot-off | End with kind `ShootOff` | Its arrows are recorded like any end but kept out of the regulation total. |
+| Correction | Class | A change to a verified arrow must keep the old value, the reason and the approving Judge. |
+| Ranking, results list | Ranking and RankingEntry | A ranking has versions and a publication state; a list is a published version. |
+| Judge, scorer, results manager | User with `role` | The three differ only in permissions. |
+| PDF, CSV file | Dropped | Output formats of a published ranking, produced by a boundary class. |
+| Venue | Attribute of Tournament | Printed in the results heading; nothing else refers to it. |
+| Signals, timers, target faces | Dropped | Field equipment outside scope ([01 Scope](01-business-requirements.md#scope)). |
+| Team Manager, coaches, Technical Delegate, director of shooting | Dropped | ARS stores no data about them; see [02 §2.2](02-software-requirements.md#22-user-classes-and-permissions). |
+
 ## 2. Static model
 
 ### Context and external boundaries

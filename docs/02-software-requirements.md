@@ -47,6 +47,17 @@ One browser application serves three roles. The application server checks access
 
 Operators sign in individually. Each request is checked against the operator's role; a Scorer's request is also checked against the card assignment. Athletes, the Team Manager and the director of shooting supply evidence but have no account.
 
+Tournament roles map to ARS actors as follows. The first three rows cover the four groups named in the course case.
+
+| Role or group | ARS actor | Reason |
+|---|---|---|
+| Organizers | A1 Results Manager | The organizers' results office keeps entries and publishes results lists. |
+| Judges | A3 Judge | Judges rule on arrow values and signed cards. |
+| Individual archers, team squads | None | Athletes call arrow values and sign the paper cards; a Scorer types what they sign. |
+| Scorers | A2 Scorer | Each target needs a scorer; scorers who are not athletes work under officials appointed by the organizers (Book 2 Art. 3.13). |
+| Team Manager | None | Submits substitution notices on paper ([BR-08](#33-business-rules)); A1 records them. |
+| Director of shooting, Technical Delegate, coaches | None | They control shooting, supervise the event or advise athletes; none records or approves a score in ARS. |
+
 ### 2.3 Operating environment and constraints
 
 The browser needs a server connection to read or save records. Numbered paper blanks identify their electronic counterparts. The server timestamps transactions; the committee controls the distribution and retention of downloads.
@@ -68,6 +79,8 @@ The browser needs a server connection to read or save records. Numbered paper bl
 ![Three actors and ten Archery Recorder use cases](../diagrams/requirements/use-case.png)
 
 Figure 1. Actor participation in Archery Recorder. [Open image](../diagrams/requirements/use-case.png)
+
+Each arrow points from the primary actor that starts the use case; no use case starts an interaction with an actor.
 
 The owner is the coursework member responsible for the specification, not a software permission.
 
