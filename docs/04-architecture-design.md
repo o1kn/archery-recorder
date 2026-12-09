@@ -214,9 +214,9 @@ Figures 7–9 give full signatures. Operations take identifiers (`EventId`, `Ent
 
 | Signature | Purpose |
 |---|---|
-| `EventConfigCoordinator.saveEvent`, `openEvent` | Save the event as Draft with its rounds: division, gender, age class, event type, substitution deadline, distance, number of ends and arrows per end. Book 3 supplies the scoring rules. `openEvent` moves a confirmed Draft to Open. |
+| `EventConfigCoordinator.saveEvent`, `reviseEvent`, `openEvent` | Save the event as Draft with its rounds: division, gender, age class, event type, substitution deadline, distance, number of ends and arrows per end. Book 3 supplies the scoring rules. `reviseEvent` revalidates and changes a Draft; `openEvent` moves a confirmed Draft to Open. |
 | `EntryCoordinator.checkEntries`, `saveEntries`, `substitute` | Report row errors before saving, and repeat the checks when saving. For a substitution, check the replacement and the Team Manager’s written notice before changing the team members. |
-| `ScorecardSetupCoordinator.loadRound`, `recordPairings`, `recordBye`, `createCards` | Record the committee's supplied pairings as Paired matches. Assign a numbered card, target butt, position, detail and scorer to each entry in the round or match. An official bye advances without a card. |
+| `ScorecardSetupCoordinator.loadRound`, `recordPairings`, `recordBye`, `createCards` | Record the committee's supplied pairings through MatchControl as Paired matches. Assign a target butt, position, detail and scorer to each entry in the round or match; ScorecardControl issues each numbered card. An official bye advances without a card. |
 | `CorrectionCoordinator.preview`, `apply` | Preview downstream changes first. On judge approval, record the reason and old and new value for each verified arrow corrected. |
 | `PublicationCoordinator.preview`, `publish` | Preview an Official Qualification ranking with its cutoff resolved, or compile the Final ranking in memory under [F-14](03-analysis-model.md#algorithm-specifications) and list matches flagged for review. Under the event lock, recheck the source versions and the publication state the preview saw (Qualification still unpublished; latest Final version unchanged), so a replayed confirmation is rejected. Then set `publishedAt` on the Qualification version or save the Final rows as the next Official version with `publishedAt` (DD-06, DD-08). |
 | `LookupCoordinator.find`, `detail`, `export` | A1 searches published ranking versions, views one snapshot and downloads its PDF or CSV. No calculation is run. |
@@ -236,6 +236,7 @@ ScorecardControl checks role and card assignment. Each write compares `expectedV
 | `hold` | A3; Submitted; a reason for holding is given. | OnHold; the card contributes no score. |
 | `release` | A3; OnHold. | Submitted for another review; release does not verify. |
 | `enterDecidedValue` | Independent A3; Submitted; the judge has determined the final arrow value. | Re-enter the value and recalculate; the card remains Submitted. After verification, use [UC-08](02-software-requirements.md#uc-08-correct-verified-score) instead. |
+| `issue` | A1 in [UC-03](02-software-requirements.md#uc-03-prepare-scorecards); valid placement; no card yet for the entry in the round or match. | Create the numbered card as NotEntered, assigned to the Scorer. |
 
 #### RankingControl
 
@@ -255,6 +256,9 @@ RankingControl governs Qualification rankings only. A Final ranking has no lifec
 | `open` | A3; a contested Match exists. | Show the contestants and their cards. A1 records a bye in [UC-03](02-software-requirements.md#uc-03-prepare-scorecards); the sole contestant advances without scoring. |
 | `recordForfeit` | A3; a contestant has forfeited. | Record the forfeit and winner without requiring scores for unplayed ends. |
 | `recordTieEnds` | A3; ReadyToFinalize; both verified scores tie. | Record each shoot-off as an End and its arrows, then order the two sides with ShootOffComparator ([F-13](03-analysis-model.md#algorithm-specifications)). |
+| `recordPairing` | A1 in UC-03; the pairing names one or two entries of the event. | Create the Match as Paired. |
+| `recordBye` | A1 in UC-03; Paired with one supplied entry. | Set status and outcome Bye and the winner; no cards. |
+| `markReady` | A1 in UC-03; Paired; both contestants' cards issued. | Ready. |
 | `finalize` | A3; ReadyToFinalize; the scoring policy or a forfeit determines the winner. | Set Match.status to Finalized and record the outcome and winner. Later corrections flag the match for review without changing its outcome. |
 
 Publication is a coordinator operation, not a fourth lifecycle. For Qualification, [UC-09](02-software-requirements.md#uc-09-publish-official-results) selects the Official version from [UC-06](02-software-requirements.md#uc-06-finalize-qualification-ranking) once its cutoff is resolved. For Final, UC-09 compiles the rows from current Official sources; review flags are shown but block nothing (DD-09). Publication sets `publishedAt` on that version; lookup ignores versions without it.
@@ -360,7 +364,7 @@ Writes send the card or ranking revision in `If-Match`. A stale revision returns
 | Use case | Method and path | PIM operation | Main responses |
 |---|---|---|---|
 | Sign-in | `POST /api/session` | `SessionService.login` | 200, 401 |
-| [UC-01](02-software-requirements.md#uc-01-configure-event) | `POST /api/tournaments/{tournamentId}/events`; `POST /api/events/{eventId}/open` | `EventConfigCoordinator.saveEvent`, `openEvent` | 200, 201, 409, 422 |
+| [UC-01](02-software-requirements.md#uc-01-configure-event) | `POST /api/tournaments/{tournamentId}/events`; `PUT /api/events/{eventId}`; `POST /api/events/{eventId}/open` | `EventConfigCoordinator.saveEvent`, `reviseEvent`, `openEvent` | 200, 201, 409, 422 |
 | [UC-02](02-software-requirements.md#uc-02-record-entries) | `POST /api/events/{eventId}/entries/check`; `POST /api/events/{eventId}/entries`; `POST /api/entries/{entryId}/substitutions` | `EntryCoordinator.checkEntries`, `saveEntries`, `substitute` | 200, 201, 422 |
 | [UC-03](02-software-requirements.md#uc-03-prepare-scorecards) | `GET /api/rounds/{roundId}`; `POST /api/rounds/{roundId}/matches`; `POST /api/rounds/{roundId}/scorecards`; `POST /api/matches/{matchId}/bye` | `ScorecardSetupCoordinator.loadRound`, `recordPairings`, `createCards`, `recordBye` | 200, 201, 409, 422 |
 | [UC-04](02-software-requirements.md#uc-04-enter-scorecard) | `GET /api/scorecards/{cardNo}`; `PUT /api/scorecards/{cardNo}/draft`; `POST /api/scorecards/{cardNo}/submit` | `ScorecardControl.saveDraft`, `submit` | 200, 403, 409, 422 |
