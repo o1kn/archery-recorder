@@ -56,28 +56,30 @@ def sm_scorecard():
 
 
 def sm_match():
-    p = Page("MatchControl statechart", 1170, 635)
-    p.vertex("MatchControl · Match Play Round (UC-03, UC-07, UC-08)", 20, 6, 1100, 28, TITLE, kind='title')
+    p = Page("MatchControl statechart", 1370, 635)
+    p.vertex("MatchControl · Match Play Round (UC-03, UC-07, UC-08)", 20, 6, 1300, 28, TITLE, kind='title')
     initial(p, "i", 22, 144)
-    choice(p, "c", 92, 142)
-    state(p, "rd", "Ready", 245, 122, w=180, body="two entries; cards prepared")
-    state(p, "by", "Bye", 245, 378, w=180, body="one entry advances; no cards")
-    state(p, "sc", "Scoring", 598, 122, w=195, body="cards being entered or verified")
-    state(p, "rf", "ReadyToFinalize", 575, 365, w=225, h=80, body="compare verified scores or record forfeit")
-    state(p, "fi", "Finalized", 932, 365, w=200, h=80, body="winner and outcome recorded")
-    trans(p, "i", "c", "")
+    state(p, "pa", "Paired", 70, 126, w=150, body="supplied pairing recorded")
+    choice(p, "c", 352, 142)
+    state(p, "rd", "Ready", 445, 122, w=180, body="two entries; cards prepared")
+    state(p, "by", "Bye", 445, 378, w=180, body="one entry advances; no cards")
+    state(p, "sc", "Scoring", 798, 122, w=195, body="cards being entered or verified")
+    state(p, "rf", "ReadyToFinalize", 775, 365, w=225, h=80, body="compare verified scores or record forfeit")
+    state(p, "fi", "Finalized", 1132, 365, w=200, h=80, body="winner and outcome recorded")
+    trans(p, "i", "pa", "")
+    trans(p, "pa", "c", "cards or bye", style_extra=ABOVE)
     trans(p, "c", "rd", "[two entries]", style_extra=ABOVE)
-    trans(p, "c", "by", "[official bye]<br>/ set winner and outcome Bye", points=[(105, 407)])
+    trans(p, "c", "by", "[official bye]<br>/ set winner and outcome Bye", points=[(365, 407)])
     trans(p, "rd", "sc", "first match card submitted")
-    trans(p, "rd", "rf", "judge records forfeit", points=[(335, 252), (614, 252)], style_extra=ports(.5, 1, .17, 0))
+    trans(p, "rd", "rf", "judge records forfeit", points=[(535, 252), (814, 252)], style_extra=ports(.5, 1, .17, 0))
     trans(p, "sc", "rf", "both cards verified<br>or judge records forfeit", style_extra=ports(.65, 1, .65, 0))
     trans(p, "rf", "rf", "record shoot-off [tied]<br>/ compare F-13; repeat tied sides",
-          points=[(607, 527), (767, 527)], style_extra=ports(.14, 1, .85, 1) + BELOW)
+          points=[(807, 527), (967, 527)], style_extra=ports(.14, 1, .85, 1) + BELOW)
     trans(p, "rf", "fi", "finalize [winner known]<br>/ set outcome and winner", style_extra=ABOVE)
     trans(p, "fi", "fi", "correction affects a card<br>/ flag for UC-08/09 previews only;<br>keep recorded outcome",
-          points=[(960, 265), (1105, 265)], style_extra=ports(.14, 0, .86, 0) + ABOVE)
-    p.vertex("F-11/F-12 choose set points or cumulative score. For a tie, MatchControl calls F-13: score, then closest-arrow order; repeat any remaining tie. Absence at announcement is a forfeit; do not invent arrow scores.",
-             35, 501, 430, 112, NOTE, kind='note')
+          points=[(1160, 265), (1305, 265)], style_extra=ports(.14, 0, .86, 0) + ABOVE)
+    p.vertex("UC-03 records each supplied pairing as a Paired match before cards are issued. F-11/F-12 choose set points or cumulative score. For a tie, MatchControl calls F-13: score, then closest-arrow order; repeat any remaining tie. Absence at announcement is a forfeit; do not invent arrow scores.",
+             35, 501, 600, 100, NOTE, kind='note')
     return p
 
 

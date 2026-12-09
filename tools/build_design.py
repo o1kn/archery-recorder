@@ -148,9 +148,9 @@ def controls():
     xs = [24, 504, 1030, 1540]
     for x, title in zip(xs, ['USE-CASE COORDINATORS', 'COLLABORATORS', 'STATE-DEPENDENT CONTROLS', 'POLICIES / ALGORITHMS']): section(p, title, x, 101, 420)
     rows = [
-        ('EventConfigCoordinator', 'UC-01', ['saveEvent(details: EventDetails, rounds: RoundSpec[*]): EventId'], 'RuleValidator', 'business logic', ['validate(event: EventDetails, rounds: RoundSpec[*]): Issues']),
+        ('EventConfigCoordinator', 'UC-01', ['saveEvent(details: EventDetails, rounds: RoundSpec[*]): EventId', 'openEvent(event: EventId): EventStatus'], 'RuleValidator', 'business logic', ['validate(event: EventDetails, rounds: RoundSpec[*]): Issues']),
         ('EntryCoordinator', 'UC-02', ['checkEntries(rows: Row[*]): EntryCheck', 'saveEntries(rows: ConfirmedRow[*]): EntryId[*]', 'substitute(team, member, replacement, noticeTime): Receipt'], 'EntryValidator', 'business logic', ['validate(rows: Row[*], event: EventId): EntryCheck', 'checkSubstitution(team, replacement, noticeTime): Issues']),
-        ('ScorecardSetupCoordinator', 'UC-03', ['createCards(round: RoundId, assignments: Assignment[*]): CardId[*]'], 'AssignmentValidator', 'business logic', ['check(round: RoundId, proposed: Assignment[*]): Issues']),
+        ('ScorecardSetupCoordinator', 'UC-03', ['loadRound(round: RoundId): RoundSheet', 'recordPairings(round: RoundId, pairings: Pairing[*]): MatchId[*]', 'recordBye(match: MatchId, entry: EntryId): void', 'createCards(round: RoundId, assignments: Assignment[*]): CardId[*]'], 'AssignmentValidator', 'business logic', ['check(round: RoundId, proposed: Assignment[*]): Issues', 'checkPairings(round: RoundId, pairings: Pairing[*]): Issues', 'checkBye(match: MatchId): Issues']),
         ('CorrectionCoordinator', 'UC-08', ['preview(change: ArrowChange): Impact', 'apply(change: ArrowChange, impact: Impact): Receipt'], 'ImpactAnalyzer', 'algorithm', ['analyze(change: ArrowChange): Impact']),
         ('PublicationCoordinator', 'UC-09', ['preview(event: EventId, kind: RankingKind): Preview', 'publish(approved: Preview): RankingRef'], 'FinalRankingCalculator', 'algorithm', ['compile(qualification: RankingRef, matches: MatchId[*]): RankingRow[*]']),
         ('LookupCoordinator', 'UC-10', ['find(criteria: LookupCriteria): RankingRef[*]', 'detail(version: RankingRef): RankingView', 'export(version: RankingRef, format: Format): FileRef'], 'IRankingRepository', 'interface', ['findPublished(criteria: LookupCriteria): RankingRef[*]', 'readPublished(version: RankingRef): RankingView'])]
@@ -383,7 +383,7 @@ def deployment():
 SCHEMA_TABLES = [
     (0, 0, 'tournament', ['id uuid PK', 'name text · venue text', 'start_date date · end_date date'],
      ['CHECK (start_date <= end_date)']),
-    (0, 1, 'event', ['id uuid PK', 'tournament_id uuid FK → tournament.id', 'division division · gender event_gender', 'age_class age_class · type event_type · status event_status'],
+    (0, 1, 'event', ['id uuid PK', 'tournament_id uuid FK → tournament.id', 'division division · gender event_gender', 'age_class age_class · type event_type · status event_status', 'substitution_deadline timestamptz?'],
      ['UQ (tournament_id, division, gender, age_class, type)', 'age_class: Open | U21 | U18 | U15 | 50+.']),
     (0, 2, 'round', ['id uuid PK', 'event_id uuid FK → event.id', 'kind round_kind · stage text?', 'distance_m smallint · end_count smallint · arrows_per_end smallint'],
      ['Positive distance, end count and arrows per end.']),
@@ -398,10 +398,10 @@ SCHEMA_TABLES = [
      ['PK (entry_id, athlete_id)', 'One athlete for Individual, three for Team, two for Mixed Team.', 'UC-02 checks one age class per athlete per tournament across entries and substitutions.', 'Audit the written notice time and both members on substitution.']),
     (2, 0, 'user', ['id uuid PK', 'name text · role user_role'], ['Role: ResultsManager, Scorer or Judge.']),
     (2, 1, 'scorecard', ['card_no text PK', 'round_id uuid FK → round.id', 'entry_id uuid FK → entry.id · match_id uuid? FK → match.id',
-                          'assigned_to uuid FK → user.id · entered_by uuid? FK → user.id', 'verified_by uuid? FK → user.id', 'target_butt integer · position position_code',
+                          'assigned_to uuid FK → user.id · entered_by uuid? FK → user.id', 'verified_by uuid? FK → user.id', 'target_butt integer · position position_code · detail detail_code',
                           'card_pair card_pair · status card_status · revision integer', 'written_total smallint? · written_10s smallint?', 'written_xs smallint? · written_9s smallint?',
                           'athlete_signed boolean · scorer_signed boolean', 'paper_evidence jsonb?'],
-     ['UQ NULLS NOT DISTINCT (round_id, entry_id, match_id)', 'Verifier must differ from the recorded enterer.']),
+     ['UQ NULLS NOT DISTINCT (round_id, entry_id, match_id)', 'UQ (round_id, target_butt, detail, position)', 'Verifier must differ from the recorded enterer.']),
     (2, 2, 'end', ['id uuid PK', 'card_no text? FK → scorecard.card_no', 'ranking_entry_id uuid? FK → ranking_entry.id', 'end_no smallint · kind end_kind'],
      ['Exactly one owner: a card, or the tied ranking row for a cutoff shoot-off.', 'UQ (card_no, kind, end_no); UQ (ranking_entry_id, end_no).', 'Totals and set points are derived.']),
     (2, 3, 'arrow', ['id uuid PK', 'end_id uuid FK → end.id', 'seq smallint · value arrow_value?', 'forfeited boolean · closest_rank smallint?', 'judge_initials text?'],
