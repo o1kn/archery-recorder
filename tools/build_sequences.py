@@ -1,4 +1,4 @@
-"""Sequence diagrams for the ten Archery Recorder use cases."""
+"""Sequence diagrams for the eleven Archery Recorder use cases."""
 from pathlib import Path
 import re
 from diagram_lib import ACCENT, sequence
@@ -8,6 +8,7 @@ OUT = Path(__file__).resolve().parents[1] / "diagrams/analysis/sequence"
 A1 = ("a1", "ResultsManager", "actor")
 A2 = ("a2", "Scorer", "actor")
 A3 = ("a3", "Judge", "actor")
+A4 = ("a4", "Viewer", "actor")
 EXPORT = ("writer", "ResultExportWriter", "output file boundary")
 
 SEQ = {}
@@ -366,6 +367,27 @@ SEQ["UC-10"] = ("Look Up Published Results", [
     ("m", "co", "writer", "12: write(snapshot, format): FileRef"),
     ("r", "co", "ui", "13: FileRef labelled with version and publication time"),
     ("end",), ("end",),
+])
+
+SEQ["UC-11"] = ("View Live Scores", [
+    A4, ("ui", "ScoreboardUI", "user interaction"), ("co", "LiveScoreCoordinator", "coordinator"),
+    ("sctl", "ScorecardControl", "state dependent control"), ("sc", "Scorecard", "entity"),
+    ("board", "LiveScoreboard", "algorithm"),
+], [
+    ("m", "a4", "ui", "1: Select event and round"),
+    ("m", "ui", "co", "2: subscribe(event, round)"),
+    ("m", "co", "sc", "3: readLive(event, round): saved values, statuses"),
+    ("m", "co", "board", "4: build(cards): ScoreRow[*] (BR-21)"),
+    ("r", "co", "ui", "5: ScoreFeed: all rows labelled Unofficial (first event)"),
+    ("frag", "loop", "until the viewer closes the board"),
+    ("frag", "opt", "a card of this round changes after commit (any card write; a UC-08 correction is signalled by CorrectionCoordinator)"),
+    ("a", "sctl", "co", "6: cardChanged(card, revision)"),
+    ("m", "co", "sc", "7: readLive(event, round): saved values, statuses"),
+    ("m", "co", "board", "8: build(cards): ScoreRow[*]"),
+    ("a", "co", "ui", "9: push(changedRows)"),
+    ("end",), ("end",),
+    ("m", "a4", "ui", "10: Close the board"),
+    ("m", "ui", "co", "11: unsubscribe(feed)"),
 ])
 
 

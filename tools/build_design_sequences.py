@@ -13,6 +13,7 @@ SUBMIT = ("UC-04 submit scorecard: design sequence", [
     ("a2", "Scorer", "actor"), ("ui", "ScoreEntryUI", "boundary"), GW,
     ("ctl", "ScorecardControl", "state dependent control"), TX,
     ("repo", "ScorecardRepository", "repository"), ("calc", "ScoreCalculator", "algorithm"), AUDIT, DB,
+    ("feed", "ScoreFeedPublisher", "task"),
 ], [
     ("m", "a2", "ui", "1: Submit signed scorecard"),
     ("m", "ui", "gw", "2: submit(SubmitCard{card, values, expectedVersion}): Receipt"),
@@ -32,17 +33,18 @@ SUBMIT = ("UC-04 submit scorecard: design sequence", [
     ("m", "ctl", "audit", "14: save(AuditEntry{actor, time, card, before, after})"),
     ("m", "audit", "db", "15: INSERT INTO audit_entry …"),
     ("m", "ctl", "tx", "16: commit()"),
-    ("r", "ctl", "gw", "17: CardRef(card, revision)"),
+    ("a", "ctl", "feed", "17: cardChanged(card, revision) (DD-23)"),
+    ("r", "ctl", "gw", "18: CardRef(card, revision)"),
     ("else", "invalid values or missing signature"),
-    ("m", "ctl", "tx", "18: rollback()"),
-    ("r", "ctl", "gw", "19: Rejected(issues)"),
+    ("m", "ctl", "tx", "19: rollback()"),
+    ("r", "ctl", "gw", "20: Rejected(issues)"),
     ("end",),
     ("else", "not assigned, not editable or stale revision"),
-    ("m", "ctl", "tx", "20: rollback()"),
-    ("r", "ctl", "gw", "21: Conflict(current revision) | Forbidden"),
+    ("m", "ctl", "tx", "21: rollback()"),
+    ("r", "ctl", "gw", "22: Conflict(current revision) | Forbidden"),
     ("end",),
-    ("r", "gw", "ui", "22: Receipt"),
-    ("r", "ui", "a2", "23: Show submitted card or the errors to fix"),
+    ("r", "gw", "ui", "23: Receipt"),
+    ("r", "ui", "a2", "24: Show submitted card or the errors to fix"),
 ])
 
 PUBLISH = ("UC-09 publish results: design sequence", [

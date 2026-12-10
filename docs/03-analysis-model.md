@@ -6,11 +6,33 @@ Use case traceability across documents: [00 · Use case traceability](00-brief-t
 
 Boundary objects take requests, control objects coordinate one use case, and entity objects hold persisted facts.
 
+Candidate entity classes come from the nouns in the business requirements and the use case steps. Each noun was kept as a class, folded into another class as an attribute, or dropped.
+
+| Noun | Result | Reason |
+|---|---|---|
+| Tournament, event, round | Classes | Each has its own settings and lifetime; one tournament holds many events, one event many rounds. |
+| Athlete, Member Association | Classes | An athlete is identified by number and may enter several events; the association owns the code shown in results. |
+| Entry, team | Entry | A team has no data of its own beyond its members, so one Entry holds one, two or three athletes ([DD-22](04-architecture-design.md#2-design-decisions-and-transformations)). |
+| Match, bracket | Match | The committee supplies the bracket; ARS records the supplied matches and their outcomes, including byes and forfeits. |
+| Scorecard, end, arrow | Classes | Each level carries its own status or value; a forfeited arrow keeps its recorded value but counts as M (F-02). |
+| Score, total, set points, 10s, Xs | Attributes | They are derived from arrows or written on the card. |
+| Target, target butt, position | Attributes of Scorecard | They place a card; nothing else refers to them. |
+| Shoot-off | End with kind `ShootOff` | Its arrows are recorded like any end but kept out of the regulation total. |
+| Correction | Class | A change to a verified arrow must keep the old value, the reason and the approving Judge. |
+| Ranking, results list | Ranking and RankingEntry | A ranking has versions and a publication state; a list is a published version. |
+| Judge, scorer, results manager | User with `role` | The three differ only in permissions. |
+| PDF, CSV file | Dropped | Output formats of a published ranking, produced by a boundary class. |
+| Venue | Attribute of Tournament | Printed in the results heading; nothing else refers to it. |
+| Signals, timers, target faces | Dropped | Field equipment outside scope ([01 Scope](01-business-requirements.md#scope)). |
+| Team Manager, coaches, Technical Delegate, director of shooting | Dropped | ARS stores no data about them; see [02 §2.2](02-software-requirements.md#22-user-classes-and-permissions). |
+| Viewer, spectator | Dropped | A4 has no account, so ARS stores nothing about a viewer. |
+| Live scoreboard, provisional place | LiveScoreboard (algorithm) | Rows are calculated from the current scorecards on each change and are never saved ([DD-24](04-architecture-design.md#2-design-decisions-and-transformations)). |
+
 ## 2. Static model
 
 ### Context and external boundaries
 
-A1 (Results Manager), A2 (Scorer) and A3 (Judge) are the only external users of ARS. The Results Manager imports entry lists and exports published results. Athletes and Team Managers supply signed scorecards and written notices through these users; neither they nor the director of shooting need an account. No external system exchanges results with ARS.
+A1 (Results Manager), A2 (Scorer) and A3 (Judge) are the only external users who change records. A4 (Viewer) reads live scores and published results without an account; a venue screen is a browser used by A4, not a separate device. The Results Manager imports entry lists and exports published results. Athletes and Team Managers supply signed scorecards and written notices through the operators. No external system exchanges results with ARS.
 
 ![Software system context](../diagrams/analysis/context.png)
 
@@ -59,7 +81,7 @@ Figure 4. Control class hierarchy. [Open image](../diagrams/analysis/control-cla
 
 ### Algorithm specifications
 
-Each «algorithm» class in Figure 4 returns a value; the calling control stores it. Calculations during entry and verification can use draft values. Rankings and scored match outcomes use verified cards. In F-01 to F-14, a is an arrow, e an end, c a scorecard, #{…} a count, and up3(x) means round upwards to three decimal places.
+Each «algorithm» class in Figure 4 returns a value without changing state; the calling class stores it or, for LiveScoreboard, sends it. Calculations during entry and verification can use draft values. Rankings and scored match outcomes use verified cards. In F-01 to F-14, a is an arrow, e an end, c a scorecard, #{…} a count, and r3(x) means x rounded to three decimal places.
 
 **ScoreCalculator.calculate ([UC-04](02-software-requirements.md#uc-04-enter-scorecard), [UC-05](02-software-requirements.md#uc-05-verify-scorecard)).** Turns the recorded arrow values of one card into totals. An empty cell in a played end is not a value: the card is incomplete and has no total.
 
@@ -108,9 +130,11 @@ Each «algorithm» class in Figure 4 returns a value; the calling control stores
 
 | No. | Formula or rule | Source |
 |---|---|---|
-| F-14 | Places 1–4 come from the medal matches. Group the other match-play entries by the round in which they lost; later rounds rank higher. Within a group, compare the one-arrow averages from the losing round: A = up3(sum of credited arrow scores ÷ number of arrows shot), excluding shoot-off arrows. Equal averages share a place. An entry without any scored arrow in that round, such as a forfeit before shooting, has no average and follows the entries with one. Non-qualifiers follow in qualification order. Disqualified entries have no place. | Art. 12.6, 13.1, 13.5; [BR-20](02-software-requirements.md#33-business-rules) |
+| F-14 | Places 1–4 come from the medal matches. Group the other match-play entries by the stage in which they lost; later stages rank higher. Within a group, compare the one-arrow averages from the losing match: A = r3(sum of credited regulation arrow scores ÷ number of regulation arrows shot); shoot-off arrows are excluded. Among entries with equal A, those that lost in a shoot-off rank higher, ordered by S = sum of credited shoot-off arrow scores ÷ number of shoot-off arrows shot, not rounded. An entry that forfeited the shoot-off without shooting has no S and follows those with one. Entries still equal share a place. An entry without any scored arrow in that match, such as a forfeit before shooting, has no average and follows the entries with one. Non-qualifiers follow in qualification order. Disqualified entries have no place. | Art. 12.6 (2026-08-15), 13.1, 13.5; [BR-20](02-software-requirements.md#33-business-rules) |
 
 **ImpactAnalyzer.analyze ([UC-08](02-software-requirements.md#uc-08-correct-verified-score)).** Preview which RankingEntry records count the corrected card. Recompute candidate team totals for the same Member Association, division and applicable gender so a change to a previously uncounted card can also change the seed. Report published Final versions that used the changed qualification positions or match arrows; they stay unchanged, and the next publication compiles a new version. Flag affected finalized matches for review without replacing their outcomes. On approval, start a new Provisional version for each affected Official Qualification Ranking; its published predecessor remains available unchanged.
+
+**LiveScoreboard.build ([UC-11](02-software-requirements.md#uc-11-view-live-scores)).** Builds the scoreboard rows of one round from the latest saved values and statuses of its cards, under [BR-21](02-software-requirements.md#33-business-rules). In the Qualification Round each card's total and counts come from F-03 and F-04 over the arrows saved so far, and rows are ordered by the F-07 key; equal keys share a provisional place. In a Match Play round each match row shows the set points of F-11 or the running total of F-12. Nothing is stored.
 
 ## 3. Dynamic model
 
@@ -130,6 +154,7 @@ A message between two software objects is written as an operation with its argum
 | [UC-08 Correct Verified Score](#uc-08-correct-verified-score) | [Sequence](../diagrams/analysis/sequence/UC-08-correct-verified-score.png) | [Communication](../diagrams/analysis/communication/UC-08-correct-verified-score.png) |
 | [UC-09 Publish official results](#uc-09-publish-official-results) | [Sequence](../diagrams/analysis/sequence/UC-09-publish-official-results.png) | [Communication](../diagrams/analysis/communication/UC-09-publish-official-results.png) |
 | [UC-10 Look up published results](#uc-10-look-up-published-results) | [Sequence](../diagrams/analysis/sequence/UC-10-look-up-published-results.png) | [Communication](../diagrams/analysis/communication/UC-10-look-up-published-results.png) |
+| [UC-11 View live scores](#uc-11-view-live-scores) | [Sequence](../diagrams/analysis/sequence/UC-11-view-live-scores.png) | [Communication](../diagrams/analysis/communication/UC-11-view-live-scores.png) |
 
 ### UC-01 Configure event
 
@@ -273,7 +298,7 @@ Figure 30. UC-09 communication: Publish official results. [Open image](../diagra
 
 ### UC-10 Look up published results
 
-The Results Manager selects a published ranking version to view or download as PDF or CSV. Lookup reads that version without recalculating results.
+The Results Manager or a Viewer selects a published ranking version to view; only the Results Manager downloads it as PDF or CSV. Lookup reads that version without recalculating results. The diagrams show the Results Manager; a Viewer sends the same messages up to the detail view.
 
 ![UC-10 sequence: Look up published results](../diagrams/analysis/sequence/UC-10-look-up-published-results.png)
 
@@ -283,6 +308,18 @@ Figure 31. [UC-10](02-software-requirements.md#uc-10-look-up-published-results) 
 
 Figure 32. UC-10 communication: Look up published results. [Open image](../diagrams/analysis/communication/UC-10-look-up-published-results.png).
 
+### UC-11 View live scores
+
+The Viewer opens the scoreboard of a round. LiveScoreCoordinator reads the latest saved values and statuses of the round's cards, and LiveScoreboard builds the rows under BR-21. After that, the coordinator does not wait for the Viewer: every committed change to a card of the round reaches it as an asynchronous `cardChanged` signal from ScorecardControl, or from CorrectionCoordinator after a UC-08 correction. The coordinator reads the round again and rebuilds its rows, because one changed total can move other entries' places, then pushes the rows that differ. The signal is sent after commit, so a rolled-back write never appears.
+
+![UC-11 sequence: View live scores](../diagrams/analysis/sequence/UC-11-view-live-scores.png)
+
+Figure 33. [UC-11](02-software-requirements.md#uc-11-view-live-scores) sequence: View live scores. [Open image](../diagrams/analysis/sequence/UC-11-view-live-scores.png).
+
+![UC-11 communication: View live scores](../diagrams/analysis/communication/UC-11-view-live-scores.png)
+
+Figure 34. UC-11 communication: View live scores. [Open image](../diagrams/analysis/communication/UC-11-view-live-scores.png).
+
 ## 4. State-dependent control
 
 A failed guard leaves the state unchanged. The Message column gives the use case and message number where the transition appears in the communication diagrams of section 3; the sequence diagrams use the same numbers.
@@ -291,7 +328,7 @@ A failed guard leaves the state unchanged. The Message column gives the use case
 
 ![ScorecardControl lifecycle](../diagrams/analysis/state/scorecard.png)
 
-Figure 33. ScorecardControl lifecycle. [Open image](../diagrams/analysis/state/scorecard.png).
+Figure 35. ScorecardControl lifecycle. [Open image](../diagrams/analysis/state/scorecard.png).
 
 | From | Trigger and guard | Destination and effect | Message |
 |---|---|---|---|
@@ -309,7 +346,7 @@ Figure 33. ScorecardControl lifecycle. [Open image](../diagrams/analysis/state/s
 
 ![MatchControl lifecycle](../diagrams/analysis/state/match.png)
 
-Figure 34. MatchControl lifecycle. [Open image](../diagrams/analysis/state/match.png).
+Figure 36. MatchControl lifecycle. [Open image](../diagrams/analysis/state/match.png).
 
 | From | Trigger and guard | Destination and effect | Message |
 |---|---|---|---|
@@ -326,7 +363,7 @@ Figure 34. MatchControl lifecycle. [Open image](../diagrams/analysis/state/match
 
 ![RankingControl lifecycle](../diagrams/analysis/state/ranking.png)
 
-Figure 35. RankingControl lifecycle. [Open image](../diagrams/analysis/state/ranking.png).
+Figure 37. RankingControl lifecycle. [Open image](../diagrams/analysis/state/ranking.png).
 
 | From | Trigger and guard | Destination and effect | Message |
 |---|---|---|---|
@@ -340,9 +377,74 @@ Figure 35. RankingControl lifecycle. [Open image](../diagrams/analysis/state/ran
 
 The lifecycle applies to Qualification rankings. A Final ranking is compiled from Official sources and saved as Official when it is published ([UC-09](02-software-requirements.md#uc-09-publish-official-results)), so it has no Provisional state.
 
+## Appendix A. Replay of Paris 2024, men's individual recurve
+
+This appendix runs the formulas of section 2 on one real event and compares the outcome with the published results. The data come from the Paris 2024 Results Book issued by Ianseo ([BOOK.pdf](https://www.ianseo.net/TourData/2024/19201/BOOK.pdf)): the Qualification Round on pages 19–20 and the Individual Matches Scorecards on pages 34–35. The data and checks are in `tools/test_replay_paris2024.py`, which runs with the other tests.
+
+Source labels:
+
+- **Results Book:** the value is printed in the official results.
+- **Broadcast:** seen in a rebroadcast of the final ([thOw7t0E5_E](https://www.youtube.com/watch?v=thOw7t0E5_E)). It is not an official record.
+- **Computed:** derived by the replay from values in the Results Book.
+- **Inferred:** the model requires the step, but no source shows it, for example score entry, paper signatures and the Judge's verification.
+- **Constructed:** test data made for a rule that the event did not exercise.
+
+### Rule version
+
+Paris 2024 used the Book 3 rules of 2024. They agree with the 2026 rules on set points and on the shoot-off. They differ in two places:
+
+- Ordinary ties at long distance. In 2024 they were broken by 10s (including Xs), then Xs. Book 3 2026-01-27, Art. 12.5.1, uses Xs, then 10s ([Judging Newsletter 117](https://extranet.worldarchery.sport/documents/index.php/Judging/Judging_Newsletter/Newsletter117_March2026.pdf) lists the change). F-07 follows the 2026 order.
+- Final places below the medals. Paris 2024 ranked places 5–8 by its own rule and shared places 9, 17 and 33. F-14 follows Art. 12.6 (2026-08-15).
+
+The replay therefore checks the Qualification ranking with the 2024 key and reports what F-07 would change, and checks F-14 on constructed data.
+
+### Qualification (UC-06)
+
+| Check | Result | Source |
+|---|---|---|
+| F-03 on the printed halves: 70m-1 + 70m-2 equals the score | 64 of 64 archers | Computed |
+| Ranking by (T, 10s including Xs, Xs) | Reproduces the official places 1 to 64 | Computed |
+| Ranking by F-07 (T, Xs, 10s) | 24 archers change place, within 11 groups of equal scores. LEE Wooseok (681, 35 10s, 19 Xs) goes from 5th to 3rd, ahead of UNRUH and BOMMADEVARA (681, 39 10s). | Computed |
+
+The Results Book prints only half totals and counts, not arrow values, so F-04 cannot be checked. The bracket is seeded from this ranking, so F-07 would also change the first-round pairings. A replay of Paris needs the 2024 tie order, but the tie order is fixed by the current Book 3 and is not configured ([SRS §2.4](02-software-requirements.md#24-assumptions-and-limitations)).
+
+### Gold medal match 176: KIM Woojin (KOR) v ELLISON Brady (USA)
+
+| Step | Use case and messages | State and values | Source |
+|---|---|---|---|
+| 1 | UC-03: 9 `createCards(round, assignments)`, 12 `markReady(cardA, cardB)` | Cards NotEntered; MatchControl Ready. Kim on target 1 (seed 1), Ellison on target 2 (seed 7). Line Judge BROWN Hannah, Target Judge KARLE Friedrich. | Targets, seeds and judges: Results Book. States: Inferred. |
+| 2 | UC-04: 12 `saveDraft(card, values, expectedVersion)`, once per set | Cards Draft; MatchControl Ready. Kim 27, 28, 27, 29, 30. Ellison 29, 24, 29, 27, 30. | Set totals: Results Book. Entry: Inferred. |
+| 3 | UC-11: 6 `cardChanged(card, revision)`, 8 `build(cards)`, 9 `push(changedRows)` | After each set: 0–2, 2–2, 2–4, 4–4, 5–5. A match row has no place. | Points: Computed. Board: Inferred. |
+| 4 | UC-04: 15 `submit(card, values, expectedVersion)` with both signatures | Cards Submitted; MatchControl Scoring | Inferred |
+| 5 | UC-05: 15 `verify(card, expectedVersion)`, once per card | Cards Verified; MatchControl ReadyToFinalize | Inferred |
+| 6 | UC-07: 9 `decide(cardA, cardB)` (F-11) | 5–5, so a shoot-off is needed | Computed from the printed set points |
+| 7 | UC-07: 12 `recordTieEnds(match, sides)`, 15 `compare(sides)` (F-13), 19 `finalize(match)` | The broadcast showed Ellison's arrow as 9\* before the Judge's call; the Results Book has 10. Only the decided 10 is entered ([BR-15](02-software-requirements.md#33-business-rules)). Both arrows score 10; the Judge's closestRank puts Kim first. Final score 6–5, Kim wins. MatchControl Finalized. | Arrows, "Closest to the center" and 6–5: Results Book. 9\*: Broadcast. Judge's entry and states: Inferred. |
+| 8 | UC-09: 6 `compile(qualification, matches)` (F-14), places 1–4 | 1 KIM Woojin, 2 ELLISON Brady, 3 LEE Wooseok (bronze match 175, 6–0), 4 UNRUH Florian | Results Book, pages 9 and 34 |
+
+The rebroadcast is edited, so its times are positions in that file, not match clock times, and it is not an official source. Set 5 ends at 9:29, with the graphic showing 30–30 and 5–5. Kim's shoot-off arrow appears as 10, 55.8 mm, at 10:48. Ellison's appears as 9\*, 61.2 mm, at 11:00, then 60.7 mm from 11:02. The official replay on Olympics.com could not be opened, so these times are not checked against it.
+
+The Results Book gives no distances in millimetres for the shoot-off, so F-13 uses only the Judge's order. The broadcast figures are not part of the record.
+
+A one-off script also ran over every individual match in the book, 64 men's and 64 women's. In all 128, the arrow values add up to each set total, the set points follow F-11, and the regulation set points agree with the printed match score. In the 17 matches tied at 5–5, the printed extra point comes from the shoot-off. The repository test keeps only matches 173 to 176.
+
+### Final ranking below the medals (F-14, Constructed)
+
+Six of the eight losers of a 1/8 elimination round, which fill places 9–16:
+
+| Entry | Regulation arrows | A | Shoot-off | Place |
+|---|---|---|---|---|
+| A | 9 arrows, 85 | 9.444 | none | 9 |
+| B | 9 arrows, 85 | 9.444 | none | 9 |
+| C | 15 arrows, 140 | 9.333 | lost, 9 | 11 |
+| D | 15 arrows, 140 | 9.333 | lost, 8 | 12 |
+| E | 15 arrows, 140 | 9.333 | none | 13 |
+| F | no arrow (forfeit) | none | none | 14 |
+
+Two more cases check that an entry that forfeited its shoot-off follows one that shot it, and that A is rounded to three decimals, halves up ([DD-15](04-architecture-design.md#2-design-decisions-and-transformations)).
+
 ## References
 
 - [Software requirements: use cases and business rules](02-software-requirements.md).
-- World Archery, [Book 3: Target Archery, 27 January 2026](https://extranet.worldarchery.sport/documents/index.php/Rules/Rule_Book_versions/2026-01-27/EN-Book_3_-_2026-01-27_Version.pdf), Arts. 11–15.
+- World Archery, Book 3: Target Archery, [version 2026-01-27](https://extranet.worldarchery.sport/documents/index.php/Rules/Rule_Book_versions/2026-01-27/EN-Book_3_-_2026-01-27_Version.pdf), Arts. 10–15, and [differences 2026-08-15](https://extranet.worldarchery.sport/documents/index.php/Rules/Rule_Book_versions/2026-08-15/EN/EN-Book_3_-_Differences_-_2026-08-15_Version.pdf) (Art. 12.6).
 - Hassan Gomaa, *Software Modeling and Design: UML, Use Cases, Patterns, and Software Architectures*, Cambridge University Press, 2011.
 - Object Management Group, [Unified Modeling Language 2.5.1](https://www.omg.org/spec/UML/2.5.1/).

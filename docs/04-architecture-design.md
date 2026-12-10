@@ -6,7 +6,7 @@ This page turns the [analysis model](03-analysis-model.md) into an architecture 
 
 ## 1. From communication diagrams to architecture
 
-Figure 1a groups links by subsystem: browser views, application services, file exchange and data store. Figures 1b–1e group the participating objects and their links by competition stage: event setup and entries, scorecards, rankings and matches, then correction, publication and lookup. ScorecardControl serves both entry and review, but only review checks that the judge did not enter the card.
+Figure 1a groups links by subsystem: browser views, application services, file exchange and data store. Figures 1b–1f group the participating objects and their links by competition stage: event setup and entries, scorecards, rankings and matches, then correction, publication and lookup, and finally the live scoreboard. ScorecardControl serves both entry and review, but only review checks that the judge did not enter the card.
 
 Figure 2 groups actor-facing screens into one browser application, the coordinators and controls into one application server, and every module onto the same database.
 
@@ -30,6 +30,10 @@ Figure 1d. Qualification rankings and match results ([UC-06](02-software-require
 
 Figure 1e. Correction, publication and lookup ([UC-08](02-software-requirements.md#uc-08-correct-verified-score)–10).
 
+![Live scoreboard collaborations](../diagrams/design/integrated-communication-p6.png)
+
+Figure 1f. Live scoreboard ([UC-11](02-software-requirements.md#uc-11-view-live-scores)).
+
 ![Preliminary architecture derived from shared participants](../diagrams/design/preliminary-architecture.png)
 
 Figure 2. Preliminary architecture derived from shared participants. [Open image](../diagrams/design/preliminary-architecture.png).
@@ -38,12 +42,12 @@ Figure 2. Preliminary architecture derived from shared participants. [Open image
 
 | ID | Decision | Alternative considered | Rationale |
 |---|---|---|---|
-| DD-01 | One role-aware browser application calls one modular server. | One application per role. | The three roles work on the same cards and rankings. Separate applications would repeat the screens that show them; the server checks permissions anyway (DD-02). |
+| DD-01 | One role-aware browser application calls one modular server. | One application per role. | A1, A2 and A3 work on the same cards and rankings, and A4 reads them. Separate applications would repeat the screens that show them; the server checks permissions anyway (DD-02). |
 | DD-02 | The server checks the session, role, a Scorer's card assignment and the requested transition. | Trust screen controls. | A direct request must not bypass assignment or allow a judge to verify their own entry. |
 | DD-03 | Lock the card and compare its expected revision. | Accept the last arrival. | One stale submission must not overwrite another person’s values. |
 | DD-04 | Write the [BR-00](02-software-requirements.md#33-business-rules) audit row in the same transaction. | Write it after commit. | A failed audit write after commit would leave a change with no audit record. |
 | DD-05 | Query the database when an authorized list opens or reloads. | Trust the last displayed list. | Other operators submit cards, verify them and publish versions while a list is open. A cached list would show work that is already done ([NFR-03](02-software-requirements.md#35-non-functional-requirements)). |
-| DD-06 | Prepare the PDF, lock the event and recheck the preview's sources and publication state before publishing. | Publish the preview without rechecking; recheck sources only. | A correction or another publication can make the preview stale. If only sources were checked, confirming the same preview twice would reset a Qualification `publishedAt` or save a second Final version. Set `publishedAt`, save the snapshot and append the audit row in one transaction. |
+| DD-06 | Prepare the PDF, lock the event and recheck the preview's sources and publication state before publishing. | Publish the preview without rechecking; recheck sources only. | A correction or another publication can make the preview stale. If only sources were checked, confirming the same preview twice would reset a Qualification `publishedAt` or save a second Final version. Set `publishedAt`, save the snapshot and append the audit row in one transaction. Only A1 publishes, and only from sources a Judge has confirmed (DD-08), so verification and publication stay with different people ([BO-03](01-business-requirements.md#business-objectives)). |
 | DD-07 | Read PDF and CSV from the selected published ranking version. | Recalculate from live scores. | A later correction must not change results that a reader already downloaded. |
 | DD-08 | A Final ranking has no approval step. [UC-09](02-software-requirements.md#uc-09-publish-official-results) compiles it with [F-14](03-analysis-model.md#algorithm-specifications) and saves it as Official only when it is published, after rechecking that its sources are current: an Official Qualification version with its cutoff resolved, finalized contested matches and recorded byes. | A3 approves a Provisional Final ranking; move F-14 into M3; add A3 as a second actor of UC-09. | F-14 involves no judgement. A3 confirmed the qualification and contested match outcomes in [UC-06](02-software-requirements.md#uc-06-finalize-qualification-ranking) and [UC-07](02-software-requirements.md#uc-07-finalize-match-result), and A1 recorded the committee's byes in [UC-03](02-software-requirements.md#uc-03-prepare-scorecards); F-14 only derives places from those records. A second approval adds a state, a screen and another stale-version case but catches no error. Without this decision no use case makes the Final ranking Official. The DD-06 recheck already covers stale sources. |
 | DD-09 | A match review flag from [UC-08](02-software-requirements.md#uc-08-correct-verified-score) is shown in the correction and publication previews; it blocks nothing. | Require the flag to be settled before publication. | A correction cannot reverse a finalized match ([SRS §2.4](02-software-requirements.md#24-assumptions-and-limitations)), so there is no action that settles the flag. A blocking flag would stop publication for no reason. |
@@ -52,20 +56,23 @@ Figure 2. Preliminary architecture derived from shared participants. [Open image
 | DD-12 | The cutoff shoot-off is recorded on the Official Qualification version; it orders tied entries without changing scores. Publication and Final compilation wait for `cutoffResolved`. | Keep the ranking Provisional until the tie is shot off. | Art. 12.5.2.1 holds the shoot-off after qualification results are official. Scores are already fixed, and nothing is published before the order is recorded, so a published version never changes. |
 | DD-13 | Do not record the disk toss for ties that remain equal (Art. 12.5.1). | Store toss results for bracket placement. | Bracket placement is out of scope; the committee's pairings already reflect the toss. ARS only reports the shared rank. |
 | DD-14 | Store `Event.ageClass` and check that each athlete's entries share one class. Do not check birth dates. | No class attribute; or store date of birth and compute eligibility. | Book 2 Art. 4.2 defines events by class, and results must show it. The committee approves eligibility, so storing birth dates adds personal data without a use. |
-| DD-15 | In [F-14](03-analysis-model.md#algorithm-specifications) equal one-arrow averages share a place; entries without an average follow those with one in the same round. | Break equal averages further; or leave forfeits unplaced. | Art. 12.6 gives no further tie-break. An entry that lost without shooting still lost in that round, so it stays in that round's group, after entries that shot. |
+| DD-15 | In [F-14](03-analysis-model.md#algorithm-specifications) entries with equal one-arrow averages are separated only by the shoot-off of their losing match; entries still equal share a place, and entries without an average follow those with one in the same stage. Regulation averages are rounded to three decimals, halves up. | Break remaining ties by qualification rank; or leave forfeits unplaced. | Art. 12.6 (2026-08-15) puts shoot-off losers first and orders them by shoot-off average; it gives no other key, so ARS adds none. It does not say how to round an exact half; ARS rounds half up. An entry that lost without shooting still lost in that stage, so it stays in that group, after entries that shot. |
 | DD-16 | Client/server in three tiers: browser client, application server, database server. Inside the server, boundary, coordinator, control and entity classes form layers that call downward only. | Clients that keep their own copy and synchronize later; or a browser that writes to the database directly. | Scores must have one authoritative copy. Copies kept on several devices could disagree about the same card, and a browser cannot be trusted to enforce DD-02. Downward-only layers keep a rule in one class instead of in every screen. |
-| DD-17 | Every message between tiers is a synchronous request with a reply. | Queue submissions and publications and process them later. | Each actor needs the committed result before the next step: A2 must know the card was saved (UC-04 step 4), and A1 needs the published version number (UC-09). A queue would hide that result. Whether synchronous handling meets the NFR-02 load is checked by the NFR-02 test; it has not been measured yet. |
+| DD-17 | Every request from a browser is synchronous with a reply. The only exception is the scoreboard stream of DD-23, which carries no command. | Queue submissions and publications and process them later. | Each actor needs the committed result before the next step: A2 must know the card was saved (UC-04 step 4), and A1 needs the published version number (UC-09). A queue would hide that result. Whether synchronous handling meets the NFR-02 load is checked by the NFR-02 test; it has not been measured yet. |
 | DD-18 | MatchControl calls the abstract MatchScoringPolicy; SetSystemPolicy and CumulativeScorePolicy implement it (Strategy pattern). The policy is chosen by division and event type. | One method in MatchControl with a branch per scoring method. | F-11 and F-12 differ in end count and in how the winner is decided. Separate classes can each be tested against one formula, and a rule change does not touch the match lifecycle in MatchControl. |
 | DD-19 | Coordinators use files through IEntryFile and IExport (adapters) and read published rankings through IRankingRepository, which offers published queries only. | Coordinators parse CSV and query ranking tables directly. | The committee supplies the entry format and may change it; only the reader class then changes. Lookup cannot reach an unpublished version by mistake, which supports DD-07. |
-| DD-20 | During an outage, scoring continues on the paper scorecards kept under [BR-13](02-software-requirements.md#33-business-rules); after recovery A2 reopens each card by number and types the missing values. PostgreSQL archives its write-ahead log continuously. | A second application server with database replication; or browsers that store scores offline and synchronize later. | A regional event runs for one or two days with one results office. Paper is already the record of score, so an outage delays results but loses no score. Failover would add a node to operate, and offline copies would break DD-16. WAL archiving restores every committed transaction. |
+| DD-20 | During an outage, scoring continues on the paper scorecards kept under [BR-13](02-software-requirements.md#33-business-rules); after recovery A2 reopens each card by number and types the missing values. The database server archives committed transactions continuously. | A second application server with database replication; or browsers that store scores offline and synchronize later. | A regional event runs for one or two days with one results office. Paper is already the record of score, so an outage delays results but loses no score. Failover would add a node to operate, and offline copies would break DD-16. Continuous archiving restores every committed transaction; with PostgreSQL this is WAL archiving. |
 | DD-21 | RankingControl and MatchControl writes lock the event row, as correction and publication do. The lock is taken before the command reads its inputs, and the inputs are rechecked under it. | Lock only the ranking or match row; or take no lock. | Found by the [concurrent task analysis](#concurrent-tasks) and exercised by S10. Without the lock, a ranking finalized while a correction commits could become Official from a value the correction replaced, and two judges finalizing one match could both read ReadyToFinalize. A ranking or match row lock would not stop a correction changing the cards they read. These writes run a few times per round and never take a card lock, so they do not queue Scorer submissions; their effect on NFR-02 is still to be confirmed by the NFR-02 test (DD-17). |
+| DD-22 | One `Entry` class covers Individual, Team and Mixed Team; `Event.type` fixes how many athletes it holds (1, 3 or 2). | Specialize Entry into IndividualEntry, TeamEntry and MixedTeamEntry. | The three kinds share every attribute and association: cards, matches and rankings refer to an entry whatever its size. The subtypes would add no attribute. What differs is behaviour that depends on the event type: composition and substitution ([BR-03](02-software-requirements.md#33-business-rules), [BR-08](02-software-requirements.md#33-business-rules)) in EntryValidator, seeding (F-10) in SeedCalculator, and match scoring (F-11 to F-13) in the policies, which already read `Event.type`. |
+| DD-23 | The server pushes scoreboard rows to open browsers over a server-sent event (SSE) stream. The stream is registered first and its first event carries all rows of the round, so no change falls between a snapshot and the stream; a reconnecting browser gets the same first event. After a request task commits a card change, it puts `cardChanged` on the ScoreFeedPublisher queue. The publisher takes one message at a time, reads the round, rebuilds its rows and sends those that differ. Events are numbered in send order; the browser applies them in that order, and the first event after a reconnect replaces every row. | Browsers poll every few seconds; or a WebSocket. | Viewers only receive, so a one-way stream is enough, and SSE runs over the same HTTPS connection. Polling by 300 boards would send about 100 requests a second at a 3-second interval, most returning nothing, during the same minutes as the NFR-02 peak ([NFR-13](02-software-requirements.md#35-non-functional-requirements)). Sending after commit keeps the stream out of the write transaction: a failed push cannot undo a score, and a rolled-back write is never shown. One publisher reading the round per message means each push reflects every commit before it. |
+| DD-24 | LiveScoreboard calculates scoreboard rows from the current scorecards and keeps nothing; there is no live-score table. | Store a scoreboard table updated in each scoring transaction; or read published versions. | Saved values and statuses are already on the scorecards, so a second copy could disagree with them. Writing it inside each submission would lengthen the card transaction (NFR-02). Published versions exist only after the round is Official, too late for a live board ([BR-21](02-software-requirements.md#33-business-rules)). |
 
 | Analysis artifact | Design transformation | Result |
 |---|---|---|
-| External and boundary classes | One authenticated command or query per screen. | Browser screens and server interfaces. |
+| External and boundary classes | One command or query per screen; commands need a session, A4 queries do not. | Browser screens and server interfaces. |
 | Entity diagram | Map ownership and versions to keys and constraints. | Design classes and database schema. |
 | Three control statecharts | Guard scorecard, match and ranking transitions by role, state and the applicable Book 3 policy. | ScorecardControl, MatchControl and RankingControl. |
-| [UC-04](02-software-requirements.md#uc-04-enter-scorecard), [UC-05](02-software-requirements.md#uc-05-verify-scorecard) and [UC-08](02-software-requirements.md#uc-08-correct-verified-score)–10 communications | Compare the expected revision on writes; separate correction, publication and retrieval. | Conflicting writes are rejected (DD-03). Earlier published versions remain readable (DD-05–07). |
+| [UC-04](02-software-requirements.md#uc-04-enter-scorecard), [UC-05](02-software-requirements.md#uc-05-verify-scorecard) and [UC-08](02-software-requirements.md#uc-08-correct-verified-score)–10 communications | Compare the expected revision on writes; separate correction, publication and retrieval. | Conflicting writes are rejected (DD-03). Earlier published versions remain readable (DD-06, DD-07). |
 
 ## 3. Design evaluation and improved architecture
 
@@ -81,13 +88,15 @@ The preliminary architecture (Figure 2) was evaluated against quality-attribute 
 | Availability | Server outage during an end | S5 | H, M |
 | Availability | Recovery and re-entry after an outage | S6 | H, M |
 | Performance | Peak submissions after an end | S7 | H, M |
+| Performance | Many open scoreboards during the peak | S11 | M, M |
+| Security | A viewer reaches a write or a download | S12 | H, L |
 | Modifiability | World Archery rule change | S8 | M, L |
 | Modifiability | New entry file format | S9 | M, L |
 
 | Scenario | Problem found | Improvement |
 |---|---|---|
-| S1. Two [UC-04](02-software-requirements.md#uc-04-enter-scorecard) changes cite one revision ([NFR-02](02-software-requirements.md#35-non-functional-requirements)). | One must lose; the two sets of arrows cannot merge. | DD-03 rejects the stale write for that card only. |
-| S2. A judge tries to verify a card they entered, or A2 requests a published ranking by ID ([NFR-07](02-software-requirements.md#35-non-functional-requirements)). | Neither request may be served. | DD-02 checks identity, role and card assignment at the server. |
+| S1. Two [UC-04](02-software-requirements.md#uc-04-enter-scorecard) changes cite one revision ([IF-16](02-software-requirements.md#34-external-interfaces)). | One must lose; the two sets of arrows cannot merge. | DD-03 rejects the stale write for that card only. |
+| S2. A judge tries to verify a card they entered, or A2 submits values to a card assigned to another Scorer ([NFR-07](02-software-requirements.md#35-non-functional-requirements)). | Neither request may be served. | DD-02 checks identity, role and card assignment at the server. |
 | S3. A3 corrects a score after A1 previews a ranking ([NFR-01](02-software-requirements.md#35-non-functional-requirements)). | Releasing the stale preview would publish wrong figures. | DD-06 compares the ranking version and its sources under the event lock and rejects the preview. |
 | S4. PDF rendering or the publication transaction fails ([NFR-08](02-software-requirements.md#35-non-functional-requirements)). | A reader must not see a partial publication. | Render before commit. Roll back the snapshot, timestamp and audit row together; the prior published version remains available. |
 | S5. The application server or the venue network fails during a qualification end. | Scorers cannot reach ARS, but shooting must continue. | Paper scorecards kept under [BR-13](02-software-requirements.md#33-business-rules) remain the record of score. No score depends on the server being up (DD-20). |
@@ -96,6 +105,8 @@ The preliminary architecture (Figure 2) was evaluated against quality-attribute 
 | S8. World Archery changes a match scoring or shoot-off rule. | A rule repeated in several controls would need several edits. | Change one MatchScoringPolicy strategy (DD-18) or ShootOffComparator (DD-11). RankingCalculator alone holds the [F-07](03-analysis-model.md#algorithm-specifications)–09 key. Lifecycle controls and screens stay unchanged. |
 | S9. The committee changes the entry file format. | Parsing spread across coordinators would need several edits. | Only EntryFileReader behind IEntryFile changes (DD-19). |
 | S10. A3 finalizes a Qualification ranking or a match while another judge applies a [UC-08](02-software-requirements.md#uc-08-correct-verified-score) correction to a card it counts. | Whichever commits second must not act on what the first replaced. | Both take the event lock before reading (DD-21), so one waits for the other. If finalization commits first, the correction sees an Official ranking and starts the next version, or flags the finalized match for review. If the correction commits first, finalization reads the corrected card: a ranking whose inputs changed is rejected until it is recomputed; a match is decided from the corrected scores. |
+| S11. 300 scoreboards are open while 300 submissions arrive ([NFR-13](02-software-requirements.md#35-non-functional-requirements)). | Building rows inside the submission would slow every Scorer; polling would add load at the same moment. | The submission only queues `cardChanged` after commit. ScoreFeedPublisher reads the round once per message, rebuilds its rows and writes the changed ones to every open stream of the round (DD-23, DD-24). A slow stream is dropped and reconnects to the current rows. The NFR-13 test has not been run yet. |
+| S12. A viewer without an account sends a write request or asks for a PDF ([NFR-07](02-software-requirements.md#35-non-functional-requirements)). | Opening the scoreboard to the public must not open the other endpoints. | Only sign-in, the scoreboard stream and the published-ranking list and detail accept a request without a session. Export and every write still require one, and export also requires A1 (DD-02). The scoreboard payload carries only the fields of [BR-22](02-software-requirements.md#33-business-rules). |
 
 A sensitivity point is a design property that one quality attribute depends on. A tradeoff point is a property that helps one attribute and hurts another.
 
@@ -107,6 +118,7 @@ A sensitivity point is a design property that one quality attribute depends on. 
 | Rendering the PDF before taking the event lock | Tradeoff | Performance of publication versus freshness (S3, S4) | The lock is held only for the recheck and commit. If the sources change after rendering, the recheck rejects the preview and the PDF is discarded. |
 | Pessimistic card lock with revision check | Tradeoff | Correctness (S1) versus usability ([NFR-09](02-software-requirements.md#35-non-functional-requirements)) | The second writer is rejected and must reload, rather than having values merged silently. |
 | Number of request task instances and pooled database connections | Sensitivity | Performance (S7) | Too few instances queue submissions behind each other; more instances than connections leave instances waiting on the pool. Both are sized together and checked by the NFR-02 test. |
+| Pushing scoreboard rows after commit (DD-23) | Tradeoff | Performance (S7, S11) versus freshness | The write transaction stays short, but a board lags by the queue delay and shows nothing new while reconnecting; the first event after reconnecting brings it up to date. |
 
 The chosen style was compared with two alternatives against the same scenarios.
 
@@ -131,16 +143,18 @@ Figure 4. Concurrent tasks on the three nodes, their messages and the shared dat
 | Candidate | Criterion | Result | Reason |
 |---|---|---|---|
 | Each operator's screens | User interaction task, event driven by operator input | ResultsManagerSession, ScorerSession, JudgeSession: one instance per signed-in user | Operators work independently and at the same time; each user's actions are sequential. ScorerSession has the most instances, at the end of each end (S7). |
+| Each open scoreboard | User interaction task, event driven by pushed rows | ViewerSession: one instance per open board | A board waits for rows instead of operator input. It needs no sign-in (BR-22). |
 | Handling an HTTPS request | Demand driven task, multiple instances | RequestHandler: one instance per request in progress, from a bounded worker pool | Requests from different operators depend on each other only through shared data. A single task would queue 300 submissions one behind another (NFR-02). |
 | CommandGateway, coordinators, policies, repositories | Sequential clustering | Passive objects in the request task | Each runs only when the previous one calls it, and the caller waits for the result. Separate tasks would add handovers and no parallelism. |
 | ScorecardControl, RankingControl, MatchControl | Control task: rejected | Passive objects in the request task | Each card, ranking and match has its own state, stored in the database. A control task would keep that state in server memory, outside the transaction. The row lock gives the same one-event-at-a-time order per object (DD-03, DD-21). |
 | EntryFileReader, ResultExportWriter | Demand driven I/O, clustered | Passive objects in the request task | Files are read or written only when A1 uploads or downloads; no device sends input on its own. |
 | Publication and ranking calculation | Separate task fed by a queue: rejected | Run in the request task | A1 needs the published version in the reply (DD-17). |
+| Sending scoreboard rows | Event driven task fed by a queue | ScoreFeedPublisher: one task | No actor waits for the push, so it can leave the request task. One task keeps the rows of each round in revision order (DD-23). |
 | Worklist refresh | Periodic task: rejected | None | Lists are queried when opened or reloaded (DD-05); NFR-03 measures reloads. |
 | Database access | Demand driven task, multiple instances | PostgreSQL backend: one process per pooled connection | Provided by PostgreSQL, not written in ARS. |
 | WAL archiving | Event driven task | PostgreSQL archiver | Runs on each completed WAL segment, with no ARS request (DD-20). |
 
-All messages between tasks are synchronous with a reply (DD-17). A session task sends one HTTPS request and waits; a lost reply is resolved by reopening the card (S6). A request task sends SQL over one pooled connection and opens one transaction per write command. Request task instances never message each other: they share data only through the database, so the server holds no in-memory state that needs a lock.
+Requests from session tasks are synchronous with a reply (DD-17). A session task sends one HTTPS request and waits; a lost reply is resolved by reopening the card (S6). A request task sends SQL over one pooled connection and opens one transaction per write command. Request task instances never message each other: they share data only through the database. Two messages are asynchronous (DD-23): a request task puts `cardChanged` on the ScoreFeedPublisher queue after its transaction commits, and the publisher streams rows to ViewerSession tasks. Neither sender waits for a reply. The publisher reads the round through the connection pool like a request task.
 
 | Shared data | Concurrent writers | Mutual exclusion |
 |---|---|---|
@@ -148,7 +162,8 @@ All messages between tasks are synchronous with a reply (DD-17). A session task 
 | Event row, with its rankings, matches and published versions | JudgeSession (ranking, match, correction); ResultsManagerSession (publication) | Event lock (DD-06, DD-21). |
 | `audit_entry` | Every write | Insert-only, in the writer's transaction (DD-04); no lock. |
 | Published ranking versions | None; LookupCoordinator only reads | Frozen at publication; readers see committed data. |
-| Connection pool | Every RequestHandler instance | Pool monitor; a request waits while every connection is lent. |
+| ScoreFeedPublisher queue | Every RequestHandler instance that commits a card change | Queue monitor; producers never wait for the publisher. |
+| Connection pool | Every RequestHandler instance and ScoreFeedPublisher | Pool monitor; a request waits while every connection is lent. |
 
 The analysis found one gap in the evaluated design. Correction and publication took the event lock, but the A3 ranking and match commands took none, although they read cards that a correction changes and write the rows that publication rechecks. DD-21 extends the event lock to them; S10 checks both commit orders.
 
@@ -158,13 +173,13 @@ Each view below answers questions from particular stakeholders, following the vi
 
 | View | Stakeholders | Questions answered | Model kind | Decisions |
 |---|---|---|---|---|
-| Logical and structural | Development team | Which components and classes exist, what each depends on, and where rules and permissions are enforced. | UML component, package and class diagrams | DD-01, DD-02, DD-11, DD-16, DD-18, DD-19 |
-| Dynamic | Development team; Results Manager (A1) | How a write is locked, checked, audited and committed, and what happens when a correction or another publication changes the sources after A1 has seen the preview. | UML design-level sequence diagrams | DD-03, DD-04, DD-06, DD-08, DD-17 |
-| Deployment | Organizing committee; data custodian; development team | Where each part runs, which node reaches the database, and what A1, A2 and A3 need to connect. | UML deployment diagram | DD-01, DD-16 |
+| Logical and structural | Development team | Which components and classes exist, what each depends on, and where rules and permissions are enforced. | UML component, package and class diagrams | DD-01, DD-02, DD-11, DD-16, DD-18, DD-19, DD-24 |
+| Dynamic | Development team; Results Manager (A1) | How a write is locked, checked, audited and committed, and what happens when a correction or another publication changes the sources after A1 has seen the preview. | UML design-level sequence diagrams | DD-03, DD-04, DD-06, DD-08, DD-17, DD-23 |
+| Deployment | Organizing committee; data custodian; development team | Where each part runs, which node reaches the database, and what A1–A4 and a venue screen need to connect. | UML deployment diagram | DD-01, DD-16, DD-23 |
 
 ### Logical and structural view
 
-The browser uses separate interfaces for sessions, commands and published ranking queries. The server checks access and calls the file adapters or ranking repository. Calculation policies return figures; only the authorized control accepts them.
+The browser uses separate interfaces for sessions, commands, published ranking queries and the score feed. The server checks access and calls the file adapters or ranking repository. Calculation policies return figures; only the authorized control accepts them.
 
 ![Logical component dependencies](../diagrams/design/components.png)
 
@@ -188,11 +203,11 @@ Figure 9. Boundaries and interfaces. [Open image](../diagrams/design/design-clas
 
 ### Dynamic view
 
-Figures 10 and 11 refine two analysis interactions to design level: real design classes and operations, the repositories that issue SQL, and the transaction boundary. Figure 10 shows the card lock and revision check of [UC-04](02-software-requirements.md#uc-04-enter-scorecard) (DD-03, DD-04). Figure 11 shows [UC-09](02-software-requirements.md#uc-09-publish-official-results): the PDF is rendered first, then the event lock, the recheck of the preview's sources, the save and the audit row commit together (DD-06). The [UC-09 publication interaction](03-analysis-model.md#uc-09-publish-official-results) gives the same flow at analysis level.
+Figures 10 and 11 refine two analysis interactions to design level: real design classes and operations, the repositories that issue SQL, and the transaction boundary. Figure 10 shows the card lock and revision check of [UC-04](02-software-requirements.md#uc-04-enter-scorecard) (DD-03, DD-04); after the commit it signals ScoreFeedPublisher (DD-23). Figure 11 shows [UC-09](02-software-requirements.md#uc-09-publish-official-results): the PDF is rendered first, then the event lock, the recheck of the preview's sources, the save and the audit row commit together (DD-06). The [UC-09 publication interaction](03-analysis-model.md#uc-09-publish-official-results) gives the same flow at analysis level.
 
 ![UC-04 submit scorecard at design level](../diagrams/design/design-sequence-uc04-submit.png)
 
-Figure 10. Design sequence for submitting a scorecard: card lock, revision check and audit in one transaction. [Open image](../diagrams/design/design-sequence-uc04-submit.png).
+Figure 10. Design sequence for submitting a scorecard: card lock, revision check and audit in one transaction, then the live-scoreboard signal. [Open image](../diagrams/design/design-sequence-uc04-submit.png).
 
 ![UC-09 publish results at design level](../diagrams/design/design-sequence-uc09-publish.png)
 
@@ -200,7 +215,7 @@ Figure 11. Design sequence for publishing results: PDF first, then event lock, r
 
 ### Deployment view
 
-Figure 12 places the browser, application server and database server. Only the application server reaches the database. Figure 4 shows the tasks that run on each node.
+Figure 12 places the browser, application server and database server. Only the application server reaches the database. A venue screen is a browser client showing the scoreboard; it uses the same HTTPS path, with the SSE stream of DD-23. Figure 4 shows the tasks that run on each node.
 
 ![Browser, application server and database server](../diagrams/design/deployment.png)
 
@@ -219,7 +234,8 @@ Figures 7–9 give full signatures. Operations take identifiers (`EventId`, `Ent
 | `ScorecardSetupCoordinator.createCards` | Assign a numbered card, target butt, position and scorer to each entry in the round or match. An official bye advances without a card. |
 | `CorrectionCoordinator.preview`, `apply` | Preview downstream changes first. On judge approval, record the reason and old and new value for each verified arrow corrected. |
 | `PublicationCoordinator.preview`, `publish` | Preview an Official Qualification ranking with its cutoff resolved, or compile the Final ranking in memory under [F-14](03-analysis-model.md#algorithm-specifications) and list matches flagged for review. Under the event lock, recheck the source versions and the publication state the preview saw (Qualification still unpublished; latest Final version unchanged), so a replayed confirmation is rejected. Then set `publishedAt` on the Qualification version or save the Final rows as the next Official version with `publishedAt` (DD-06, DD-08). |
-| `LookupCoordinator.find`, `detail`, `export` | A1 searches published ranking versions, views one snapshot and downloads its PDF or CSV. No calculation is run. |
+| `LookupCoordinator.find`, `detail`, `export` | A1 or A4 searches published ranking versions and views one snapshot; only A1 downloads its PDF or CSV. No calculation is run. |
+| `LiveScoreCoordinator.subscribe`, `cardChanged`, `unsubscribe` | Register a stream for a round and send all its rows as the first event. On `cardChanged` read the round, rebuild its rows and send the changed ones to the round's open streams (DD-23). `unsubscribe` runs when the stream closes. No session is needed and nothing is written. |
 
 ### Lifecycle controls
 
@@ -264,7 +280,7 @@ Publication is a coordinator operation, not a fourth lifecycle. For Qualificatio
 | Class | Operation | Purpose |
 |---|---|---|
 | RuleValidator | `validate` | Check event settings and positive round dimensions. Scoring method, thresholds and tie order come from Book 3, not user settings. |
-| EntryValidator | `validate`, `checkSubstitution` | Check identifiers, team composition and that each athlete's entries share one age class ([BR-02](02-software-requirements.md#33-business-rules)). Before the team’s first match-play card exists, a replacement must have shot Qualification for the same Member Association and division. Record the Team Manager’s written notice time (Art. 11.4.5; [BR-08](02-software-requirements.md#33-business-rules)). |
+| EntryValidator | `validate`, `checkSubstitution` | Check identifiers, team composition and that each athlete's entries share one age class ([BR-02](02-software-requirements.md#33-business-rules), [BR-03](02-software-requirements.md#33-business-rules)). Before the team’s first match-play card exists, a replacement must have shot Qualification for the same Member Association and division. Record the Team Manager’s written notice time (Art. 11.4.5; [BR-08](02-software-requirements.md#33-business-rules)). |
 | AssignmentValidator | `check` | Reject duplicate target butt and position in the same detail, mismatched entries and cards for a bye. |
 | AuthorizationPolicy | `mayVerify` | Check role and original enterer. Reassignment cannot authorize self-verification. |
 | ScoreCalculator | `calculate`, `reconcile` | Score arrows and total regular ends ([F-01](03-analysis-model.md#algorithm-specifications)–04). A judge-initialled forfeited arrow retains its value but counts as M. Reconcile electronic and paper scorecards under [F-05](03-analysis-model.md#algorithm-specifications); for two paper scorecards use [F-06](03-analysis-model.md#algorithm-specifications). |
@@ -274,8 +290,9 @@ Publication is a coordinator operation, not a fourth lifecycle. For Qualificatio
 | ShootOffComparator | `compare` | Order two or more tied sides by shoot-off score, then closest-to-centre order; repeat for sides still tied; an absent side forfeits ([F-13](03-analysis-model.md#algorithm-specifications); DD-11). Used by RankingControl and MatchControl. |
 | SetSystemPolicy | `decide` | Award 2 set points for a won end and 1 to each contestant for a tied end. The winning threshold is 6 for Individual or 5 for Team and Mixed Team ([F-11](03-analysis-model.md#algorithm-specifications)). |
 | CumulativeScorePolicy | `decide` | Compare scores over five ends for Individual or four for Team and Mixed Team ([F-12](03-analysis-model.md#algorithm-specifications)). |
-| FinalRankingCalculator | `compile` | Use medal matches for places 1–4. Rank other eliminated entries by round and one-arrow average, rounded up to three decimals; equal averages share a place and entries without an average follow (DD-15). Use Qualification rank for non-advancers; a disqualified entry has no place ([F-14](03-analysis-model.md#algorithm-specifications)). |
+| FinalRankingCalculator | `compile` | Use medal matches for places 1–4. Rank other eliminated entries by stage and one-arrow average of regulation arrows, rounded to three decimals. Among equal averages, shoot-off losers rank higher by shoot-off average; remaining equals share a place, and entries without an average follow (DD-15). Use Qualification rank for non-advancers; a disqualified entry has no place ([F-14](03-analysis-model.md#algorithm-specifications)). |
 | ImpactAnalyzer | `analyze` | Trace counted cards and reconsider eligible members who could enter or leave a team seed. Identify affected Qualification rankings, published Final versions that are now outdated and finalized matches to flag ([UC-08](02-software-requirements.md#uc-08-correct-verified-score)). |
+| LiveScoreboard | `build` | Make the rows of one round from the latest saved values and statuses of its cards ([BR-21](02-software-requirements.md#33-business-rules)). In the Qualification Round: one row per card with running total, the two counts of [F-07](03-analysis-model.md#algorithm-specifications) for the distance and a provisional place by that key. In a Match Play round: one row per match with set points or running score and no place. "Awaiting the Judge" marks a Submitted card. The place is for display only (DD-24). |
 
 ### Domain classes
 
@@ -306,6 +323,7 @@ Each interface is a stateless contract implemented by the provider listed.
 |---|---|
 | ICommand | CommandGateway |
 | IRankingRead | LookupCoordinator |
+| IScoreFeed | LiveScoreCoordinator |
 | ISession | SessionService |
 | IEntryFile | EntryFileReader |
 | IExport | ResultExportWriter |
@@ -315,9 +333,9 @@ Each interface is a stateless contract implemented by the provider listed.
 
 Figure 13 maps the fourteen domain classes to tables. Two link tables represent team membership and counted scorecards. A separate audit table records committed changes.
 
-![Selected PostgreSQL tables, keys and constraints](../diagrams/design/database-schema.png)
+![PostgreSQL tables, keys and constraints](../diagrams/design/database-schema.png)
 
-Figure 13. Selected PostgreSQL tables, keys and constraints. [Open image](../diagrams/design/database-schema.png).
+Figure 13. PostgreSQL tables, keys and constraints. [Open image](../diagrams/design/database-schema.png).
 
 | Tables | Keys and integrity boundary |
 |---|---|
@@ -338,8 +356,8 @@ A PIM describes behavior or logical structure without a runtime. A PSM binds the
 
 | Group | Contents |
 |---|---|
-| PIM | Ten use cases and the business process; actor boundaries, fourteen domain classes, interaction diagrams and the three lifecycle controls; integrated communication, architecture, components, packages and design classes. |
-| PSM | The browser, application server and database nodes; HTTPS and SQL paths; REST endpoints; PostgreSQL tables, keys, revision checks and transaction locks; the design-level sequences (Figures 10 and 11). |
+| PIM | Eleven use cases and the business process; actor boundaries, fourteen domain classes, interaction diagrams and the three lifecycle controls; integrated communication, architecture, components, packages and design classes. |
+| PSM | The browser, application server and database nodes; HTTPS, SSE and SQL paths; REST endpoints; PostgreSQL tables, keys, revision checks and transaction locks; the design-level sequences (Figures 10 and 11). |
 
 Each PIM element maps to a platform mechanism that any server framework must provide. The mapping to framework classes will be added when the team chooses one.
 
@@ -353,7 +371,8 @@ Each PIM element maps to a platform mechanism that any server framework must pro
 | Card lock, event lock | `SELECT … FOR UPDATE` on the `scorecard` or `event` row | Held until commit or rollback. The event lock covers correction, publication and the ranking and match commands (DD-03, DD-06, DD-21). |
 | AuditEntry | `INSERT INTO audit_entry` inside the caller's transaction | An audit row cannot commit without its change (DD-04). |
 | IEntryFile, IExport | CSV reader and PDF/CSV writer modules | Replaceable without touching coordinators (DD-19). |
-| IRankingRepository | Queries filtered on `published_at IS NOT NULL` | Lookup cannot reach an unpublished version (DD-07). |
+| IRankingRepository | Queries filtered on `published_at IS NOT NULL` | Lookup cannot reach an unpublished version (DD-19, DD-07). |
+| IScoreFeed | A `text/event-stream` response over HTTPS; the first event holds all rows, later events the changed rows | Events carry a sequence number in send order; the browser applies them in order and replaces all rows on the first event (DD-23). |
 
 Writes send the card or ranking revision in `If-Match`. A stale revision returns 409 Conflict, a failed role or assignment check 403 Forbidden, and invalid values 422 Unprocessable Content with the issues listed.
 
@@ -369,11 +388,13 @@ Writes send the card or ranking revision in `If-Match`. A stale revision returns
 | [UC-07](02-software-requirements.md#uc-07-finalize-match-result) | `GET /api/matches/{matchId}`; `POST /api/matches/{matchId}/shoot-off`, `/forfeit`, `/finalize` | `MatchControl.open`, `recordTieEnds`, `recordForfeit`, `finalize` | 200, 409, 422 |
 | [UC-08](02-software-requirements.md#uc-08-correct-verified-score) | `POST /api/corrections/preview`; `POST /api/corrections` | `CorrectionCoordinator.preview`, `apply` | 200, 409, 422 |
 | [UC-09](02-software-requirements.md#uc-09-publish-official-results) | `POST /api/events/{eventId}/rankings/preview`; `POST /api/events/{eventId}/rankings/publish` | `PublicationCoordinator.preview`, `publish` | 200, 409, 503 when the export fails |
-| [UC-10](02-software-requirements.md#uc-10-look-up-published-results) | `GET /api/rankings?event=&round=&entry=`; `GET /api/rankings/{rankingId}`; `GET /api/rankings/{rankingId}/export?format=pdf\|csv` | `LookupCoordinator.find`, `detail`, `export` | 200, 404 |
+| [UC-10](02-software-requirements.md#uc-10-look-up-published-results) | `GET /api/rankings?event=&round=&entry=`; `GET /api/rankings/{rankingId}`; `GET /api/rankings/{rankingId}/export?format=pdf\|csv` | `LookupCoordinator.find`, `detail`, `export` | 200, 404; export 401 without a session, 403 for a role other than A1 |
+| [UC-11](02-software-requirements.md#uc-11-view-live-scores) | `GET /api/rounds/{roundId}/live` (`text/event-stream`) | `LiveScoreCoordinator.subscribe`; `unsubscribe` when the stream closes | 200, 404 |
 
 ## References
 
 - [Software requirements](02-software-requirements.md) and [analysis model](03-analysis-model.md).
+- World Archery, Book 3: Target Archery, [version 2026-01-27](https://extranet.worldarchery.sport/documents/index.php/Rules/Rule_Book_versions/2026-01-27/EN-Book_3_-_2026-01-27_Version.pdf) and [differences 2026-08-15](https://extranet.worldarchery.sport/documents/index.php/Rules/Rule_Book_versions/2026-08-15/EN/EN-Book_3_-_Differences_-_2026-08-15_Version.pdf) (Art. 12.6).
 - ISO/IEC/IEEE 42010:2022, *Software, systems and enterprise — Architecture description*.
 - [arc42 architecture documentation template](https://arc42.org/overview).
 - Hassan Gomaa, *Software Modeling and Design: UML, Use Cases, Patterns, and Software Architectures*, Cambridge University Press, 2011.

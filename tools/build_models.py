@@ -143,12 +143,12 @@ def control_tree():
 
 
 def class_context():
-    p = Page("Context: external and boundary classes", 1030, 940)
+    p = Page("Context: external and boundary classes", 1030, 1030)
     p.vertex("External and boundary classes", 20, 6, 990, 26, TITLE, kind='title')
     system = (f"rounded=0;html=1;align=center;verticalAlign=top;spacingTop=10;fontSize=15;"
               f"fillColor=#f7faf8;strokeColor={ACCENT};strokeWidth=2;{FONT}")
     box = f"rounded=0;html=1;whiteSpace=wrap;fontSize=11;fillColor=#ffffff;strokeColor={INK};{FONT}"
-    p.vertex("«software system»<br><b>Archery Recorder</b>", 308, 48, 710, 860, system, kind='boundary', meta={'name':'Archery Recorder'})
+    p.vertex("«software system»<br><b>Archery Recorder</b>", 308, 48, 710, 950, system, kind='boundary', meta={'name':'Archery Recorder'})
     p.vertex("USER INTERACTION", 335, 100, 260, 26, TITLE, kind='text')
     p.vertex("FILE BOUNDARIES", 715, 100, 285, 26, TITLE, kind='text')
 
@@ -165,18 +165,24 @@ def class_context():
         ("ResultsManager", ["EventConfigUI", "EntryListUI", "ScorecardSetupUI", "PublicationUI", "LookupUI"], 144),
         ("Scorer", ["ScoreEntryUI"], 535),
         ("Judge", ["VerificationUI", "RankingUI", "MatchResultUI", "CorrectionUI"], 666),
+        ("Viewer", ["ScoreboardUI"], 900),
     ]:
         cid = role
         h = (len(uis) - 1) * 54 + 42
         class_box(cid, "external user", role, 20, y, 145, h, True)
         for i, name in enumerate(uis):
             class_box(name, "user interaction", name, 340, y + 54 * i, 210, 42)
-            link(cid, name, ports(1, (21 + 54 * i) / h, 0, 0.5), "1", "0..*", 0.86)
+            link(cid, name, ports(1, (21 + 54 * i) / h, 0, 0.5), "0..1" if name == "LookupUI" else "1", "0..*", 0.86)
     class_box('LoginUI', 'user interaction', 'LoginUI', 340, 461, 210, 42)
     for role, sy, dy in [('ResultsManager', 1, .15), ('Scorer', .5, .5), ('Judge', 0, .85)]:
         link(role, 'LoginUI', ports(1, sy, 0, dy), '1', '0..*', .78)
-    p.vertex("All three roles sign in. Athletes, the Team Manager and the director of shooting have no account.",
-             715, 470, 285, 66, NOTE, kind='note')
+    # Viewers read published versions too; LookupUI is shared with the Results Manager.
+    p.edge("", ASSOC + "endArrow=open;endFill=0;edgeStyle=none;" + ports(1, .25, 0, .75), source='Viewer', target='LookupUI',
+           points=[(300, 910), (300, 391)], labels=(("0..1", -0.9), ("0..*", 0.9)), kind='association',
+           meta=dict(src_mult="0..1", dst_mult="0..*", navigable=True))
+    p.vertex("Results Manager, Scorer and Judge sign in. Viewers (athletes, Team Managers, spectators) read without an account; "
+             "a venue screen is a browser showing ScoreboardUI. Each LookupUI view has one user: a Results Manager or a Viewer.",
+             715, 470, 285, 100, NOTE, kind='note')
 
     for i, (proxy_type, proxy) in enumerate([
         ('input file boundary', 'EntryFileReader'),

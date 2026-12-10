@@ -44,6 +44,8 @@ STATE = {
         '12.1': 'publish existing Official cutoff-resolved Qualification version'}),
     'UC-10': ('Ranking publication', {
         '3': 'read only: Official versions with a publication time'}),
+    'UC-11': ('ScorecardControl', {
+        '6': 'notifies after a committed card transition or saved draft; no state change from the viewer'}),
 }
 STATE = {uc: (owner, dict(sorted(((STEP[uc][key], value) for key, value in events.items()),
                                  key=lambda item: int(item[0]))))
@@ -156,7 +158,7 @@ def communication_layout(uc, parts, links, captions):
     y = {actor: 0, 'ui': 0, ctl: 0}
     leaves = [k for k in rank if rank[k] == hub_rank + 1]
     # A note attached below a leaf needs an unobstructed route to the footer.
-    footer_owner = {'UC-03': 'sc', 'UC-09': 'rt', 'UC-10': 'rt'}.get(uc)
+    footer_owner = {'UC-03': 'sc', 'UC-09': 'rt', 'UC-10': 'rt', 'UC-11': 'sctl'}.get(uc)
     if footer_owner:
         leaves = [k for k in leaves if k != footer_owner] + [footer_owner]
     centers = band(leaves)
@@ -221,7 +223,7 @@ def communication(uc, title, parts, rows):
         owners, events = STATE[uc]
         # Some scenarios observe/affect an entity without messaging its state
         # controller. Attach that note to the real participant, never a fake one.
-        owner = {'UC-03': 'sc', 'UC-08': 'rctl', 'UC-09': 'rt', 'UC-10': 'rt'}.get(uc, ctl)
+        owner = {'UC-03': 'sc', 'UC-08': 'rctl', 'UC-09': 'rt', 'UC-10': 'rt', 'UC-11': 'sctl'}.get(uc, ctl)
         cx = coords[owner][0] + NODE_W/2
         width = 670
         x = min(cx - width/2, p.width - width - 32)
@@ -252,6 +254,7 @@ def integrated():
         ('Scorecard preparation and review', ('UC-03', 'UC-04', 'UC-05')),
         ('Qualification and match results', ('UC-06', 'UC-07')),
         ('Correction and publication', ('UC-08', 'UC-09', 'UC-10')),
+        ('Live display', ('UC-11',)),
     )
     inventory = {}
     roles = {}
