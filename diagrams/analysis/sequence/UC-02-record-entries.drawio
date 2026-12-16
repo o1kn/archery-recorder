@@ -86,7 +86,7 @@
         <mxCell id="v5" value="alt" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=umlFrame;width=48;height=20;fontStyle=1;fillColor=none;strokeColor=#116958;fontColor=#116958;" parent="1" vertex="1">
           <mxGeometry x="242.0" y="1259" width="1704.0" height="195" as="geometry" />
         </mxCell>
-        <mxCell id="v5.guard0" value="[eligible replacement, notice by the deadline, no team match-play card]" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=text;strokeColor=none;fillColor=none;align=left;spacing=0;fontStyle=2;fontSize=10;labelBackgroundColor=#ffffff;" parent="1" vertex="1">
+        <mxCell id="v5.guard0" value="[outgoing is a member, team valid after swap, notice by deadline, no match-play card]" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=text;strokeColor=none;fillColor=none;align=left;spacing=0;fontStyle=2;fontSize=10;labelBackgroundColor=#ffffff;" parent="1" vertex="1">
           <mxGeometry x="297.0" y="1260" width="1644.0" height="18" as="geometry" />
         </mxCell>
         <mxCell id="v5.divider1" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;dashed=1;endArrow=none;strokeColor=#116958;">
@@ -197,37 +197,37 @@
             <mxPoint x="338.0" y="964" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e23" parent="1" edge="1" value="17: Supply team, members swapped and notice receipt time" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=block;endFill=1;verticalAlign=bottom;edgeStyle=none;exitX=0.5;exitY=0.6903137789904502;exitPerimeter=0;entryX=0.5;entryY=0.6903137789904502;entryPerimeter=0;" source="ll_a1" target="ll_ui">
+        <mxCell id="e23" parent="1" edge="1" value="17: Supply team, outgoing member, replacement and notice time" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=block;endFill=1;verticalAlign=bottom;edgeStyle=none;exitX=0.5;exitY=0.6903137789904502;exitPerimeter=0;entryX=0.5;entryY=0.6903137789904502;entryPerimeter=0;" source="ll_a1" target="ll_ui">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="122.0" y="1052" as="sourcePoint" />
             <mxPoint x="338.0" y="1052" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e24" parent="1" edge="1" value="18: substitute(team, member, replacement, noticeTime)" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=block;endFill=1;verticalAlign=bottom;edgeStyle=none;exitX=0.5;exitY=0.7196452933151433;exitPerimeter=0;entryX=0.5;entryY=0.7196452933151433;entryPerimeter=0;" source="ll_ui" target="ll_co">
+        <mxCell id="e24" parent="1" edge="1" value="18: substitute(team, outgoing, replacement, noticeTime)" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=block;endFill=1;verticalAlign=bottom;edgeStyle=none;exitX=0.5;exitY=0.7196452933151433;exitPerimeter=0;entryX=0.5;entryY=0.7196452933151433;entryPerimeter=0;" source="ll_ui" target="ll_co">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="338.0" y="1095" as="sourcePoint" />
             <mxPoint x="770.0" y="1095" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e25" parent="1" edge="1" value="19: readSubstitutionDeadline(): DateTime" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=block;endFill=1;verticalAlign=bottom;edgeStyle=none;exitX=0.5;exitY=0.7489768076398363;exitPerimeter=0;entryX=0.5;entryY=0.7489768076398363;entryPerimeter=0;" source="ll_co" target="ll_ev">
+        <mxCell id="e25" parent="1" edge="1" value="19: lock(): substitutionDeadline (event lock held until commit)" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=block;endFill=1;verticalAlign=bottom;edgeStyle=none;exitX=0.5;exitY=0.7489768076398363;exitPerimeter=0;entryX=0.5;entryY=0.7489768076398363;entryPerimeter=0;" source="ll_co" target="ll_ev">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="770.0" y="1138" as="sourcePoint" />
             <mxPoint x="1202.0" y="1138" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e26" parent="1" edge="1" value="20: findCards(replacement, team): qualification and match-play cards" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=block;endFill=1;verticalAlign=bottom;edgeStyle=none;exitX=0.5;exitY=0.7783083219645294;exitPerimeter=0;entryX=0.5;entryY=0.7783083219645294;entryPerimeter=0;" source="ll_co" target="ll_sc">
+        <mxCell id="e26" parent="1" edge="1" value="20: findCards(replacement, team): cards, read under the event lock" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=block;endFill=1;verticalAlign=bottom;edgeStyle=none;exitX=0.5;exitY=0.7783083219645294;exitPerimeter=0;entryX=0.5;entryY=0.7783083219645294;entryPerimeter=0;" source="ll_co" target="ll_sc">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="770.0" y="1181" as="sourcePoint" />
             <mxPoint x="2066.0" y="1181" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e27" parent="1" edge="1" value="21: checkSubstitution(team, replacement, noticeTime, deadline, cards): Issues (BR-08)" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=block;endFill=1;verticalAlign=bottom;edgeStyle=none;exitX=0.5;exitY=0.8076398362892224;exitPerimeter=0;entryX=0.5;entryY=0.8076398362892224;entryPerimeter=0;" source="ll_co" target="ll_val">
+        <mxCell id="e27" parent="1" edge="1" value="21: checkSubstitution(team, outgoing, replacement, noticeTime, deadline, cards): Issues (BR-03, BR-08)" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=block;endFill=1;verticalAlign=bottom;edgeStyle=none;exitX=0.5;exitY=0.8076398362892224;exitPerimeter=0;entryX=0.5;entryY=0.8076398362892224;entryPerimeter=0;" source="ll_co" target="ll_val">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="770.0" y="1224" as="sourcePoint" />
             <mxPoint x="986.0" y="1224" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e28" parent="1" edge="1" value="22: replaceMember(old, new, noticeTime)" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=block;endFill=1;verticalAlign=bottom;edgeStyle=none;exitX=0.5;exitY=0.859481582537517;exitPerimeter=0;entryX=0.5;entryY=0.859481582537517;entryPerimeter=0;" source="ll_co" target="ll_en">
+        <mxCell id="e28" parent="1" edge="1" value="22: replaceMember(outgoing, replacement, noticeTime)" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=block;endFill=1;verticalAlign=bottom;edgeStyle=none;exitX=0.5;exitY=0.859481582537517;exitPerimeter=0;entryX=0.5;entryY=0.859481582537517;entryPerimeter=0;" source="ll_co" target="ll_en">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="770.0" y="1300" as="sourcePoint" />
             <mxPoint x="1850.0" y="1300" as="targetPoint" />
@@ -239,7 +239,7 @@
             <mxPoint x="338.0" y="1343" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e30" parent="1" edge="1" value="24: refusal reason; members unchanged" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;dashed=1;endArrow=open;endFill=0;verticalAlign=bottom;edgeStyle=none;exitX=0.5;exitY=0.9406548431105047;exitPerimeter=0;entryX=0.5;entryY=0.9406548431105047;entryPerimeter=0;" source="ll_co" target="ll_ui">
+        <mxCell id="e30" parent="1" edge="1" value="24: refusal reason; members unchanged; lock released" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;dashed=1;endArrow=open;endFill=0;verticalAlign=bottom;edgeStyle=none;exitX=0.5;exitY=0.9406548431105047;exitPerimeter=0;entryX=0.5;entryY=0.9406548431105047;entryPerimeter=0;" source="ll_co" target="ll_ui">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="770.0" y="1419" as="sourcePoint" />
             <mxPoint x="338.0" y="1419" as="targetPoint" />

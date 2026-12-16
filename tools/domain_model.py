@@ -19,7 +19,7 @@ ENTITIES = {entity.name: entity for entity in (
     Entity('Athlete', ('athleteNo: String', 'name: String', 'gender: Male | Female')),
     Entity('Entry', ('entryNo: String', 'status: Active | Withdrawn | Disqualified', 'statusNote: Text [0..1]')),
     Entity('Match', ('matchNo: String', 'status: Paired | Ready | Scoring | ReadyToFinalize | Finalized | Bye',
-                     'outcome: Score | ShootOff | Forfeit | Bye [0..1]')),
+                     'outcome: Score | ShootOff | Forfeit | Bye [0..1]', 'byeNotice: Text [0..1]')),
     Entity('Scorecard', ('cardNo: String', 'targetButt: Integer', 'position: A | B | C | D', 'detail: AB | CD',
                          'cardPair: ElectronicAndPaper | TwoPaper',
                          'status: NotEntered | Draft | Submitted | Returned | OnHold | Verified',

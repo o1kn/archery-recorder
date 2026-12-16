@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <mxfile host="app.diagrams.net" agent="Archery Recorder" compressed="false">
   <diagram id="page-1" name="UC-02 communication">
-    <mxGraphModel grid="0" gridSize="10" guides="1" connect="1" page="1" pageScale="1" pageWidth="2022" pageHeight="1173.0" background="#ffffff" shadow="0">
+    <mxGraphModel grid="0" gridSize="10" guides="1" connect="1" page="1" pageScale="1" pageWidth="2022" pageHeight="1191.0" background="#ffffff" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -44,8 +44,8 @@
         <mxCell id="sc" value="&lt;small&gt;«entity»&lt;/small&gt;&lt;br&gt;&lt;b&gt;&lt;u&gt;:Scorecard&lt;/u&gt;&lt;/b&gt;" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=0;rounded=0;html=1;whiteSpace=wrap;fontSize=13;fontColor=#253d38;strokeWidth=1;spacing=2;fontFamily=Segoe UI;fillColor=#fff4d8;strokeColor=#74978a;" parent="1" vertex="1">
           <mxGeometry x="1790" y="885.0" width="200" height="46" as="geometry" />
         </mxCell>
-        <mxCell id="v13" value="&lt;b&gt;Guard key&lt;/b&gt;&lt;br&gt;[G1]  register entries&lt;br&gt;[G2]  within [G1]: file supplied&lt;br&gt;[G3]  within [G1]: confirmed rows still valid&lt;br&gt;[G4]  within [G3]: repeat: each confirmed entry&lt;br&gt;[G5]  within [G1]: checks fail at save&lt;br&gt;[G6]  Substitution&lt;br&gt;[G7]  within [G6]: eligible replacement, notice by the deadline, no team match-play card&lt;br&gt;[G8]  within [G6]: substitution not permitted" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=note;size=12;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;spacingRight=10;fillColor=#fff8e6;strokeColor=#b08a3e;fontSize=10;fontSize=13;spacingLeft=10;spacingTop=6;whiteSpace=nowrap;" parent="1" vertex="1">
-          <mxGeometry x="32" y="967.0" width="680" height="182" as="geometry" />
+        <mxCell id="v13" value="&lt;b&gt;Guard key&lt;/b&gt;&lt;br&gt;[G1]  register entries&lt;br&gt;[G2]  within [G1]: file supplied&lt;br&gt;[G3]  within [G1]: confirmed rows still valid&lt;br&gt;[G4]  within [G3]: repeat: each confirmed entry&lt;br&gt;[G5]  within [G1]: checks fail at save&lt;br&gt;[G6]  Substitution&lt;br&gt;[G7]  within [G6]: outgoing is a member, team valid after swap, notice by deadline, no&lt;br&gt;match-play card&lt;br&gt;[G8]  within [G6]: substitution not permitted" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=note;size=12;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;spacingRight=10;fillColor=#fff8e6;strokeColor=#b08a3e;fontSize=10;fontSize=13;spacingLeft=10;spacingTop=6;whiteSpace=nowrap;" parent="1" vertex="1">
+          <mxGeometry x="32" y="967.0" width="680" height="200" as="geometry" />
         </mxCell>
         <mxCell id="e4" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=none;html=1;rounded=0;endArrow=none;startArrow=none;fontSize=12;fontStyle=1;fontColor=#116958;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;edgeStyle=none;strokeColor=#69877d;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;" source="a1" target="ui">
           <mxGeometry relative="1" as="geometry" />
@@ -60,7 +60,7 @@
             <mxPoint x="-155.0" y="-62" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e4.17" parent="e4" vertex="1" connectable="0" value="&lt;b&gt;→ 17&lt;/b&gt; [G6]: Supply team, members swapped and&lt;br&gt;notice receipt time" style="edgeLabel;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontSize=13;fontFamily=Segoe UI;fontColor=#253d38;">
+        <mxCell id="e4.17" parent="e4" vertex="1" connectable="0" value="&lt;b&gt;→ 17&lt;/b&gt; [G6]: Supply team, outgoing member,&lt;br&gt;replacement and notice time" style="edgeLabel;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontSize=13;fontFamily=Segoe UI;fontColor=#253d38;">
           <mxGeometry x="0.0" relative="1" width="310" height="37" as="geometry">
             <mxPoint x="-155.0" y="-42" as="offset" />
           </mxGeometry>
@@ -93,7 +93,7 @@
             <mxPoint x="-155.0" y="-25" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e5.18" parent="e5" vertex="1" connectable="0" value="&lt;b&gt;→ 18&lt;/b&gt; [G6]: substitute(team, member,&lt;br&gt;replacement, noticeTime)" style="edgeLabel;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontSize=13;fontFamily=Segoe UI;fontColor=#253d38;">
+        <mxCell id="e5.18" parent="e5" vertex="1" connectable="0" value="&lt;b&gt;→ 18&lt;/b&gt; [G6]: substitute(team, outgoing,&lt;br&gt;replacement, noticeTime)" style="edgeLabel;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontSize=13;fontFamily=Segoe UI;fontColor=#253d38;">
           <mxGeometry x="0.0" relative="1" width="310" height="37" as="geometry">
             <mxPoint x="-155.0" y="5" as="offset" />
           </mxGeometry>
@@ -103,7 +103,7 @@
             <mxPoint x="-155.0" y="42" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e5.24" parent="e5" vertex="1" connectable="0" value="&lt;b&gt;← 24&lt;/b&gt; [G8]: return refusal reason; members&lt;br&gt;unchanged" style="edgeLabel;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontSize=13;fontFamily=Segoe UI;fontColor=#253d38;">
+        <mxCell id="e5.24" parent="e5" vertex="1" connectable="0" value="&lt;b&gt;← 24&lt;/b&gt; [G8]: return refusal reason; members&lt;br&gt;unchanged; lock released" style="edgeLabel;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontSize=13;fontFamily=Segoe UI;fontColor=#253d38;">
           <mxGeometry x="0.0" relative="1" width="310" height="37" as="geometry">
             <mxPoint x="-155.0" y="79" as="offset" />
           </mxGeometry>
@@ -176,7 +176,7 @@
             <mxPoint x="-155.0" y="-96" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e9.21" parent="e9" vertex="1" connectable="0" value="&lt;b&gt;→ 21&lt;/b&gt; [G6]: checkSubstitution(team,&lt;br&gt;replacement, noticeTime, deadline, cards):&lt;br&gt;Issues (BR-08)" style="edgeLabel;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontSize=13;fontFamily=Segoe UI;fontColor=#253d38;">
+        <mxCell id="e9.21" parent="e9" vertex="1" connectable="0" value="&lt;b&gt;→ 21&lt;/b&gt; [G6]: checkSubstitution(team,&lt;br&gt;outgoing, replacement, noticeTime,&lt;br&gt;deadline, cards): Issues (BR-03, BR-08)" style="edgeLabel;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontSize=13;fontFamily=Segoe UI;fontColor=#253d38;">
           <mxGeometry x="0.35010569665608093" relative="1" width="310" height="54" as="geometry">
             <mxPoint x="-155.0" y="-59" as="offset" />
           </mxGeometry>
@@ -193,7 +193,7 @@
             <mxPoint x="-155.0" y="-79" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e10.22" parent="e10" vertex="1" connectable="0" value="&lt;b&gt;→ 22&lt;/b&gt; [G7]: replaceMember(old, new,&lt;br&gt;noticeTime)" style="edgeLabel;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontSize=13;fontFamily=Segoe UI;fontColor=#253d38;">
+        <mxCell id="e10.22" parent="e10" vertex="1" connectable="0" value="&lt;b&gt;→ 22&lt;/b&gt; [G7]: replaceMember(outgoing,&lt;br&gt;replacement, noticeTime)" style="edgeLabel;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontSize=13;fontFamily=Segoe UI;fontColor=#253d38;">
           <mxGeometry x="0.44236963377103233" relative="1" width="310" height="37" as="geometry">
             <mxPoint x="-155.0" y="-42" as="offset" />
           </mxGeometry>
@@ -205,7 +205,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e11.19" parent="e11" vertex="1" connectable="0" value="&lt;b&gt;→ 19&lt;/b&gt; [G6]: readSubstitutionDeadline():&lt;br&gt;DateTime" style="edgeLabel;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontSize=13;fontFamily=Segoe UI;fontColor=#253d38;">
+        <mxCell id="e11.19" parent="e11" vertex="1" connectable="0" value="&lt;b&gt;→ 19&lt;/b&gt; [G6]: lock(): substitutionDeadline&lt;br&gt;(event lock held until commit)" style="edgeLabel;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontSize=13;fontFamily=Segoe UI;fontColor=#253d38;">
           <mxGeometry x="0.22714723535153092" relative="1" width="310" height="37" as="geometry">
             <mxPoint x="-155.0" y="-42" as="offset" />
           </mxGeometry>
@@ -217,7 +217,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e12.20" parent="e12" vertex="1" connectable="0" value="&lt;b&gt;→ 20&lt;/b&gt; [G6]: findCards(replacement, team):&lt;br&gt;qualification and match-play cards" style="edgeLabel;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontSize=13;fontFamily=Segoe UI;fontColor=#253d38;">
+        <mxCell id="e12.20" parent="e12" vertex="1" connectable="0" value="&lt;b&gt;→ 20&lt;/b&gt; [G6]: findCards(replacement, team):&lt;br&gt;cards, read under the event lock" style="edgeLabel;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontSize=13;fontFamily=Segoe UI;fontColor=#253d38;">
           <mxGeometry x="0.5106365253675047" relative="1" width="310" height="37" as="geometry">
             <mxPoint x="-155.0" y="-42" as="offset" />
           </mxGeometry>
