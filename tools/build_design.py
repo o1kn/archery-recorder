@@ -151,7 +151,7 @@ def controls():
         ('EventConfigCoordinator', 'UC-01', ['saveEvent(details: EventDetails, rounds: RoundSpec[*]): EventId'], 'RuleValidator', 'business logic', ['validate(event: EventDetails, rounds: RoundSpec[*]): Issues']),
         ('EntryCoordinator', 'UC-02', ['checkEntries(rows: Row[*]): EntryCheck', 'saveEntries(rows: ConfirmedRow[*]): EntryId[*]', 'substitute(team, member, replacement, noticeTime): Receipt'], 'EntryValidator', 'business logic', ['validate(rows: Row[*], event: EventId): EntryCheck', 'checkSubstitution(team, replacement, noticeTime): Issues']),
         ('ScorecardSetupCoordinator', 'UC-03', ['createCards(round: RoundId, assignments: Assignment[*]): CardId[*]'], 'AssignmentValidator', 'business logic', ['check(round: RoundId, proposed: Assignment[*]): Issues']),
-        ('CorrectionCoordinator', 'UC-08', ['preview(change: ArrowChange): Impact', 'apply(change: ArrowChange, impact: Impact): Receipt'], 'ImpactAnalyzer', 'algorithm', ['analyze(change: ArrowChange): Impact']),
+        ('CorrectionCoordinator', 'UC-08', ['preview(change: ArrowChange): Impact', 'apply(change: ArrowChange, impact: Impact): Receipt'], 'ImpactAnalyzer', 'algorithm', ['analyze(change: ArrowChange): Impact', 'recheck(impact: Impact): Boolean']),
         ('PublicationCoordinator', 'UC-09', ['preview(event: EventId, kind: RankingKind): Preview', 'publish(approved: Preview): RankingRef'], 'FinalRankingCalculator', 'algorithm', ['compile(qualification: RankingRef, matches: MatchId[*]): RankingRow[*]']),
         ('LookupCoordinator', 'UC-10', ['find(criteria: LookupCriteria): RankingRef[*]', 'detail(version: RankingRef): RankingView', 'export(version: RankingRef, format: Format): FileRef'], 'IRankingRepository', 'interface', ['findPublished(criteria: LookupCriteria): RankingRef[*]', 'readPublished(version: RankingRef): RankingView']),
         ('LiveScoreCoordinator', 'UC-11', ['subscribe(event: EventId, round: RoundId): ScoreFeed', 'cardChanged(card: CardId, revision: Integer)', 'unsubscribe(feed: ScoreFeed)'], 'LiveScoreboard', 'algorithm', ['build(cards: CardRef[*]): ScoreRow[*]'])]
@@ -179,7 +179,8 @@ def controls():
     c('ShootOffComparator', 'algorithm', 3, 770, 115, [], ['compare(sides: ShootOffSide[2..*]): ShootOffOrder'], trace='F-13 · UC-06, UC-07')
     c('MatchControl', 'state dependent control', 2, 914, 220, ['state: MatchState'],
       ['open(id: MatchId): MatchView', 'recordTieEnds(id: MatchId, sides: ShootOffSide[2]): Outcome',
-       'recordForfeit(id: MatchId, winner: EntryId): Outcome', 'finalize(id: MatchId): Outcome'], trace='A3 · UC-07')
+       'recordForfeit(id: MatchId, winner: EntryId): Outcome', 'finalize(id: MatchId): Outcome',
+       'readOutcomes(matches: MatchId[*]): Outcome[*]', 'flagForReview(id: MatchId): void'], trace='A3 · UC-07, UC-08')
     decide = ['decide(a: CardRef, b: CardRef): Outcome']
     c('MatchScoringPolicy', 'abstract algorithm', 3, 950, 130, [], decide, True)
     classifier(p, 'SetSystemPolicy', 'algorithm', [], decide, 1445, 1175, 255, 100, BLUE)

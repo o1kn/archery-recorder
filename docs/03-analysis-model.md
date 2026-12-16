@@ -322,7 +322,7 @@ Figure 34. UC-11 communication: View live scores. [Open image](../diagrams/analy
 
 ## 4. State-dependent control
 
-A failed guard leaves the state unchanged. The Message column gives the use case and message number where the transition appears in the communication diagrams of section 3; the sequence diagrams use the same numbers.
+A failed guard leaves the state unchanged. The Message column identifies the use case and the numbered message in the communication diagrams in [section 3](#3-dynamic-model). The sequence diagrams use the same numbers.
 
 ### ScorecardControl
 

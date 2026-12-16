@@ -232,7 +232,7 @@ Figures 7–9 give full signatures. Operations take identifiers (`EventId`, `Ent
 | `EventConfigCoordinator.saveEvent` | Save the event and its rounds: division, gender, age class, event type, distance, number of ends and arrows per end. Book 3 supplies the scoring rules. |
 | `EntryCoordinator.checkEntries`, `saveEntries`, `substitute` | Report row errors before saving. For a substitution, check the replacement and the Team Manager’s written notice before changing the team members. |
 | `ScorecardSetupCoordinator.createCards` | Assign a numbered card, target butt, position and scorer to each entry in the round or match. An official bye advances without a card. |
-| `CorrectionCoordinator.preview`, `apply` | Preview downstream changes first. On judge approval, record the reason and old and new value for each verified arrow corrected. |
+| `CorrectionCoordinator.preview`, `apply` | Preview the affected rankings and match outcomes. On judge approval, recheck the preview under the event lock. If the sources changed, reject the correction. Otherwise record each change with its reason and old and new values, update affected rankings and flag affected finalized matches for review. |
 | `PublicationCoordinator.preview`, `publish` | Preview an Official Qualification ranking with its cutoff resolved, or compile the Final ranking in memory under [F-14](03-analysis-model.md#algorithm-specifications) and list matches flagged for review. Under the event lock, recheck the source versions and the publication state the preview saw (Qualification still unpublished; latest Final version unchanged), so a replayed confirmation is rejected. Then set `publishedAt` on the Qualification version or save the Final rows as the next Official version with `publishedAt` (DD-06, DD-08). |
 | `LookupCoordinator.find`, `detail`, `export` | A1 or A4 searches published ranking versions and views one snapshot; only A1 downloads its PDF or CSV. No calculation is run. |
 | `LiveScoreCoordinator.subscribe`, `cardChanged`, `unsubscribe` | Register a stream for a round and send all its rows as the first event. On `cardChanged` read the round, rebuild its rows and send the changed ones to the round's open streams (DD-23). `unsubscribe` runs when the stream closes. No session is needed and nothing is written. |
@@ -271,7 +271,9 @@ RankingControl governs Qualification rankings only. A Final ranking has no lifec
 | `open` | A3; a contested Match exists. | Show the contestants and their cards. A1 records a bye in [UC-03](02-software-requirements.md#uc-03-prepare-scorecards); the sole contestant advances without scoring. |
 | `recordForfeit` | A3; a contestant has forfeited. | Record the forfeit and winner without requiring scores for unplayed ends. |
 | `recordTieEnds` | A3; ReadyToFinalize; both verified scores tie. | Record each shoot-off as an End and its arrows, then order the two sides with ShootOffComparator ([F-13](03-analysis-model.md#algorithm-specifications)). |
-| `finalize` | A3; ReadyToFinalize; the scoring policy or a forfeit determines the winner. | Set Match.status to Finalized and record the outcome and winner. Later corrections flag the match for review without changing its outcome. |
+| `finalize` | A3; ReadyToFinalize; the scoring policy or a forfeit determines the winner. | Set Match.status to Finalized and record the outcome and winner. |
+| `readOutcomes` | A3 previews a correction in [UC-08](02-software-requirements.md#uc-08-correct-verified-score). | Return the recorded outcomes of the affected matches without changing them or setting any flags. |
+| `flagForReview` | A3 approves a correction affecting a Finalized match and the preview is still current under the event lock. | Set `reviewRequired` on the match. Keep the status, outcome and winner unchanged. The flag appears in correction and publication previews and does not block publication (DD-09). |
 
 Publication is a coordinator operation, not a fourth lifecycle. For Qualification, [UC-09](02-software-requirements.md#uc-09-publish-official-results) selects the Official version from [UC-06](02-software-requirements.md#uc-06-finalize-qualification-ranking) once its cutoff is resolved. For Final, UC-09 compiles the rows from current Official sources; review flags are shown but block nothing (DD-09). Publication sets `publishedAt` on that version; lookup ignores versions without it.
 
@@ -291,7 +293,7 @@ Publication is a coordinator operation, not a fourth lifecycle. For Qualificatio
 | SetSystemPolicy | `decide` | Award 2 set points for a won end and 1 to each contestant for a tied end. The winning threshold is 6 for Individual or 5 for Team and Mixed Team ([F-11](03-analysis-model.md#algorithm-specifications)). |
 | CumulativeScorePolicy | `decide` | Compare scores over five ends for Individual or four for Team and Mixed Team ([F-12](03-analysis-model.md#algorithm-specifications)). |
 | FinalRankingCalculator | `compile` | Use medal matches for places 1–4. Rank other eliminated entries by stage and one-arrow average of regulation arrows, rounded to three decimals. Among equal averages, shoot-off losers rank higher by shoot-off average; remaining equals share a place, and entries without an average follow (DD-15). Use Qualification rank for non-advancers; a disqualified entry has no place ([F-14](03-analysis-model.md#algorithm-specifications)). |
-| ImpactAnalyzer | `analyze` | Trace counted cards and reconsider eligible members who could enter or leave a team seed. Identify affected Qualification rankings, published Final versions that are now outdated and finalized matches to flag ([UC-08](02-software-requirements.md#uc-08-correct-verified-score)). |
+| ImpactAnalyzer | `analyze`, `recheck` | Trace counted cards and changes in team seed contributors. Identify affected Qualification rankings, outdated published Final versions and finalized matches to flag. Before applying [UC-08](02-software-requirements.md#uc-08-correct-verified-score), compare the arrows, ranking versions and matches with the preview. |
 | LiveScoreboard | `build` | Make the rows of one round from the latest saved values and statuses of its cards ([BR-21](02-software-requirements.md#33-business-rules)). In the Qualification Round: one row per card with running total, the two counts of [F-07](03-analysis-model.md#algorithm-specifications) for the distance and a provisional place by that key. In a Match Play round: one row per match with set points or running score and no place. "Awaiting the Judge" marks a Submitted card. The place is for display only (DD-24). |
 
 ### Domain classes
@@ -354,10 +356,21 @@ SQL statements quote reserved identifiers such as `"user"` and `"end"`. The card
 
 A PIM describes behavior or logical structure without a runtime. A PSM binds the design to protocols, nodes or a database. The server framework and programming language have not been chosen; the PSM below fixes only what the design already depends on: HTTPS with JSON requests, the three nodes of Figure 12, and PostgreSQL 16 (Figure 13).
 
-| Group | Contents |
-|---|---|
-| PIM | Eleven use cases and the business process; actor boundaries, fourteen domain classes, interaction diagrams and the three lifecycle controls; integrated communication, architecture, components, packages and design classes. |
-| PSM | The browser, application server and database nodes; HTTPS, SSE and SQL paths; REST endpoints; PostgreSQL tables, keys, revision checks and transaction locks; the design-level sequences (Figures 10 and 11). |
+| Group | Figures | Classification basis |
+|---|---|---|
+| PIM | [Context](../diagrams/analysis/context.png)–[Boundaries](../diagrams/analysis/external-boundary-classes.png) | The context and boundary classes identify users and their points of contact with ARS. |
+| PIM | [Use cases](../diagrams/requirements/use-case.png)–[Correction and publication](../diagrams/requirements/business-process-p2.png) | The use cases and activity diagrams describe the work of the four actors. |
+| PIM | [Entities](../diagrams/analysis/entity-classes.png) | The entity model describes competition data and relationships before mapping them to tables. |
+| PIM | [Control hierarchy](../diagrams/analysis/control-classes.png) | The hierarchy groups classes by responsibility. |
+| PIM | [UC-01 sequence](../diagrams/analysis/sequence/UC-01-configure-event.png)–[UC-11 communication](../diagrams/analysis/communication/UC-11-view-live-scores.png) | Sequence and communication diagrams show how objects collaborate in all eleven use cases. |
+| PIM | [Scorecard](../diagrams/analysis/state/scorecard.png)–[Ranking](../diagrams/analysis/state/ranking.png) | The scorecard, match and ranking lifecycles specify business events and guards. |
+| PIM | [Integrated communication](../diagrams/design/integrated-communication-p1.png)–[Preliminary architecture](../diagrams/design/preliminary-architecture.png) | Shared participants and messages define the preliminary subsystems. |
+| PIM | [Packages](../diagrams/design/packages.png)–[Boundaries and interfaces](../diagrams/design/design-classes-p3.png) | Packages, components and design classes specify logical dependencies and contracts. |
+| PSM | [Improved architecture](../diagrams/design/improved-architecture.png) | The improved design specifies SQL row locks (`SELECT … FOR UPDATE`) and transaction boundaries. |
+| PSM | [Concurrent tasks](../diagrams/design/task-architecture.png) | Tasks run on three nodes and use HTTPS, SSE, PostgreSQL connections and WAL archiving. |
+| PSM | [Submit](../diagrams/design/design-sequence-uc04-submit.png)–[Publish](../diagrams/design/design-sequence-uc09-publish.png) | The design sequences show SQL locks, audit writes and commit order in UC-04 and UC-09. |
+| PSM | [Deployment](../diagrams/design/deployment.png) | The deployment diagram assigns processes and protocols to runtime nodes. |
+| PSM | [Database schema](../diagrams/design/database-schema.png) | The physical schema defines PostgreSQL tables, keys and constraints. |
 
 Each PIM element maps to a platform mechanism that any server framework must provide. The mapping to framework classes will be added when the team chooses one.
 

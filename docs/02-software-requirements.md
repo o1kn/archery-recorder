@@ -48,7 +48,7 @@ One browser application serves three operator roles and read-only viewers. The a
 
 Operators sign in individually. Each request is checked against the operator's role; a Scorer's request is also checked against the card assignment. A4 does not sign in and has no write request ([BR-22](#33-business-rules)). Athletes, the Team Manager and the director of shooting supply evidence but have no operator account; when they follow scores they do so as A4.
 
-Tournament roles map to ARS actors as follows. The first three rows cover the four groups named in the course case.
+#### Tournament roles and ARS actors
 
 | Role or group | ARS actor | Reason |
 |---|---|---|
