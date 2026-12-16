@@ -16,7 +16,7 @@ from docx.shared import Mm, Pt, RGBColor
 from docx.text.paragraph import Paragraph
 from PIL import Image
 
-from rds_data import TITLE, SYSTEM, TOPIC, MEMBERS, DATE, CHANGE
+from rds_data import TITLE, SYSTEM, TOPIC, MEMBERS, DATE, CHANGES
 from rds_markdown import ROOT, LINK, FIG, HEADING, UC_FIELDS, table_rows
 
 TEMPLATE = ROOT / 'rds' / 'template-from-sample.docx'
@@ -457,12 +457,16 @@ class Book:
         changes = f['changes'].paragraph_format
         changes.space_before,changes.space_after,changes.left_indent = Pt(0),Pt(8.6),Pt(0)
         table = self.change_table
-        widths = [c.width for c in table.rows[0].cells]
+        widths = [Pt(w) for w in (49, 65, 41, 87, 248)]
+        table.autofit = False
+        while len(table.rows) <= len(CHANGES):
+            table._tbl.append(deepcopy(table.rows[-1]._tr))
         for col,width in zip(table.columns,widths):
             col.width = width
         for i,row in enumerate(table.rows):
-            row.height_rule=WD_ROW_HEIGHT_RULE.EXACTLY
-            for c in row.cells:
+            row.height_rule = WD_ROW_HEIGHT_RULE.AT_LEAST
+            for c,width in zip(row.cells,widths,strict=True):
+                c.width = width
                 c.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.TOP
                 if i:
                     pr=c._tc.get_or_add_tcPr()
@@ -471,10 +475,14 @@ class Book:
                     top=mar.find(qn('w:top'))
                     if top is None: top=xml('top',type='dxa');mar.append(top)
                     top.set(qn('w:w'),'64')
-        for c,text in zip(table.rows[1].cells,CHANGE,strict=True):
-            p = c.paragraphs[0]
-            self.replace_text(p,text)
-            p.runs[0].font.name, p.runs[0].font.size = 'Tahoma',Pt(9)
+        for row,change in zip(table.rows[1:],CHANGES):
+            for c,text in zip(row.cells,('V1.0',*change),strict=True):
+                p = c.paragraphs[0]
+                self.replace_text(p,text)
+                pf = p.paragraph_format
+                pf.left_indent = pf.right_indent = pf.first_line_indent = Pt(0)
+                pf.line_spacing, pf.space_after = 1,Pt(4)
+                p.runs[0].font.name, p.runs[0].font.size = 'Tahoma',Pt(9)
         for i, row in enumerate(table.rows):
             self.paginate_row(row, i+1 < len(table.rows))
         f['legend'].paragraph_format.left_indent = Pt(36)

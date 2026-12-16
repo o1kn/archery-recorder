@@ -12,7 +12,25 @@ if __import__('os').environ.get('ARS_PRIVATE'):
     from members_local import IDS as _IDS
 MEMBERS = tuple((_IDS.get(n, ''), n) for n in _NAMES)
 DATE = '03/12/2026'
-CHANGE = ('V1.0', DATE, 'A', 'Group 4', 'Initial version')
+_OWNER, _M1, _M5 = _NAMES[0], _NAMES[4], _NAMES[3]
+CHANGES = (
+    ('04/12/2026', 'A', _OWNER, '1–2. Wrote the BRD and drew the activity diagram for the tournament workflow.'),
+    ('04/12/2026', 'A', _OWNER, '3–4. Identified actors, drew the use case diagram and wrote the use case descriptions.'),
+    ('04/12/2026', 'A', _OWNER, '5–6. Specified user and external interfaces, non-functional requirements and quality priorities.'),
+    ('04/12/2026', 'A', _OWNER, '7.a. Modeled the system context, external and boundary classes, entity relationships and control hierarchy.'),
+    ('04/12/2026', 'A', _OWNER, '7.b. Drew communication and sequence diagrams for each use case and state diagrams for state-dependent controls.'),
+    ('04/12/2026', 'A', _OWNER, '8–9. Integrated the communication diagrams into a preliminary architecture and mapped analysis classes to design classes.'),
+    ('04/12/2026', 'A', _OWNER, '10–11. Evaluated the design, proposed improvements and documented the architectural views.'),
+    ('04/12/2026', 'A', _OWNER, '12–13. Specified class attributes and operations and grouped diagrams into PIM and PSM.'),
+    ('07/12/2026', 'M', _OWNER, '4, 9, 11. Revised ranking and cutoff rules, linked use cases to requirements and documented design pattern choices.'),
+    ('08/12/2026', 'A', _OWNER, '9–10, 13. Added design sequences for UC-04 and UC-09, expanded the PSM and evaluated concurrent tasks.'),
+    ('09/12/2026', 'M', _OWNER, '3–4, 7.b. Updated final placings under Article 12.6, added the Viewer and traced the Paris 2024 men’s individual final.'),
+    ('09/12/2026', 'M', _M1, '4, 7.b. Revised UC-01–03 and their diagrams to cover draft events, entry checks, pairings and scorecard creation.'),
+    ('09/12/2026', 'M', _M5, '7.b. Revised UC-09 and UC-10 interaction diagrams to clarify ranking selection and placing information.'),
+    ('16/12/2026', 'M', _M1, '4, 7. Revised duplicate checks, team substitution deadlines, bye notices and target position checks in UC-01–03.'),
+    ('16/12/2026', 'M', _M1, '9, 12. Updated class operations and the event lock to prevent scorecard creation during team substitutions.'),
+    ('16/12/2026', 'M', _OWNER, '4, 7, 9. Aligned UC-07–10 with the design for match results, corrections and publication. Integrated the UC-01–03 revisions.'),
+)
 
 # A class-specific definition takes precedence over a shared term.
 DESCRIPTIONS = {
