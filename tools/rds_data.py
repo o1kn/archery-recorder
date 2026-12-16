@@ -6,7 +6,7 @@ TOPIC = ('Thiết kế kiến trúc và chi tiết cho sản phẩm hệ thống
          'bắn cung tại các giải thi đấu olympic khu vực với số vận động viên tham gia là khoảng 100 người.')
 # Student IDs stay out of the public repo: set ARS_PRIVATE=1 with a gitignored tools/members_local.py
 # (IDS = {'name': 'HE......'}) to build the submission copy.
-_NAMES = ('Đỗ Trí Quân', 'Lý Văn Hiến', 'Nguyễn Đình Phong', 'Nông Tuấn Anh', 'Khắc Trung')
+_NAMES = ('Đỗ Trí Quân', 'Lý Văn Hiến', 'Nguyễn Đình Phong', 'Nông Tuấn Anh', 'Đỗ Khắc Trung')
 _IDS = {}
 if __import__('os').environ.get('ARS_PRIVATE'):
     from members_local import IDS as _IDS

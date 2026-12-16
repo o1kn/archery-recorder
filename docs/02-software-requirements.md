@@ -84,23 +84,23 @@ Figure 1. Actor participation in Archery Recorder. [Open image](../diagrams/requ
 
 Each arrow points from the primary actor that starts the use case; no use case starts an interaction with an actor.
 
-Owner codes identify the original coursework assignments, not software permissions. M1 maintains UC-01 to UC-03 and M3 maintains UC-04 to UC-11.
+The Owner column names the responsible member or original allocation slot; it is not a software permission. M1 (Khắc Trung) maintains UC-01 to UC-03, and M3 (Quân) maintains UC-04 to UC-11.
 
 The diagram has no «include» or «extend» relationships. The main optional behaviour, substitution, is alternative flow A2.1 of UC-02 because it has the same actor, the same entry checks and no goal of its own. Shoot-off recording occurs in UC-06 and UC-07, but on different records and in different states, so the shared part is the ShootOffComparator class (DD-11), not an included use case.
 
 | ID | Use case | Actor | Owner |
 |---|---|---|---|
-| UC-01 | Configure Event | A1 | M1 |
-| UC-02 | Record Entries | A1 | M1 |
-| UC-03 | Prepare Scorecards | A1 | M1 |
+| UC-01 | Configure Event | A1 | Khắc Trung |
+| UC-02 | Record Entries | A1 | Khắc Trung |
+| UC-03 | Prepare Scorecards | A1 | Khắc Trung |
 | UC-04 | Enter Scorecard | A2 | M2 |
 | UC-05 | Verify Scorecard | A3 | M2 |
-| UC-06 | Finalize Qualification Ranking | A3 | M3 |
+| UC-06 | Finalize Qualification Ranking | A3 | Quân |
 | UC-07 | Finalize Match Result | A3 | M4 |
 | UC-08 | Correct Verified Score | A3 | M4 |
-| UC-09 | Publish Official Results | A1 | M5 |
-| UC-10 | Look Up Published Results | A1, A4 | M5 |
-| UC-11 | View Live Scores | A4 | M3 |
+| UC-09 | Publish Official Results | A1 | Tuấn |
+| UC-10 | Look Up Published Results | A1, A4 | Tuấn |
+| UC-11 | View Live Scores | A4 | Quân |
 
 ### 3.2 Use case specifications
 
@@ -110,7 +110,7 @@ A1, A2 and A3 are signed in; a Scorer acts on assigned cards only. A4 only reads
 
 | Field | Specification |
 |---|---|
-| **Owner** | M1 |
+| **Owner** | Khắc Trung |
 | **Primary actor** | A1 Results Manager |
 | **Secondary actors** | None |
 | **Description** | A1 sets up an event and its rounds in the tournament. |
@@ -127,7 +127,7 @@ A1, A2 and A3 are signed in; a Scorer acts on assigned cards only. A4 only reads
 
 | Field | Specification |
 |---|---|
-| **Owner** | M1 |
+| **Owner** | Khắc Trung |
 | **Primary actor** | A1 Results Manager |
 | **Secondary actors** | None |
 | **Description** | A1 records approved athletes, their Member Associations and the members of each event entry. |
@@ -144,7 +144,7 @@ A1, A2 and A3 are signed in; a Scorer acts on assigned cards only. A4 only reads
 
 | Field | Specification |
 |---|---|
-| **Owner** | M1 |
+| **Owner** | Khắc Trung |
 | **Primary actor** | A1 Results Manager |
 | **Secondary actors** | None |
 | **Description** | A1 prepares numbered scorecards from the supplied placements and pairings. |
@@ -195,7 +195,7 @@ A1, A2 and A3 are signed in; a Scorer acts on assigned cards only. A4 only reads
 
 | Field | Specification |
 |---|---|
-| **Owner** | M3 |
+| **Owner** | Quân |
 | **Primary actor** | A3 Judge |
 | **Secondary actors** | None |
 | **Description** | A3 reviews qualification ranks and team seeds, makes the ranking Official, then resolves any tie at the cutoff by shoot-off. |
@@ -246,7 +246,7 @@ A1, A2 and A3 are signed in; a Scorer acts on assigned cards only. A4 only reads
 
 | Field | Specification |
 |---|---|
-| **Owner** | M5 |
+| **Owner** | Tuấn |
 | **Primary actor** | A1 Results Manager |
 | **Secondary actors** | None |
 | **Description** | A1 publishes the Official Qualification ranking or compiles and publishes the Final ranking for an event. |
@@ -263,7 +263,7 @@ A1, A2 and A3 are signed in; a Scorer acts on assigned cards only. A4 only reads
 
 | Field | Specification |
 |---|---|
-| **Owner** | M5 |
+| **Owner** | Tuấn |
 | **Primary actor** | A1 Results Manager or A4 Viewer |
 | **Secondary actors** | None |
 | **Description** | The actor retrieves a selected published ranking version, without recalculating scores. Only A1 downloads files. |
@@ -280,7 +280,7 @@ A1, A2 and A3 are signed in; a Scorer acts on assigned cards only. A4 only reads
 
 | Field | Specification |
 |---|---|
-| **Owner** | M3 |
+| **Owner** | Quân |
 | **Primary actor** | A4 Viewer |
 | **Secondary actors** | None |
 | **Description** | A4 follows the running scores of a round while the cards are being entered. The board is always labelled Unofficial; each row shows whether its card is verified. |
