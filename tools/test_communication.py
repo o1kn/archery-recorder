@@ -43,6 +43,12 @@ class CommunicationTests(unittest.TestCase):
         self.assertIn('[G3]  within [G2]: returned card', legend)
         self.assertIn('[G2]  assigned card', legend)
 
+    def test_iteration_mark_includes_conditional_shots_but_not_finalization(self):
+        events = [rest for _, _, _, rest in messages('UC-06')]
+        for operation in ('recordCutoff(', 'recordShootOff(', 'compare(sides:'):
+            self.assertRegex(next(rest for rest in events if operation in rest), r'^ \*\[G\d+\]:')
+        self.assertNotIn('*[', next(rest for rest in events if 'makeOfficial()' in rest))
+
     def test_every_sequence_message_reaches_its_receiver(self):
         for uc, (_, _, rows) in SEQ.items():
             with self.subTest(uc=uc):
@@ -53,7 +59,7 @@ class CommunicationTests(unittest.TestCase):
                         num, body = msg.split(': ', 1)
                         prefix = {'m': '', 'r': 'return ', 'a': '«signal» ', 'c': '«create» '}[kind]
                         expected[num, (src, dst), prefix + body] += 1
-                actual = Counter((num, ends, re.sub(r'^(?: \[.*\])?: ', '', rest))
+                actual = Counter((num, ends, re.sub(r'^(?: \*?\[.*\])?: ', '', rest))
                                  for _, num, ends, rest in messages(uc))
                 self.assertEqual(actual, expected)
                 message_ids = [num for num, _, _ in expected.elements()]

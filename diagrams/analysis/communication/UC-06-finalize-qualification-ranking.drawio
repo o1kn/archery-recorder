@@ -11,7 +11,7 @@
         <mxCell id="v2" value="&lt;b&gt;UC-06  Finalize Qualification Ranking&lt;/b&gt;" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=text;strokeColor=none;fillColor=none;align=left;spacing=0;fontSize=16;fontStyle=1;text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;spacing=0;fontColor=#253d38;fontFamily=Segoe UI;fontSize=23;" parent="1" vertex="1">
           <mxGeometry x="32" y="34" width="1310" height="34" as="geometry" />
         </mxCell>
-        <mxCell id="v3" value="Read by sequence number. Arrows point to receivers. The guard key includes enclosing conditions." style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=text;strokeColor=none;fillColor=none;align=left;spacing=0;text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;spacing=0;fontColor=#253d38;fontFamily=Segoe UI;fontSize=13;" parent="1" vertex="1">
+        <mxCell id="v3" value="Read by sequence number. Arrows point to receivers. The guard key includes enclosing conditions. An asterisk, as in *[G5], marks a repeated message." style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=text;strokeColor=none;fillColor=none;align=left;spacing=0;text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;spacing=0;fontColor=#253d38;fontFamily=Segoe UI;fontSize=13;" parent="1" vertex="1">
           <mxGeometry x="32" y="70" width="1310" height="26" as="geometry" />
         </mxCell>
         <mxCell id="a3" value="&lt;small&gt;«actor»&lt;/small&gt;&lt;br&gt;&lt;b&gt;&lt;u&gt;:Judge&lt;/u&gt;&lt;/b&gt;" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=0;rounded=0;html=1;whiteSpace=wrap;fontSize=13;fontColor=#253d38;strokeWidth=1;spacing=2;fontFamily=Segoe UI;fillColor=#e9edf5;strokeColor=#74978a;" parent="1" vertex="1">
@@ -47,7 +47,7 @@
         <mxCell id="row" value="&lt;small&gt;«entity»&lt;/small&gt;&lt;br&gt;&lt;b&gt;&lt;u&gt;:RankingEntry&lt;/u&gt;&lt;/b&gt;" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=0;rounded=0;html=1;whiteSpace=wrap;fontSize=13;fontColor=#253d38;strokeWidth=1;spacing=2;fontFamily=Segoe UI;fillColor=#fff4d8;strokeColor=#74978a;" parent="1" vertex="1">
           <mxGeometry x="1790" y="866.0" width="200" height="46" as="geometry" />
         </mxCell>
-        <mxCell id="v14" value="&lt;b&gt;Guard key&lt;/b&gt;&lt;br&gt;[G1]  withdrawal or disqualification&lt;br&gt;[G2]  required card missing or unverified&lt;br&gt;[G3]  required evidence complete&lt;br&gt;[G4]  within [G3]: reviewed inputs still current&lt;br&gt;[G5]  within [G4]: repeat: unpublished Official Qualification has a pending cutoff tie and&lt;br&gt;new evidence&lt;br&gt;[G6]  within [G5]: arrows were shot&lt;br&gt;[G7]  within [G3]: inputs changed" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=note;size=12;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;spacingRight=10;fillColor=#fff8e6;strokeColor=#b08a3e;fontSize=10;fontSize=13;spacingLeft=10;spacingTop=6;whiteSpace=nowrap;" parent="1" vertex="1">
+        <mxCell id="v14" value="&lt;b&gt;Guard key&lt;/b&gt;&lt;br&gt;[G1]  withdrawal or disqualification&lt;br&gt;[G2]  required card missing or unverified&lt;br&gt;[G3]  required evidence complete&lt;br&gt;[G4]  within [G3]: reviewed inputs still current&lt;br&gt;*[G5]  within [G4]: repeat: unpublished Official Qualification has a pending cutoff tie and&lt;br&gt;new evidence&lt;br&gt;*[G6]  within *[G5]: arrows were shot&lt;br&gt;[G7]  within [G3]: inputs changed" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=note;size=12;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;spacingRight=10;fillColor=#fff8e6;strokeColor=#b08a3e;fontSize=10;fontSize=13;spacingLeft=10;spacingTop=6;whiteSpace=nowrap;" parent="1" vertex="1">
           <mxGeometry x="32" y="948.0" width="680" height="182" as="geometry" />
         </mxCell>
         <mxCell id="v15" value="&lt;b&gt;Lifecycle conditions  |  RankingControl&lt;/b&gt;&lt;br&gt;11: compute → Provisional Qualification&lt;br&gt;16: approve current inputs → Official&lt;br&gt;22: unpublished Official: update cutoff places only&lt;br&gt;23: derive /cutoffResolved&lt;br&gt;24: stale inputs block approval" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=note;size=12;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;spacingRight=10;fillColor=#fff8e6;strokeColor=#b08a3e;fontSize=10;fontSize=13;spacingLeft=10;spacingTop=6;whiteSpace=nowrap;" parent="1" vertex="1">
@@ -71,7 +71,7 @@
             <mxPoint x="-155.0" y="-62" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e4.17" parent="e4" vertex="1" connectable="0" value="&lt;b&gt;→ 17&lt;/b&gt; [G5]: Enter cutoff shoot-off evidence&lt;br&gt;or absence at announcement" style="edgeLabel;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontSize=13;fontFamily=Segoe UI;fontColor=#253d38;">
+        <mxCell id="e4.17" parent="e4" vertex="1" connectable="0" value="&lt;b&gt;→ 17&lt;/b&gt; *[G5]: Enter cutoff shoot-off evidence&lt;br&gt;or absence at announcement" style="edgeLabel;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontSize=13;fontFamily=Segoe UI;fontColor=#253d38;">
           <mxGeometry x="0.0" relative="1" width="310" height="37" as="geometry">
             <mxPoint x="-155.0" y="-42" as="offset" />
           </mxGeometry>
@@ -104,12 +104,12 @@
             <mxPoint x="-155.0" y="5" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e5.18" parent="e5" vertex="1" connectable="0" value="&lt;b&gt;→ 18&lt;/b&gt; [G5]: recordCutoff(ranking, sides)" style="edgeLabel;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontSize=13;fontFamily=Segoe UI;fontColor=#253d38;">
+        <mxCell id="e5.18" parent="e5" vertex="1" connectable="0" value="&lt;b&gt;→ 18&lt;/b&gt; *[G5]: recordCutoff(ranking, sides)" style="edgeLabel;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontSize=13;fontFamily=Segoe UI;fontColor=#253d38;">
           <mxGeometry x="0.0" relative="1" width="310" height="20" as="geometry">
             <mxPoint x="-155.0" y="25" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e5.23" parent="e5" vertex="1" connectable="0" value="&lt;b&gt;← 23&lt;/b&gt; [G5]: return /cutoffResolved" style="edgeLabel;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontSize=13;fontFamily=Segoe UI;fontColor=#253d38;">
+        <mxCell id="e5.23" parent="e5" vertex="1" connectable="0" value="&lt;b&gt;← 23&lt;/b&gt; *[G5]: return /cutoffResolved" style="edgeLabel;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontSize=13;fontFamily=Segoe UI;fontColor=#253d38;">
           <mxGeometry x="0.0" relative="1" width="310" height="20" as="geometry">
             <mxPoint x="-155.0" y="45" as="offset" />
           </mxGeometry>
@@ -201,7 +201,7 @@
             <mxPoint x="-155.0" y="-79" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e11.22" parent="e11" vertex="1" connectable="0" value="&lt;b&gt;→ 22&lt;/b&gt; [G5]: setCutoffPlace(order); scores&lt;br&gt;unchanged" style="edgeLabel;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontSize=13;fontFamily=Segoe UI;fontColor=#253d38;">
+        <mxCell id="e11.22" parent="e11" vertex="1" connectable="0" value="&lt;b&gt;→ 22&lt;/b&gt; *[G5]: setCutoffPlace(order); scores&lt;br&gt;unchanged" style="edgeLabel;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontSize=13;fontFamily=Segoe UI;fontColor=#253d38;">
           <mxGeometry x="0.5041498313287218" relative="1" width="310" height="37" as="geometry">
             <mxPoint x="-155.0" y="-42" as="offset" />
           </mxGeometry>
@@ -213,7 +213,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e12.19" parent="e12" vertex="1" connectable="0" value="&lt;b&gt;→ 19&lt;/b&gt; [G6]: recordShootOff(arrows,&lt;br&gt;closestRank); scores unchanged" style="edgeLabel;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontSize=13;fontFamily=Segoe UI;fontColor=#253d38;">
+        <mxCell id="e12.19" parent="e12" vertex="1" connectable="0" value="&lt;b&gt;→ 19&lt;/b&gt; *[G6]: recordShootOff(arrows,&lt;br&gt;closestRank); scores unchanged" style="edgeLabel;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontSize=13;fontFamily=Segoe UI;fontColor=#253d38;">
           <mxGeometry x="0.3610980285742167" relative="1" width="310" height="37" as="geometry">
             <mxPoint x="-155.0" y="-42" as="offset" />
           </mxGeometry>
@@ -225,12 +225,12 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e13.20" parent="e13" vertex="1" connectable="0" value="&lt;b&gt;→ 20&lt;/b&gt; [G5]: compare(sides:&lt;br&gt;ShootOffSide[2..*]): ShootOffOrder (F-09&lt;br&gt;uses F-13)" style="edgeLabel;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontSize=13;fontFamily=Segoe UI;fontColor=#253d38;">
+        <mxCell id="e13.20" parent="e13" vertex="1" connectable="0" value="&lt;b&gt;→ 20&lt;/b&gt; *[G5]: compare(sides:&lt;br&gt;ShootOffSide[2..*]): ShootOffOrder (F-09&lt;br&gt;uses F-13)" style="edgeLabel;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontSize=13;fontFamily=Segoe UI;fontColor=#253d38;">
           <mxGeometry x="0.2649172083706133" relative="1" width="310" height="54" as="geometry">
             <mxPoint x="-155.0" y="-96" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e13.21" parent="e13" vertex="1" connectable="0" value="&lt;b&gt;← 21&lt;/b&gt; [G5]: return ShootOffOrder; absent&lt;br&gt;side last, unresolved ties repeat" style="edgeLabel;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontSize=13;fontFamily=Segoe UI;fontColor=#253d38;">
+        <mxCell id="e13.21" parent="e13" vertex="1" connectable="0" value="&lt;b&gt;← 21&lt;/b&gt; *[G5]: return ShootOffOrder; absent&lt;br&gt;side last, unresolved ties repeat" style="edgeLabel;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontSize=13;fontFamily=Segoe UI;fontColor=#253d38;">
           <mxGeometry x="0.2649172083706133" relative="1" width="310" height="37" as="geometry">
             <mxPoint x="-155.0" y="-42" as="offset" />
           </mxGeometry>

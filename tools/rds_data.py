@@ -6,12 +6,11 @@ TOPIC = ('Architectural and detailed design for a competition result recording s
          'events at regional Olympic tournaments with approximately 100 participating athletes.')
 # Student IDs stay out of the public repo: set ARS_PRIVATE=1 with a gitignored tools/members_local.py
 # (IDS = {'name': 'HE......'}) to build the submission copy.
-_NAMES = ('Đỗ Trí Quân', 'Lý Văn Hiến', 'Nguyễn Đình Phong', 'Nông Tuấn Anh', 'Đỗ Khắc Trung')
+_NAMES = ('Đỗ Khắc Trung', 'Lý Văn Hiến', 'Đỗ Trí Quân', 'Nguyễn Đình Phong', 'Nông Tuấn Anh')
 _IDS = {}
 if __import__('os').environ.get('ARS_PRIVATE'):
     from members_local import IDS as _IDS
 MEMBERS = tuple((_IDS.get(n, ''), n) for n in _NAMES)
-DATE = '03/12/2026'
 VERSIONS = {
     '04/12/2026': '1.0',
     '07/12/2026': '1.1',
@@ -19,7 +18,7 @@ VERSIONS = {
     '09/12/2026': '1.3',
     '16/12/2026': '1.4',
 }
-_OWNER, _M1, _M2, _M5 = _NAMES[0], _NAMES[4], _NAMES[1], _NAMES[3]
+_M1, _M2, _OWNER, _M4, _M5 = _NAMES
 CHANGES = (
     ('04/12/2026', 'A', _OWNER, '1–2. Wrote the BRD and drew the activity diagram for the tournament workflow.'),
     ('04/12/2026', 'A', _OWNER, '3–4. Identified actors, drew the use case diagram and wrote the use case descriptions.'),
@@ -31,15 +30,20 @@ CHANGES = (
     ('04/12/2026', 'A', _OWNER, '12–13. Specified class attributes and operations. Classified diagrams as PIM or PSM.'),
     ('07/12/2026', 'M', _OWNER, '4, 9, 11. Revised ranking and cutoff rules, linked use cases to requirements and documented design pattern choices.'),
     ('08/12/2026', 'A', _OWNER, '9–10, 13. Added design sequences for UC-04 and UC-09, expanded the PSM and evaluated concurrent tasks.'),
-    ('09/12/2026', 'M', _OWNER, '3–4, 7.b. Updated final placings under Article 12.6, added the Viewer and traced the Paris 2024 men’s individual final.'),
-    ('09/12/2026', 'M', _M1, '4, 7.b. Revised UC-01–03 and their diagrams to cover draft events, entry checks, pairings and scorecard creation.'),
+    ('09/12/2026', 'M', _OWNER, '3–4, 7.b. Updated final placings under Article 12.6 and added the Viewer and UC-11 View Live Scores.'),
+    ('09/12/2026', 'M', _M1, '4, 7.b. Revised UC-01 to UC-03 to cover draft events, entry checks, pairings and scorecard creation.'),
     ('09/12/2026', 'M', _M2, '7.b. Revised UC-04 and UC-05 and their diagrams to cover score entry, score verification and score status.'),
     ('09/12/2026', 'M', _M5, '7.b. Revised UC-09 and UC-10 interaction diagrams to clarify ranking selection and placing information.'),
-    ('16/12/2026', 'M', _M1, '4, 7. Revised duplicate checks, team substitution deadlines, bye notices and target position checks in UC-01–03.'),
+    ('16/12/2026', 'M', _M1, '4, 7. Revised duplicate checks, substitution deadlines, bye notices and target positions in UC-01 to UC-03.'),
     ('16/12/2026', 'M', _M1, '9, 12. Updated class operations and the event lock to prevent scorecard creation during team substitutions.'),
-    ('16/12/2026', 'M', _OWNER, '4, 7, 9. Aligned UC-07–10 with the design for match results, corrections and publication. Integrated the UC-01–03 revisions.'),
+    ('16/12/2026', 'M', _OWNER, '4, 7, 9. Aligned UC-07 to UC-10 with the design and integrated the UC-01 to UC-03 revisions.'),
+    ('16/12/2026', 'M', _OWNER, '5, 6, 12. Renumbered interfaces and quality requirements. Updated the data dictionary and API responses.'),
+    ('16/12/2026', 'A', _OWNER, '4, 6–7, 12. Added reassignment, enterer identity, exclusive End ownership and NFR-10 recovery targets.'),
+    ('16/12/2026', 'M', _OWNER, '8–11. Split the client by role and showed service interfaces, deployed artifacts and off-host backups.'),
 )
 VERSION = VERSIONS[CHANGES[-1][0]]
+# The original UC-11 was a different goal. View Live Scores first appears in V1.3.
+UC_CREATED = {**{f'UC-{n:02}': '04/12/2026' for n in range(1, 11)}, 'UC-11': '09/12/2026'}
 
 # A class-specific definition takes precedence over a shared term.
 DESCRIPTIONS = {
@@ -64,6 +68,7 @@ DESCRIPTIONS = {
     'Match.status': 'Progress of scoring and finalization, or a recorded bye.',
     'outcome': 'How the winning entry was determined; absent before resolution.',
     'byeNotice': 'Reference to the committee notice or match chart that awards an official bye; required for a Bye, absent otherwise.',
+    'reviewRequired': 'A correction flagged this finalized match for review. The winner and outcome stand. The flag does not block publication.',
     'cardNo': 'Number identifying the scorecard and its paper evidence.',
     'targetButt': 'Assigned target butt number.', 'position': 'Assigned shooting position at that butt.',
     'detail': 'Shooting detail (AB or CD) in which the position shoots. Positions A and B shoot in AB; C and D shoot in CD.',
@@ -79,6 +84,7 @@ DESCRIPTIONS = {
     '/endTotal': 'Sum of credited arrow values in this end.', '/setPoints': 'Points earned when an end is scored as a set.',
     'seq': 'Arrow position within the end.', 'value': 'Recorded arrow value; a blank is not a miss.',
     'forfeited': 'The judge initialled the loss of this arrow’s score; retain its value but count a miss.',
+    'judgeInitials': 'Initials of the Judge who confirmed the forfeiture. Required for a forfeited arrow; otherwise absent.',
     'closestRank': 'Order of proximity to the centre when a shoot-off requires a distance comparison.',
     'Correction.reason': 'Grounds for changing a verified arrow value.',
     'Correction.oldValue': 'The value before the correction.', 'Correction.newValue': 'The approved replacement.',

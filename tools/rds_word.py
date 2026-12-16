@@ -18,11 +18,12 @@ from docx.shared import Mm, Pt, RGBColor
 from docx.text.paragraph import Paragraph
 from PIL import Image
 
-from rds_data import TITLE, SYSTEM, TOPIC, MEMBERS, DATE, CHANGES, VERSION, VERSIONS
+from rds_data import TITLE, SYSTEM, TOPIC, MEMBERS, UC_CREATED, CHANGES, VERSION, VERSIONS
 from rds_markdown import ROOT, DOCS, LINK, FIG, HEADING, UC_FIELDS, table_rows
 
 TEMPLATE = ROOT / 'rds' / 'template-from-sample.docx'
-GITHUB = 'https://github.com/o1kn/archery-recorder/blob/main/'
+REPOSITORY = 'https://github.com/o1kn/archery-recorder'
+GITHUB = REPOSITORY + '/blob/main/'
 RAW_GITHUB = 'https://raw.githubusercontent.com/o1kn/archery-recorder/refs/heads/main/'
 PUNCTUATION = str.maketrans({'–': '-', '—': '-', '’': "'", '‘': "'", '“': '"', '”': '"', '…': '...'})
 
@@ -166,13 +167,9 @@ class Book:
         self.change_table = next(t for t in tables if t.cell(0,0).text.strip()=='Version')
         uc = next(t for t in tables if t.cell(0,0).text.strip()=='ID and Name:')
         dictionary = next(t for t in tables if t.cell(0,0).text.strip()=='Name')
-        widths = [col.width for col in dictionary.columns]
-        # Word split "Name" into one text cell and an empty sliver on the first
-        # dictionary page. Rejoin them, as the converted continuation pages do.
-        if len(widths)==5 and not dictionary.cell(0,1).text.strip():
-            widths[:2] = [sum(widths[:2])]
+        # Retain the sample's table style, but fit the longest attribute on one line.
         self.prototypes = {'uc': ([col.width for col in uc.columns],deepcopy(uc._tbl.tblPr)),
-                           'dictionary': (widths,deepcopy(dictionary._tbl.tblPr))}
+                           'dictionary': ((112, 60, 32, 264),deepcopy(dictionary._tbl.tblPr))}
         keep = {p._p for p in self.front.values()} | {self.change_table._tbl, body.sectPr}
         keep.update(list(body)[:body.index(self.front['title']._p)])
         for element in list(body):
@@ -395,7 +392,7 @@ class Book:
         table = self.new_table(None,outside=12,prototype='uc')
         rows = [
             [('ID and Name', [name])],
-            [('Owner',fields['Owner']), ('Date Created',[DATE])],
+            [('Owner',fields['Owner']), ('Date Created',[UC_CREATED[name[:5]]])],
             [('Primary Actor',fields['Primary actor']), ('Secondary Actors',fields['Secondary actors'])],
             *[[(k.title(), fields[k])] for k in UC_FIELDS[3:]],
         ]
@@ -458,7 +455,8 @@ class Book:
                 caption.add_run().add_break()
                 hyperlink(caption, 'View full-size', RAW_GITHUB + fig.path.relative_to(ROOT).as_posix())
 
-    def markdown(self, source, lines, table_title='', *, figures=True, tables=True, height_limit=None):
+    def markdown(self, source, lines, table_titles=(), *, figures=True, tables=True, height_limit=None):
+        captions = iter((table_titles,) if isinstance(table_titles, str) else table_titles)
         i = 0
         while i < len(lines):
             line, i = lines[i], i+1
@@ -473,7 +471,10 @@ class Book:
                     end += 1
                 if tables:
                     rows = table_rows(source.refs(row) for row in lines[i-1:end])
-                    self.grid(rows, table_title or ' / '.join(rows[0][:2]))
+                    title = next(captions, None)
+                    if not title:
+                        raise ValueError(f'Missing table caption in {source.path.name}: {rows[0]}')
+                    self.grid(rows, title)
                 i = end
             elif m := re.match(r'^(\d+\.|-)\s+(.*)', line):
                 bullets = m[1] == '-'
@@ -487,6 +488,8 @@ class Book:
                 self.heading(m[2], min(5,len(m[1])))
             else:
                 self.para(source.refs(line))
+        if not isinstance(table_titles, str) and next(captions, None) is not None:
+            raise ValueError(f'Unused table caption in {source.path.name}: {table_titles}')
 
     def cover(self):
         f = self.front
@@ -530,7 +533,11 @@ class Book:
         changes = f['changes'].paragraph_format
         changes.space_before,changes.space_after,changes.left_indent = Pt(0),Pt(8.6),Pt(0)
         table = self.change_table
-        widths = [Pt(w) for w in (49, 65, 41, 87, 248)]
+        action = table.cell(0, 2).paragraphs[0]
+        self.replace_text(action, 'A*, M, D')
+        action.paragraph_format.left_indent = action.paragraph_format.right_indent = Pt(0)
+        self.replace_text(f['legend'], '*A - Added, M - Modified, D - Deleted')
+        widths = [Pt(w) for w in (47, 64, 51, 84, 244)]
         table.autofit = False
         while len(table.rows) <= len(CHANGES):
             table._tbl.append(deepcopy(table.rows[-1]._tr))
@@ -547,14 +554,14 @@ class Book:
                     if mar is None: mar=xml('tcMar');pr.append(mar)
                     top=mar.find(qn('w:top'))
                     if top is None: top=xml('top',type='dxa');mar.append(top)
-                    top.set(qn('w:w'),'64')
+                    top.set(qn('w:w'),'36')
         for row,change in zip(table.rows[1:],CHANGES):
             for c,text in zip(row.cells,('V' + VERSIONS[change[0]],*change),strict=True):
                 p = c.paragraphs[0]
                 self.replace_text(p,text.translate(PUNCTUATION))
                 pf = p.paragraph_format
                 pf.left_indent = pf.right_indent = pf.first_line_indent = Pt(0)
-                pf.line_spacing, pf.space_after = 1,Pt(4)
+                pf.line_spacing, pf.space_after = 1,Pt(1.5)
                 p.runs[0].font.name, p.runs[0].font.size = 'Tahoma',Pt(9)
         for i, row in enumerate(table.rows):
             self.paginate_row(row, i+1 < len(table.rows))

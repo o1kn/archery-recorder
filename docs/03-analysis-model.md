@@ -50,7 +50,11 @@ Figure 2. External and boundary classes. [Open image](../diagrams/analysis/exter
 
 Figure 3. Entity classes, attributes and relationships. [Open image](../diagrams/analysis/entity-classes.png).
 
-Read associations from source to target (▶ right or down, ◀ left or up). A filled diamond marks the composition owner. A slash marks a derived attribute.
+Read associations from source to target (▶ right or down, ◀ left or up). A filled diamond marks the composition owner. A slash marks a derived attribute. For a substitute, `noticeReceivedAt` belongs to the link between Entry and Athlete. It records receipt of the written notice, not the event deadline.
+
+`is assigned` identifies the current Scorer. `enters` identifies the user who submitted the scores, so moving a card cannot erase the evidence needed for independent verification. Before submission a card has no recorded enterer.
+
+`{xor}` connects the two compositions that own End. Each end belongs to exactly one scorecard or, for a cutoff shoot-off, one ranking row. It cannot belong to both or to neither.
 
 | Class | Purpose | Key attributes |
 |---|---|---|
@@ -60,16 +64,16 @@ Read associations from source to target (▶ right or down, ◀ left or up). A f
 | MemberAssociation | Identifies the association that registers an athlete. | code, name |
 | Athlete | Identifies a competitor on the roster. | athleteNo, name, gender |
 | Entry | Registers one athlete, two Mixed Team members or three team members in an event. | entryNo, status, statusNote |
-| Match | Identifies the contestants and, once resolved, the winner. | matchNo, status, outcome, byeNotice |
+| Match | Identifies the contestants and, once resolved, the winner. | matchNo, status, outcome, byeNotice, reviewRequired |
 | Scorecard | Records one entry’s arrows for a round and, in match play, a match. | cardNo, targetButt, position, detail, cardPair, status, writtenTotal, written10s, writtenXs, written9s, athleteSigned, scorerSigned, /total, /tens, /xs, /nines |
 | End | Groups regular or shoot-off arrows; a regular end in the set system earns set points. | endNo, kind, /endTotal, /setPoints |
-| Arrow | Keeps the recorded value even if its score is lost. | seq, value, forfeited, closestRank |
+| Arrow | Keeps the recorded value even if its score is lost. | seq, value, forfeited, judgeInitials, closestRank |
 | Correction | Records who approved a change to a verified arrow and why. | reason, oldValue, newValue, correctedAt |
 | Ranking | Tracks each Qualification or Final version, its publication status and cutoff resolution. | kind, status, version, publishedAt, /cutoffResolved |
 | RankingEntry | Lists the entry's place and counted cards, or the reason it has no place. | rank, total, tens, xs, nines, status |
 | User | Identifies an operator whose role permits entry, verification or approval of a change. | name, role |
 
-Audit history appears only in the design ([BR-00](02-software-requirements.md#33-business-rules), [NFR-08](02-software-requirements.md#35-non-functional-requirements)).
+Audit history appears only in the design ([BR-00](02-software-requirements.md#33-business-rules), [NFR-05](02-software-requirements.md#35-non-functional-requirements)).
 
 ### Control hierarchy
 
@@ -142,7 +146,7 @@ Approval flags those matches without changing outcomes. Each affected Official Q
 
 ## 3. Dynamic model
 
-Sequence and communication diagrams share chronological message numbers. Each covers one use case, so guarded operands replace Gomaa's scenario letters (A1, B1). Follow the numbers in order. Skip operands with false guards. Loops repeat their numbered messages. In [UC-04](02-software-requirements.md#uc-04-enter-scorecard) and [UC-05](02-software-requirements.md#uc-05-verify-scorecard), each `ref` names the next detail page.
+Sequence and communication diagrams share chronological message numbers. Each covers one use case, so guarded operands replace Gomaa's scenario letters (A1, B1). Follow the numbers in order. Skip operands with false guards. Loops repeat their numbered messages. In a communication diagram, an asterisk before a guard, as in `*[G2]`, marks a repeated message. In [UC-04](02-software-requirements.md#uc-04-enter-scorecard) and [UC-05](02-software-requirements.md#uc-05-verify-scorecard), each `ref` names the next detail page.
 
 Actor messages describe user actions. Object messages use operation names from the [architecture and detailed design](04-architecture-design.md#5-detailed-class-specifications), with arguments and optional results: `submit(card, values, expectedVersion)` or `decide(cardA, cardB): Outcome`.
 
@@ -193,6 +197,8 @@ Figure 8. UC-02 communication: Record entries. [Open image](../diagrams/analysis
 For match play, the Results Manager records the committee's pairings. MatchControl creates each match as Paired. A bye requires the committee's notice reference. MatchControl records it and advances the sole entry without a card. Without notice, AssignmentValidator rejects the incomplete pairing.
 
 For qualification or paired opponents, the Results Manager assigns each entry a target butt, position, detail and Scorer. Under the event lock, AssignmentValidator checks for conflicts in the round. Positions A and B belong to detail AB; C and D belong to CD. ScorecardControl issues numbered NotEntered cards for the entry, round and any match. Once both cards exist, MatchControl marks the match Ready. The screen shows all outcomes, including refusals.
+
+Before verification, the Results Manager may transfer an issued card to another Scorer. ScorecardControl checks the replacement's role and the card revision under the card lock. The new assignment takes effect without changing the scores, state or recorded enterer. A refusal leaves the previous assignment in place.
 
 ![UC-03 sequence: Prepare scorecards](../diagrams/analysis/sequence/UC-03-prepare-scorecards.png)
 
@@ -258,7 +264,7 @@ Figure 21. UC-05 sequence: verify, return or hold the card. [Open image](../diag
 
 Figure 22. UC-05 communication: Verify scorecard. [Open image](../diagrams/analysis/communication/UC-05-verify-scorecard.png).
 
-### UC-06 Finalize Qualification Ranking
+### UC-06 Finalize qualification ranking
 
 After recording withdrawals or disqualifications, the Judge checks the required verified cards and computes the Qualification Ranking. The Judge's confirmation makes it Official, locking the scores. If equal totals cross the cutoff, the Judge records shoot-off evidence. Publication requires the order returned by ShootOffComparator.
 
@@ -282,7 +288,7 @@ Figure 25. [UC-07](02-software-requirements.md#uc-07-finalize-match-result) sequ
 
 Figure 26. UC-07 communication: Finalize match result. [Open image](../diagrams/analysis/communication/UC-07-finalize-match-result.png).
 
-### UC-08 Correct Verified Score
+### UC-08 Correct verified score
 
 The Judge proposes an arrow value with a reason, then reviews affected cards, rankings, team seeds and finalized matches. Cancellation changes nothing. Approval records both values in a Correction. Each affected Official Qualification Ranking gets a new Provisional version. ARS reports outdated published Final versions without changing them. Match review flags neither alter results nor block processing.
 
@@ -350,6 +356,7 @@ Figure 35. ScorecardControl lifecycle. [Open image](../diagrams/analysis/state/s
 | Submitted | Independent Judge reconciles both records and accepts | Verified; link the verifier and lock the card against ordinary edits. | UC-05: 16 |
 | Submitted | Judge requests a change or pauses verification | Returned or OnHold; record the reason. | UC-05: 19, 22 |
 | OnHold | Judge releases the hold | Submitted; resume review. | UC-05: 25 |
+| Unverified (any substate) | Results Manager reassigns the card [replacement is a Scorer; revision current] | Stay in the same substate. Change the assigned Scorer and keep the recorded enterer. | UC-03: 33 |
 | Verified | Judge approves a Correction in [UC-08](02-software-requirements.md#uc-08-correct-verified-score) | Verified; retain old and new values and apply the reviewed impact. | UC-08: 12 |
 
 ### MatchControl

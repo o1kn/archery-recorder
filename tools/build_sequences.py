@@ -161,6 +161,17 @@ SEQ["UC-03"] = ("Prepare Scorecards", [
     ("r", "co", "ui", "14: conflicts; none issued"),
     ("end",),
     ("end",),
+    ("frag", "opt", "Results Manager moves an issued card to another Scorer"),
+    ("m", "a1", "ui", "15: Select an issued card and its new Scorer"),
+    ("m", "ui", "co", "16: reassignScorer(card, scorer, expectedVersion)"),
+    ("m", "co", "sctl", "17: reassign(card, scorer, expectedVersion)"),
+    ("frag", "alt", "card not Verified, revision current and new user holds the Scorer role"),
+    ("m", "sctl", "sc", "17.1: setScorer(scorer): state and enterer unchanged"),
+    ("r", "co", "ui", "17.2: CardRef; the former Scorer loses access"),
+    ("else", "card Verified, stale revision or user not a Scorer"),
+    ("r", "co", "ui", "17.3: refusal; assignment unchanged"),
+    ("end",),
+    ("end",),
 ])
 
 SEQ["UC-04"] = ("Enter Scorecard", [

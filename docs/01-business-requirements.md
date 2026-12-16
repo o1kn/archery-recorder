@@ -73,13 +73,13 @@ Figure 2. Correction and publication. [Open image](../diagrams/requirements/busi
 | BRQ-09 | Show the impact before correcting a verified score. Preserve earlier publications and finalized match outcomes. | [UC-08](02-software-requirements.md#uc-08-correct-verified-score) |
 | BRQ-10 | Publish only Official rankings with resolved cutoff ties. For final rankings require all contested matches finalized and all byes recorded. | [UC-09](02-software-requirements.md#uc-09-publish-official-results) |
 | BRQ-11 | Retrieve the selected published version, including status-only rows and the basis of final placings. | [UC-10](02-software-requirements.md#uc-10-look-up-published-results) |
-| BRQ-12 | Attribute every business change to its operator. Entry and verification remain independent after reassignment. | [UC-01](02-software-requirements.md#uc-01-configure-event)–[UC-09](02-software-requirements.md#uc-09-publish-official-results) |
+| BRQ-12 | Attribute every business change to its operator. Entry and verification remain independent after reassignment. | [UC-01](02-software-requirements.md#uc-01-configure-event) to [UC-09](02-software-requirements.md#uc-09-publish-official-results) |
 | BRQ-13 | Show athletes and spectators live scores and verification status on a read-only scoreboard labelled Unofficial. | [UC-11](02-software-requirements.md#uc-11-view-live-scores) |
 
 ## References
 
 - [SWD392 project brief](brief/project-brief.md)
-- [Archery Recorder software requirements and business rules](02-software-requirements.md)
+- [Archery Recorder: Software Requirements Specification](02-software-requirements.md)
 - World Archery, Book 3: Target Archery, [version 2026-01-27](https://extranet.worldarchery.sport/documents/index.php/Rules/Rule_Book_versions/2026-01-27/EN-Book_3_-_2026-01-27_Version.pdf) and [differences 2026-08-15](https://extranet.worldarchery.sport/documents/index.php/Rules/Rule_Book_versions/2026-08-15/EN/EN-Book_3_-_Differences_-_2026-08-15_Version.pdf) (Art. 12.6)
 - World Archery, [Book 2: Events, version 2026-01-27](https://extranet.worldarchery.sport/documents/index.php/Rules/Rule_Book_versions/2026-01-27/EN-Book_2_-_2026-01-27_Version.pdf) (Arts. 3.4.4.1, 3.13.1.2)
 - World Archery, [Judge Guidebook](https://extranet.worldarchery.sport/documents/index.php/Judging/Manuals/JudgeGuidebook_ENG.pdf) (Section 5.6)

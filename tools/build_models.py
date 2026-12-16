@@ -19,39 +19,47 @@ BELOW = "verticalAlign=top;"
 
 
 def sm_scorecard():
-    p = Page("ScorecardControl statechart", 1180, 760)
+    p = Page("ScorecardControl statechart", 1180, 830)
     p.vertex("Scorecard: statechart of «state dependent control» ScorecardControl (UC-03, UC-04, UC-05, UC-08)",
              20, 6, 1100, 26, TITLE, kind='title')
-    initial(p, "i", 174, 44)
-    state(p, "ne", "NotEntered", 100, 110, body="numbered card; no values")
-    state(p, "dr", "Draft", 480, 70, body="values saved, not submitted")
-    state(p, "su", "Submitted", 470, 300, w=190, h=70, body="awaiting judge review")
-    state(p, "re", "Returned", 900, 300, w=190, h=70, body="show reason to scorer")
-    state(p, "oh", "OnHold", 60, 300, w=190, h=70, body="not usable for results")
-    state(p, "ve", "Verified", 470, 580, w=190, h=70, body="entry / lock card<br>usable for results (BR-06)")
-    trans(p, "i", "ne", "/ create card (UC-03)", style_extra="align=left;spacingLeft=40;")
+    # Composite first so its fill stays behind the substates drawn over it.
+    p.vertex("", 40, 96, 1100, 464, "arcSize=3;verticalAlign=top;align=left;spacingLeft=12;spacingTop=6;fillColor=#fbfdfc;",
+             cid="un", kind='state',
+             meta={'name': "Unverified", 'body': "reassign(scorer) [Results Manager; new user holds the Scorer role; "
+                                                 "revision current] / change the assigned Scorer; keep the recorded enterer"})
+    p.edge("", "endArrow=none;", sp=(40, 150), tp=(1140, 150), kind='line')
+    initial(p, "i", 100, 48)
+    initial(p, "i2", 174, 160)
+    state(p, "ne", "NotEntered", 100, 205, body="numbered card; no values")
+    state(p, "dr", "Draft", 480, 165, body="values saved, not submitted")
+    state(p, "su", "Submitted", 470, 395, w=190, h=70, body="awaiting judge review")
+    state(p, "re", "Returned", 900, 395, w=190, h=70, body="show reason to scorer")
+    state(p, "oh", "OnHold", 60, 395, w=190, h=70, body="not usable for results")
+    state(p, "ve", "Verified", 470, 720, w=190, h=70, body="entry / lock card<br>usable for results (BR-06)")
+    trans(p, "i", "un", "/ create card (UC-03)", style_extra=ports(.5, 1, .065, 0) + "align=left;spacingLeft=40;")
+    trans(p, "i2", "ne", "")
     trans(p, "ne", "dr", "saveDraft<br>[assigned scorer]")
-    trans(p, "dr", "dr", "saveDraft<br>[assigned scorer]", points=[(750, 85), (750, 115)], style_extra=ports(1, 0.25, 1, 0.75))
+    trans(p, "dr", "dr", "saveDraft<br>[assigned scorer]", points=[(750, 180), (750, 210)], style_extra=ports(1, 0.25, 1, 0.75))
     submit = "submit [assigned scorer;<br>signed; played ends complete]<br>/ compute totals; record enterer"
     trans(p, "ne", "su", submit, style_extra=ports(0.7, 1, 0.1, 0))
     trans(p, "dr", "su", submit, style_extra=ports(0.5, 1, 0.75, 0))
     trans(p, "su", "re", "return(reason)<br>[judge]<br>/ store reason",
           style_extra=ports(1, 0.2, 0, 0.2) + ABOVE)
-    trans(p, "re", "re", "saveDraft [assigned scorer]<br>/ retain return reason", points=[(925, 240), (1060, 240)], style_extra=ports(0.13, 0, 0.84, 0))
+    trans(p, "re", "re", "saveDraft [assigned scorer]<br>/ retain return reason", points=[(925, 335), (1060, 335)], style_extra=ports(0.13, 0, 0.84, 0))
     trans(p, "re", "su", submit, style_extra=ports(0, 0.8, 1, 0.8) + BELOW)
     trans(p, "su", "oh", "hold(reason)<br>[judge]", style_extra=ports(0, 0.2, 1, 0.2) + ABOVE)
     trans(p, "oh", "su", "release<br>[judge]", style_extra=ports(1, 0.8, 0, 0.8) + BELOW)
     trans(p, "su", "su", "re-enter arrow as decided<br>[independent judge]<br>/ recompute totals",
-          points=[(498, 420), (440, 420), (440, 365)], style_extra=ports(0.15, 1, 0, 0.93))
+          points=[(498, 515), (440, 515), (440, 460)], style_extra=ports(0.15, 1, 0, 0.93))
     trans(p, "su", "ve", "verify [judge ≠ enterer;<br>paper evidence reconciled]<br>/ record verifier and time",
           style_extra=ports(0.4, 1, 0.4, 0))
     trans(p, "ve", "ve", "correct verified arrow<br>[judge approves UC-08]<br>/ record Correction;<br>review affected results",
-          points=[(400, 595), (400, 635)], style_extra=ports(0, 0.2, 0, 0.8))
+          points=[(400, 735), (400, 775)], style_extra=ports(0, 0.2, 0, 0.8))
     p.vertex("Scorers may write only assigned cards. Judges need no event assignment and cannot verify their own entry. Writes check the revision. "
              "A forfeited arrow keeps its value and the judge’s initials but counts as M. "
              "Verify the electronic and paper scorecard using F-05. For two signed paper scorecards use F-06. "
              "An unplayed end is not a zero-scoring end.",
-             755, 520, 390, 162, NOTE, kind='note')
+             755, 610, 390, 162, NOTE, kind='note')
     return p
 
 

@@ -10,7 +10,7 @@ from build_design import SCHEMA_TABLES
 from domain_model import ENTITIES
 from rds_data import DESCRIPTIONS, ENTITY_NOTES
 from rds_markdown import ROOT, FIG, LINK, Source, table_rows, use_case, figures_in, wide_image, assign_labels
-from rds_word import Book, export_word
+from rds_word import Book, REPOSITORY, export_word
 OUTPUT = ROOT / 'rds' / ('private' if __import__('os').environ.get('ARS_PRIVATE') else '') / 'G4-Archery-Recorder-RDS.docx'
 ORG = ('Results Manager', 'Scorer', 'Judge', 'Viewer')
 
@@ -41,7 +41,14 @@ def dictionary(book, analysis, design):
                     display_type = 'Enum'
                     desc += ' Values: ' + typ + '.'
                 rows.append([attr, display_type, size, desc])
-    book.grid(rows,'Data Description (Data dictionary)',bands=bands,size=12,after=5,prototype='dictionary')
+            if name == 'Entry':
+                bands.append(len(rows))
+                rows.append(['Entry membership', 'One athlete in one entry (entry_member).'])
+                rows.append(['noticeReceivedAt', 'DateTime [0..1]', '',
+                             "When the committee received the written substitution notice for this replacement "
+                             "(entry_member.notice_received_at). Empty for original members. Compare with "
+                             "Event.substitutionDeadline, not the time of data entry."])
+    book.grid(rows,'Data Description (Data dictionary)',bands=bands,size=12,after=4,prototype='dictionary')
     if seen != set(entities):
         raise ValueError(f'Unmapped dictionary entities: {set(entities)-seen}')
 
@@ -86,7 +93,7 @@ def review_index(book, trace):
         row[1] = '<br>'.join(f'[{uc}](#UC{uc[3:5]})' for uc in cases)
         row[2] = ', '.join(f'[{label}](#{sections[label]})' for label, url in LINK.findall(row[2])
                            if url != '../README.md#rds-document')
-    table = book.grid(index, widths=(2.7, 2.4, 2.3, 2.6), linked=True)
+    table = book.grid(index, widths=(2.6, 2.3, 2.4, 2.7), linked=True, size=10.5)
     for row in table.rows[1:]:
         name = row.cells[0].paragraphs[0]
         book.bookmark(name.text.split()[0], name)
@@ -134,15 +141,18 @@ def build():
             design.link_labels['../' + fig.path.relative_to(ROOT).as_posix()] = fig.label
             fig.caption = source.refs(fig.caption)
     b.cover()
+    quality_title = 'I.4 Non-functional Requirements'
+    states_title = 'II.2 State diagrams'
+    detail_title = 'III.4 Detailed Design'
     brief_sections = {'1.':'I.1 Problem description', '2.':'I.5.3 Activity diagrams', '3.':'I.5.1 Use case diagrams',
-                      '4.':'I.5.2 Use case descriptions', '5.':'I.4 Nonfunction Requirements (External interfaces)',
-                      '6.':'I.4 Nonfunction Requirements', '7.a.1':'I.3 System context', '7.a.2':'I.6 Data Requirements',
+                      '4.':'I.5.2 Use case descriptions', '5.':quality_title + ' (External interfaces)',
+                      '6.':quality_title, '7.a.1':'I.3 System context', '7.a.2':'I.6 Data Requirements',
                       '7.a.3':'II.1 Interaction diagrams (Control class hierarchy)', '7.b.1':'II.1 Interaction diagrams',
-                      '7.b.2':'II.2 State diagram', '8.':'III.1 Integrated Communication Diagrams',
+                      '7.b.2':states_title, '8.':'III.1 Integrated Communication Diagrams',
                       '9.':'III.2 System High-Level Design (Design decisions and transformations)',
                       '10.':'III.2 System High-Level Design (Design evaluation and improved architecture)',
                       '11.':'III.2 System High-Level Design (Architecture views); III.3 Component and Package Diagram',
-                      '12.':'III.4 Detail Design; III.5 Database Design', '13.':'III.2 System High-Level Design (PIM and PSM grouping)'}
+                      '12.':detail_title + '; III.5 Database Design', '13.':'III.2 System High-Level Design (PIM and PSM grouping)'}
     trace = Source('00')
     items = [row[0] for row in table_rows(trace.get('Item map').lines)[1:]]
     if {i.split()[0] for i in items} != set(brief_sections):
@@ -167,13 +177,14 @@ def build():
     b.num_list([f'**{actor}:** {work} {restriction}' for actor,work,restriction in table_rows(srs.get('2.2 User classes and permissions').lines)[1:]])
     sec(srs,'Tournament roles and ARS actors')
     h('External Systems',4)
-    b.para('ARS has no direct link to other results systems. The Results Manager imports entries and exports rankings (IF-13, IF-14).')
+    b.para('ARS has no direct link to other results systems. The Results Manager imports entries and exports rankings (IF-12, IF-13).')
     h('Stakeholders and operating constraints',4); sec(business,'Stakeholders'); sec(srs,'2.3 Operating environment and constraints'); sec(srs,'2.4 Assumptions and limitations')
-    b.bookmark('Quality', h('I.4 Nonfunction Requirements',2))
+    b.bookmark('Quality', h(quality_title,2))
     quality = srs.get('3.5 Non-functional requirements')
     quality_names = {'NFR-01':'Correctness','NFR-02':'Submission response time','NFR-03':'Worklist freshness',
-                     'NFR-07':'Authorization','NFR-08':'Audit integrity','NFR-09':'Usability',
-                     'NFR-11':'Export privacy','NFR-12':'Time integrity','NFR-13':'Live scoreboard latency'}
+                     'NFR-04':'Authorization','NFR-05':'Audit integrity','NFR-06':'Usability',
+                     'NFR-07':'Export privacy','NFR-08':'Time integrity','NFR-09':'Live scoreboard latency',
+                     'NFR-10':'Recoverability'}
     for line in quality.lines:
         if line and not line.startswith('|'):
             b.para(line)
@@ -188,6 +199,7 @@ def build():
            'for the relevant section in this document.').paragraph_format.keep_with_next = True
     b.grid(team, 'Team responsibilities', widths=(2.4, 3.6, 3.4), linked=True)
     h('I.5.2 Use case descriptions',3); sec(srs,uc_title)
+    b.para('Date Created is the date each use case first appeared in the project history.').paragraph_format.keep_with_next = True
     for name,fields in specs:
         b.use_case_table(name,fields)
     br = table_rows(srs.get('3.3 Business rules').lines)
@@ -207,9 +219,12 @@ def build():
     dictionary(b,analysis,design)
     b.part = 'II'
     h('II. Analysis models',1); h('II.1 Interaction diagrams',2)
-    sec(analysis,'1. Object structuring')
+    sec(analysis,'1. Object structuring','Object structuring')
     b.bookmark('ControlHierarchy', h('Control class hierarchy',4)); sec(analysis,control.title)
-    h('Algorithm specifications',4); sec(analysis,'Algorithm specifications','Algorithm formulas')
+    h('Algorithm specifications',4)
+    sec(analysis,'Algorithm specifications', (
+        'Arrow values, totals and countbacks', 'Scorecard reconciliation', 'Qualification ranking and cutoff ties',
+        'Team and Mixed Team seeding', 'Set and cumulative match scoring', 'Shoot-off comparison', 'Final placings'))
     sec(analysis,'3. Dynamic model', tables=False)
     for i,uc in enumerate(dynamic):
         figs = figures_in(analysis,uc)
@@ -221,7 +236,7 @@ def build():
                 if fig != figs[0]: b.layout(wide_image(fig))
                 b.image(fig, 156 if i == 0 and fig == figs[0] else None)
             elif line and not FIG.fullmatch(line): b.para(analysis.refs(line))
-    layout_section('II.2 State diagram',2); sec(analysis,'4. State-dependent control')
+    layout_section(states_title,2); sec(analysis,'4. State-dependent control')
     for section in states:
         h(section.title,4)
         b.markdown(analysis,section.lines,section.title+' transitions')
@@ -231,10 +246,13 @@ def build():
     sec(design,design_first[0],height_limit=172)
     h('III.2 System High-Level Design',2)
     b.bookmark('Decisions', h('Design decisions and transformations',4))
-    sec(design,design_first[1], 'Design decisions and transformations')
+    sec(design,design_first[1], ('Design decisions and rationale', 'From analysis models to design artifacts'))
     b.bookmark('Evaluation', h('Design evaluation and improved architecture',4))
-    b.markdown(design, design.get(design_first[2]).lines)
-    h('Concurrent tasks',5); b.markdown(design, design.get('Concurrent tasks').lines)
+    sec(design,design_first[2], (
+        'Quality attribute priorities', 'Evaluation scenarios and proposed improvements',
+        'Sensitivity points and tradeoffs', 'Comparison of architectural styles'))
+    h('Concurrent tasks',5)
+    sec(design,'Concurrent tasks', ('Task selection and responsibilities', 'Shared data and concurrency controls'))
     h('Architecture views',4); sec(design,'4. Architecture views','Architecture viewpoints'); h(logical.title,5); b.markdown(design, logical.lines, figures=False)
     b.para(f'Figures {package.label} and {component.label} show packages and components. Figures {class_f[0].label} to {class_f[-1].label} detail the classes.')
     for name in ('Dynamic view','Deployment view'):
@@ -244,13 +262,15 @@ def build():
             b.bookmark('Deployment', title)
         sec(design,name)
     b.layout(False); b.bookmark('ModelGroups', h('PIM and PSM grouping',4))
-    sec(design,'7. PIM and PSM grouping','PIM and PSM grouping')
+    sec(design,'7. PIM and PSM grouping', (
+        'Diagram classification by PIM and PSM', 'Mapping PIM elements to platform mechanisms',
+        'REST API endpoints and response codes'))
     b.layout(False, fresh=True)
     b.bookmark('Components', h('III.3 Component and Package Diagram',2))
     b.para('The presentation package uses the service contracts. Only the application server accesses the database.')
     b.image(package)
     b.image(component)
-    h('III.4 Detail Design',2)
+    h(detail_title,2)
     for f in class_f:
         b.layout(wide_image(f) and f == class_f[0])
         b.image(f)
@@ -275,6 +295,7 @@ def build():
     relational_schema(b)
     b.next_break = True
     h('III.6 References',2)
+    b.linked_para(f'Git: [{REPOSITORY}]({REPOSITORY})')
     refs = {}
     for source in (business,srs,analysis,design):
         for line in source.get('References').lines:

@@ -21,7 +21,8 @@ STATE = {
     'UC-03': ('ScorecardControl · MatchControl', {
         '4.5': 'supplied pairing recorded → Paired',
         '7.1': 'Paired → Bye: advance the entry without scoring',
-        '11.1': 'issued scorecard → NotEntered', '12.1': 'Paired match with two cards → Ready'}),
+        '11.1': 'issued scorecard → NotEntered', '12.1': 'Paired match with two cards → Ready',
+        '17.1': 'reassign: only the assigned Scorer changes; state and enterer unchanged'}),
     'UC-04': ('ScorecardControl · MatchControl', {
         '7.3': 'save draft; returned card retains its return reason',
         '11': 'signed submission → Submitted; first submitted match card moves Ready → Scoring'}),
@@ -93,9 +94,13 @@ LABEL_W, COLUMN, FAN = 310, 586, 32
 
 
 def guard_key(guards):
-    """Keep only the local key on each message; the legend carries its parent."""
-    captions = [f'G{i}' for i in range(1, len(guards) + 1)]
-    legend = {key: (f'within [G{parent}]: ' if parent else '') +
+    """Keep only the local key on each message; the legend carries its parent.
+    A loop guard takes the UML iteration mark, as in *[G2]."""
+    captions = []
+    for i, (op, _, parent) in enumerate(guards, 1):
+        repeated = op == 'loop' or (parent and captions[parent - 1].startswith('*'))
+        captions.append(('*' if repeated else '') + f'[G{i}]')
+    legend = {key: (f'within {captions[parent - 1]}: ' if parent else '') +
               ('repeat: ' if op == 'loop' else '') + condition
               for key, (op, condition, parent) in zip(captions, guards)}
     return captions, legend
@@ -107,7 +112,7 @@ def label_stack(exchanges, left, captions):
     for src, kind, message, guard in exchanges:
         number, body = message.split(': ', 1)
         arrow = '→' if src == left else '←'
-        tests = f' [{captions[guard[-1] - 1]}]' if guard else ''
+        tests = f' {captions[guard[-1] - 1]}' if guard else ''
         mode = {'m': '', 'r': 'return ', 'a': '«signal» ', 'c': '«create» '}[kind]
         lines = wrap(f'{arrow} {number}{tests}: {mode}{body}', width=43,
                      break_long_words=False, break_on_hyphens=False)
@@ -212,6 +217,9 @@ def communication(uc, title, parts, rows):
     ctl, coords, bottom, lanes, stacks = communication_layout(uc, parts, links, captions)
     p = Page(uc + ' communication', max(x for x, _ in coords.values()) + NODE_W + 32, 1000)
     info = 'Read by sequence number. Arrows point to receivers. The guard key includes enclosing conditions.'
+    loops = [caption for caption in captions if caption.startswith('*')]
+    if loops:
+        info += f' An asterisk, as in {loops[0]}, marks a repeated message.'
     for row in rows:
         if row[0] == 'note':
             info += ' ' + escape(row[2])
@@ -239,7 +247,7 @@ def communication(uc, title, parts, rows):
     y = bottom + 36
     p.height = y
     if legend:
-        _, h = notes(p, 'Guard key', (f'[{key}]  {condition}' for key, condition in legend.items()), 32, y, 680)
+        _, h = notes(p, 'Guard key', (f'{key}  {condition}' for key, condition in legend.items()), 32, y, 680)
         p.height = max(p.height, y + h)
     if uc in STATE:
         owners, events = STATE[uc]
@@ -362,7 +370,7 @@ def communication_pages(uc, title, parts, rows):
             p.edge('', WIRE + 'edgeStyle=none;exitX=1;exitY=.5;entryX=0;entryY=.5;',
                    source=pair[0], target=pair[1], kind='link', meta={'edge_labels': labels})
             y = center + max(25, bottom) + 24
-        _, h = notes(p, 'Guard key', (f'[G{i}]  {legend[f"G{i}"]}' for i in sorted(used)), 24, y, 762)
+        _, h = notes(p, 'Guard key', (f'{captions[i - 1]}  {legend[captions[i - 1]]}' for i in sorted(used)), 24, y, 762)
         y += h + 15
         owner, events = STATE[uc]
         effects = [f'{n}: {effect}' for n, effect in events.items() if n in ids]

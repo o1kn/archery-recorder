@@ -61,15 +61,18 @@ class DocsConsistency(unittest.TestCase):
             defined |= set(m.group(0) for m in re.finditer(r'^\| \**((UC|BR|NFR|DD|F|IF)-\d{2})', body, re.M)
                            for m in [IDENT.search(m.group(0))])
             defined |= {m.group(0) for line in re.findall(r'^#{1,6} .*$', body, re.M) for m in [IDENT.search(line)] if m}
-            for line in re.findall(r'^.*\bretired\b.*$', body, re.M):
-                for a, b in re.findall(r'\b([A-Z]+-\d{2}) through ([A-Z]+-\d{2})', line):
-                    prefix = a.split('-')[0]
-                    defined |= {f'{prefix}-{n:02}' for n in range(int(a[-2:]), int(b[-2:]) + 1)}
-                defined |= {m.group(0) for m in IDENT.finditer(line)}
         for doc in DOCS:
             for ident in sorted({m.group(0) for m in IDENT.finditer(text(doc))}):
                 with self.subTest(doc=doc.name, ident=ident):
                     self.assertIn(ident, defined)
+
+    def test_interface_and_quality_ids_are_consecutive(self):
+        srs = text(ROOT / 'docs' / '02-software-requirements.md')
+        for prefix in ('IF', 'NFR'):
+            with self.subTest(prefix=prefix):
+                ids = re.findall(rf'^\| {prefix}-(\d+) \|', srs, re.M)
+                self.assertTrue(ids)
+                self.assertEqual(ids, [f'{n:02}' for n in range(1, len(ids) + 1)])
 
     def test_paris_replay_references_the_right_interactions(self):
         from build_sequences import SEQ

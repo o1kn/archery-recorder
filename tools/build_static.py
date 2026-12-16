@@ -28,7 +28,7 @@ def system_context():
 
 
 def entity_classes():
-    p = Page('Entity class diagram', 1600, 1355)
+    p = Page('Entity class diagram', 1600, 1367)
     boxes = {
         'Tournament': (468, 24, 230), 'Event': (468, 215, 230), 'Round': (925, 208, 220),
         'Ranking': (40, 215, 230), 'RankingEntry': (40, 434, 250), 'Entry': (468, 450, 230),
@@ -47,7 +47,8 @@ def entity_classes():
         'is won by': (ports(0, .77, 1, .77), ()),
         'verifies': (ports(0, .80, 1, .58), ()),
         'is assigned': (ports(0, .20, 1, .40), ()),
-        'records': (ports(.18, 0, .86, 1), [(917, 581), (666, 581)]),
+        'enters': (ports(0, .50, 1, .49), ()),
+        'records': (ports(.18, 0, .86, 1), [(917, 595), (666, 595)]),
         'is shot in': (ports(1, .16, 1, .5), [(1280, 746), (1280, 267)]),
         'counts': (ports(.5, 1, 0, .13), [(165, 638), (765, 638), (765, 739)]),
         'records cutoff shoot-off': (ports(.1, 1, 0, .5), [(65, 1112)]),
@@ -61,6 +62,9 @@ def entity_classes():
         label = f'{r.name} ▶' if forward else f'◀ {r.name}'
         style, points = routes.get(r.name, ('', ()))
         link(p, r.kind, r.source, r.target, r.source_mult, r.target_mult, label, style=style, points=points)
+    # An end belongs to one scorecard or to one ranking row, never both.
+    p.edge('{xor}', 'dashed=1;endArrow=none;labelBackgroundColor=#ffffff;', sp=(1035, 1005), tp=(880, 1112),
+           points=[(880, 1005)], kind='line')
     return p
 
 
