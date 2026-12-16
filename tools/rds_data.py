@@ -37,9 +37,13 @@ CHANGES = (
     ('16/12/2026', 'M', _M1, '4, 7. Revised duplicate checks, substitution deadlines, bye notices and target positions in UC-01 to UC-03.'),
     ('16/12/2026', 'M', _M1, '9, 12. Updated class operations and the event lock to prevent scorecard creation during team substitutions.'),
     ('16/12/2026', 'M', _OWNER, '4, 7, 9. Aligned UC-07 to UC-10 with the design and integrated the UC-01 to UC-03 revisions.'),
+    ('16/12/2026', 'M', _OWNER, '4, 7.b. Clarified scorecard submission in UC-04 and how UC-11 reloads the scoreboard after a disconnect.'),
+    ('16/12/2026', 'A', _OWNER, '3–4, 7–11. Linked team assignments to report sections and figures to full-size diagrams.'),
     ('16/12/2026', 'M', _OWNER, '5, 6, 12. Renumbered interfaces and quality requirements. Updated the data dictionary and API responses.'),
-    ('16/12/2026', 'A', _OWNER, '4, 6–7, 12. Added reassignment, enterer identity, exclusive End ownership and NFR-10 recovery targets.'),
-    ('16/12/2026', 'M', _OWNER, '8–11. Split the client by role and showed service interfaces, deployed artifacts and off-host backups.'),
+    ('16/12/2026', 'A', _OWNER, '4, 7, 12. Added Scorer reassignment to UC-03 and its API. The user who entered the scores cannot verify the card.'),
+    ('16/12/2026', 'M', _OWNER, '7. Marked repeated messages with * and used {xor} to show that each End has exactly one owner.'),
+    ('16/12/2026', 'A', _OWNER, '6, 9–11. Set NFR-10 recovery targets (RTO 30 min, RPO 5 min) and specified off-host backups.'),
+    ('16/12/2026', 'M', _OWNER, '8–11. Redrew the architecture to show four clients sharing one service, its interfaces and the deployed artifacts.'),
 )
 VERSION = VERSIONS[CHANGES[-1][0]]
 # The original UC-11 was a different goal. View Live Scores first appears in V1.3.

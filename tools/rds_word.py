@@ -524,44 +524,36 @@ class Book:
                             widths=(1,3,5),size=12,after=0)
         place._p.addprevious(members._tbl)
         place.paragraph_format.space_before,place.paragraph_format.space_after = Pt(38),Pt(0)
-        # Word suppresses Space Before on the first paragraph of a new page.
-        # A short spacer retains the sample's page-2 title baseline.
-        padding = self.para()
-        f['changes']._p.addprevious(padding._p)
-        pf = padding.paragraph_format
-        pf.page_break_before, pf.line_spacing, pf.space_after = True,Pt(30.4),Pt(0)
         changes = f['changes'].paragraph_format
-        changes.space_before,changes.space_after,changes.left_indent = Pt(0),Pt(8.6),Pt(0)
+        changes.page_break_before = True
+        changes.space_before,changes.space_after,changes.left_indent = Pt(0),Pt(6),Pt(0)
         table = self.change_table
         action = table.cell(0, 2).paragraphs[0]
         self.replace_text(action, 'A*, M, D')
         action.paragraph_format.left_indent = action.paragraph_format.right_indent = Pt(0)
         self.replace_text(f['legend'], '*A - Added, M - Modified, D - Deleted')
-        widths = [Pt(w) for w in (47, 64, 51, 84, 244)]
+        widths = [Pt(w) for w in (47, 61, 51, 74, 257)]
         table.autofit = False
+        # Remove the converted template's top inset so the rows can centre their text.
+        for top in table._tbl.xpath('./w:tblPr/w:tblCellMar/w:top'):
+            top.set(qn('w:w'), '0')
         while len(table.rows) <= len(CHANGES):
             table._tbl.append(deepcopy(table.rows[-1]._tr))
         for col,width in zip(table.columns,widths):
             col.width = width
         for i,row in enumerate(table.rows):
             row.height_rule = WD_ROW_HEIGHT_RULE.AT_LEAST
+            row.height = Pt(23 if i else 20)
             for c,width in zip(row.cells,widths,strict=True):
                 c.width = width
-                c.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.TOP
-                if i:
-                    pr=c._tc.get_or_add_tcPr()
-                    mar=pr.find(qn('w:tcMar'))
-                    if mar is None: mar=xml('tcMar');pr.append(mar)
-                    top=mar.find(qn('w:top'))
-                    if top is None: top=xml('top',type='dxa');mar.append(top)
-                    top.set(qn('w:w'),'36')
+                c.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
         for row,change in zip(table.rows[1:],CHANGES):
             for c,text in zip(row.cells,('V' + VERSIONS[change[0]],*change),strict=True):
                 p = c.paragraphs[0]
                 self.replace_text(p,text.translate(PUNCTUATION))
                 pf = p.paragraph_format
                 pf.left_indent = pf.right_indent = pf.first_line_indent = Pt(0)
-                pf.line_spacing, pf.space_after = 1,Pt(1.5)
+                pf.line_spacing, pf.space_after = 1,Pt(0)
                 p.runs[0].font.name, p.runs[0].font.size = 'Tahoma',Pt(9)
         for i, row in enumerate(table.rows):
             self.paginate_row(row, i+1 < len(table.rows))
