@@ -43,7 +43,7 @@ def hyperlink(p, label, url, size=12):
     run = p.add_run(label.translate(PUNCTUATION))
     run.font.size = Pt(size)
     run.font.color.rgb = RGBColor.from_string('14558A')
-    run.underline = True
+    run.underline = False
     link.append(run._r)
     p._p.append(link)
 
@@ -94,6 +94,11 @@ class Book:
         from docx.enum.style import WD_STYLE_TYPE
         from docx.enum.text import WD_TAB_ALIGNMENT, WD_TAB_LEADER
         styles = self.doc.styles
+        # Word applies these character styles when refreshing the linked table of contents.
+        for name in ('Hyperlink', 'FollowedHyperlink'):
+            if name not in styles:
+                styles.add_style(name, WD_STYLE_TYPE.CHARACTER, builtin=True)
+            styles[name].font.underline = False
         for name in ('Caption','Footer'):
             if name not in styles:
                 styles.add_style(name,WD_STYLE_TYPE.PARAGRAPH).base_style = styles['Normal']
@@ -145,6 +150,9 @@ class Book:
         control = next(element for element in body if element.tag==qn('w:sdt') and toc._p in element.iter())
         control.addprevious(toc._p)
         self.footer_prototype = deepcopy(self.doc.sections[0].footer.paragraphs[0]._p)
+        # Drop the template's floating line and its VML fallback together.
+        for rule in self.footer_prototype.xpath('./w:r[.//wp:anchor]'):
+            self.footer_prototype.remove(rule)
         def named(text):
             return next(p for p in paragraphs if p.text.strip() == text)
         self.front = {
@@ -189,16 +197,6 @@ class Book:
         for t in p.iter(qn('w:t')):
             if t.text and 'FOS' in t.text:
                 t.text = f'ARS-RDS_v{VERSION} '
-        # Preserve the converted document's rule, typography and live PAGE field.
-        # Its rule was imported at absolute page coordinates: reposition/extend
-        # that same drawing on the wider (and shorter) landscape sheets.
-        if self.wide:
-            for anchor in p.iter(qn('wp:anchor')):
-                offset = anchor.find('./'+qn('wp:positionV')+'/'+qn('wp:posOffset'))
-                offset.text = str(int(offset.text)-int(Pt(180)))
-                for extent in anchor.iter(qn('wp:extent'),qn('a:ext'),qn('a:chExt')):
-                    if 'cx' in extent.attrib:
-                        extent.set('cx',str(int(extent.get('cx'))+int(Pt(180))))
         # Replace the conversion's spacer tabs with a margin-relative right tab.
         tabs = list(p.iter(qn('w:tab')))
         for tab in tabs:

@@ -65,12 +65,13 @@ def review_index(book, trace):
         'system context': 'Context', 'External and boundary classes': 'Boundaries',
         'data requirements': 'DataRequirements', 'entity model': 'EntityModel',
         'Quality requirements': 'Quality', 'integration': 'Integration',
-        'design decisions': 'Decisions', 'evaluation': 'Evaluation', 'RDS build': 'RDSBuild',
+        'design decisions': 'Decisions', 'evaluation': 'Evaluation',
         'Control hierarchy': 'ControlHierarchy', 'components and packages': 'Components',
         'scoring policies': 'Policies', 'Deployment': 'Deployment', 'database schema': 'Schema',
         'PIM and PSM': 'ModelGroups',
     }
     book.heading('Interaction diagrams, business rules and design decisions by member', 4)
+    index = [['Member', 'Interaction diagrams', 'Business rules', 'Design decisions']]
     checklists = {s.title.split()[0]: s for s in trace.children('Use case ownership')}
     for row in rows[1:]:
         name = LINK.fullmatch(row[0])[1]
@@ -80,14 +81,15 @@ def review_index(book, trace):
         rules, = (label for label in scope if label.startswith('BR-'))
         decisions, = (label for label in scope if label.startswith('DD-'))
         diagrams = ', '.join(f'[{uc[:5]}](#Interaction{uc[3:5]})' for uc in cases)
-        book.bookmark(member, book.linked_para(
-            f'**{name}:** {diagrams} · [{rules}](#BusinessRules) · [{decisions}](#Decisions)'))
+        index.append([name, diagrams, f'[{rules}](#BusinessRules)', f'[{decisions}](#Decisions)'])
         row[0] = f'[{name}](#{member})'
         row[1] = '<br>'.join(f'[{uc}](#UC{uc[3:5]})' for uc in cases)
-        row[2] = LINK.sub(lambda m: f'[{m[1]}](#{sections[m[1]]})', row[2])
-    book.bookmark('RDSBuild', book.para(
-        '**RDS build:** Run `python tools/build_rds.py` with the course template and Microsoft Word '
-        'to generate the DOCX and PDF from the same sources.'))
+        row[2] = ', '.join(f'[{label}](#{sections[label]})' for label, url in LINK.findall(row[2])
+                           if url != '../README.md#rds-document')
+    table = book.grid(index, widths=(2.7, 2.4, 2.3, 2.6), linked=True)
+    for row in table.rows[1:]:
+        name = row.cells[0].paragraphs[0]
+        book.bookmark(name.text.split()[0], name)
     return rows
 
 
