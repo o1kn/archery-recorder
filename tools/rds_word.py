@@ -543,7 +543,7 @@ class Book:
             col.width = width
         for i,row in enumerate(table.rows):
             row.height_rule = WD_ROW_HEIGHT_RULE.AT_LEAST
-            row.height = Pt(23 if i else 20)
+            row.height = Pt(21 if i else 20)
             for c,width in zip(row.cells,widths,strict=True):
                 c.width = width
                 c.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
@@ -553,7 +553,7 @@ class Book:
                 self.replace_text(p,text.translate(PUNCTUATION))
                 pf = p.paragraph_format
                 pf.left_indent = pf.right_indent = pf.first_line_indent = Pt(0)
-                pf.line_spacing, pf.space_after = 1,Pt(0)
+                pf.line_spacing, pf.space_after = 0.95,Pt(0)
                 p.runs[0].font.name, p.runs[0].font.size = 'Tahoma',Pt(9)
         for i, row in enumerate(table.rows):
             self.paginate_row(row, i+1 < len(table.rows))
@@ -574,6 +574,8 @@ COL_WIDTHS = {
     ('Class group','What to look up'): (2.6,5.6),
     ('Signature','Purpose'): (4,6),
     ('ID','Decision','Alternative considered','Rationale'): (1,3.5,2.4,3.8),
+    ('Analysis artifact','Design transformation','Result'): (1.75,4.6,3.1),
+    ('Operation','Allowed when','Result'): (2.1,3.3,4.2),
     ('Diagram file','Model','Classification basis'): (4.4,.8,3.1),
     ('Screen','Required interface','Signature','Permission and effect'): (1.65,1.6,3.2,3.7),
     ('Class','State or associations','Operation signatures','Condition and invariant'): (1.8,3,2.7,3.8),

@@ -54,7 +54,7 @@ Read associations from source to target (▶ right or down, ◀ left or up). A f
 
 `is assigned` identifies the current Scorer. `enters` identifies the user who submitted the scores, so moving a card cannot erase the evidence needed for independent verification. Before submission a card has no recorded enterer.
 
-`{xor}` connects the two compositions that own End. Each end belongs to exactly one scorecard or, for a cutoff shoot-off, one ranking row. It cannot belong to both or to neither.
+`{xor}` connects the two compositions that own End. Each end belongs to exactly one scorecard or, for a cutoff shoot-off, one ranking row. A scorecard can have no ends, for example if the Judge declares a forfeit before scoring starts.
 
 | Class | Purpose | Key attributes |
 |---|---|---|
@@ -65,7 +65,7 @@ Read associations from source to target (▶ right or down, ◀ left or up). A f
 | Athlete | Identifies a competitor on the roster. | athleteNo, name, gender |
 | Entry | Registers one athlete, two Mixed Team members or three team members in an event. | entryNo, status, statusNote |
 | Match | Identifies the contestants and, once resolved, the winner. | matchNo, status, outcome, byeNotice, reviewRequired |
-| Scorecard | Records one entry’s arrows for a round and, in match play, a match. | cardNo, targetButt, position, detail, cardPair, status, writtenTotal, written10s, writtenXs, written9s, athleteSigned, scorerSigned, /total, /tens, /xs, /nines |
+| Scorecard | Records one entry’s arrows for a round and, in match play, a match. Only a Void card has a reason for closure. | cardNo, targetButt, position, detail, cardPair, status, voidReason, writtenTotal, written10s, writtenXs, written9s, athleteSigned, scorerSigned, /total, /tens, /xs, /nines |
 | End | Groups regular or shoot-off arrows; a regular end in the set system earns set points. | endNo, kind, /endTotal, /setPoints |
 | Arrow | Keeps the recorded value even if its score is lost. | seq, value, forfeited, judgeInitials, closestRank |
 | Correction | Records who approved a change to a verified arrow and why. | reason, oldValue, newValue, correctedAt |
@@ -85,7 +85,7 @@ Figure 4. Control class hierarchy. [Open image](../diagrams/analysis/control-cla
 
 ### Algorithm specifications
 
-Callers store the values returned by Figure 4's «algorithm» classes or send LiveScoreboard rows. Entry and verification may use drafts. Rankings and scored match outcomes require verified cards.
+Figure 4's «algorithm» classes calculate scores, ranks and live rows. Only eligible Verified cards count towards official results. A Void card contributes neither a score nor a one-arrow average, even if it contains saved values.
 
 In F-01 to F-14, a denotes an arrow, e an end, c a scorecard and #{…} a count. r3(x) rounds x to three decimal places.
 
@@ -142,13 +142,13 @@ In F-01 to F-14, a denotes an arrow, e an end, c a scorecard and #{…} a count.
 
 Approval flags those matches without changing outcomes. Each affected Official Qualification Ranking gets a new Provisional version. Published versions remain available unchanged. The next Final publication creates a new version.
 
-**LiveScoreboard.build ([UC-11](02-software-requirements.md#uc-11-view-live-scores)).** Uses the round's latest saved card values and statuses ([BR-21](02-software-requirements.md#33-business-rules)). Qualification rows use F-03 and F-04 on saved arrows only. F-07 orders the rows. Equal keys share a provisional place. Match Play rows show set points (F-11) or running totals (F-12). ARS never stores these rows.
+**LiveScoreboard.build ([UC-11](02-software-requirements.md#uc-11-view-live-scores)).** Excludes Void cards, withdrawn or disqualified qualification entries and forfeited matches ([BR-21](02-software-requirements.md#33-business-rules)). Qualification rows use F-03 and F-04 on saved arrows only. F-07 orders the remaining rows. Equal keys share a provisional place. Match Play rows show set points (F-11) or running totals (F-12). ARS never stores these rows.
 
 ## 3. Dynamic model
 
 Sequence and communication diagrams share chronological message numbers. Each covers one use case, so guarded operands replace Gomaa's scenario letters (A1, B1). Follow the numbers in order. Skip operands with false guards. Loops repeat their numbered messages. In a communication diagram, an asterisk before a guard, as in `*[G2]`, marks a repeated message. In [UC-04](02-software-requirements.md#uc-04-enter-scorecard) and [UC-05](02-software-requirements.md#uc-05-verify-scorecard), each `ref` names the next detail page.
 
-Actor messages describe user actions. Object messages use operation names from the [architecture and detailed design](04-architecture-design.md#5-detailed-class-specifications), with arguments and optional results: `submit(card, values, expectedVersion)` or `decide(cardA, cardB): Outcome`.
+Actor messages describe user actions. A message between objects names a request, such as `submit` or `decide`, or the information sent back, such as the winner or a tie. The [design transformations](04-architecture-design.md#2-design-decisions-and-transformations) specify the receiving class, parameters and result type.
 
 | Use case and discussion | Sequence drawing | Communication drawing |
 |---|---|---|
@@ -182,7 +182,7 @@ Figure 6. UC-01 communication: Configure event. [Open image](../diagrams/analysi
 
 The coordinator retrieves registered Member Associations, existing entries and age classes. Before the Results Manager confirms entries, EntryValidator checks identities, association, duplicates, team eligibility and one age class per athlete. It repeats these checks at save time. Stale previews save nothing.
 
-For Substitution, the Results Manager identifies the team, outgoing member and replacement, then records when the Team Manager's written notice arrived. The coordinator reads the Event deadline and team cards under the same event lock as card creation. EntryValidator checks outgoing membership and BR-03 eligibility after the swap. The replacement must have shot qualification for the same Member Association and division. Notice must arrive by the deadline (Art. 11.4.5). The team must have no match-play card yet. Acceptance returns a receipt. Refusal leaves membership unchanged. Neither changes qualification scores used for seeding.
+For a substitution, the Results Manager identifies the team, outgoing member and replacement, then records when the Team Manager's written notice arrived. EntryValidator checks outgoing membership and BR-03 eligibility after the swap. The replacement must have shot qualification for the same Member Association and division. Notice must arrive by the Event deadline (Art. 11.4.5). The team must have no match-play card yet. Refusal leaves membership unchanged. Substitution never changes qualification scores used for seeding.
 
 ![UC-02 sequence: Record entries](../diagrams/analysis/sequence/UC-02-record-entries.png)
 
@@ -196,9 +196,9 @@ Figure 8. UC-02 communication: Record entries. [Open image](../diagrams/analysis
 
 For match play, the Results Manager records the committee's pairings. MatchControl creates each match as Paired. A bye requires the committee's notice reference. MatchControl records it and advances the sole entry without a card. Without notice, AssignmentValidator rejects the incomplete pairing.
 
-For qualification or paired opponents, the Results Manager assigns each entry a target butt, position, detail and Scorer. Under the event lock, AssignmentValidator checks for conflicts in the round. Positions A and B belong to detail AB; C and D belong to CD. ScorecardControl issues numbered NotEntered cards for the entry, round and any match. Once both cards exist, MatchControl marks the match Ready. The screen shows all outcomes, including refusals.
+The Results Manager assigns a target butt, position, detail and Scorer to each eligible entry. AssignmentValidator checks for conflicts in the round. Positions A and B belong to detail AB; C and D belong to CD. ScorecardControl issues numbered NotEntered cards. Once both match cards exist, MatchControl marks the match Ready.
 
-Before verification, the Results Manager may transfer an issued card to another Scorer. ScorecardControl checks the replacement's role and the card revision under the card lock. The new assignment takes effect without changing the scores, state or recorded enterer. A refusal leaves the previous assignment in place.
+Only cards in the Unverified state can change hands. ScorecardControl checks that the request is current and the replacement is a Scorer. Reassignment keeps the scores, state and recorded enterer. A Void card cannot be reassigned or reissued.
 
 ![UC-03 sequence: Prepare scorecards](../diagrams/analysis/sequence/UC-03-prepare-scorecards.png)
 
@@ -210,7 +210,7 @@ Figure 10. UC-03 communication: Prepare scorecards. [Open image](../diagrams/ana
 
 ### UC-04 Enter scorecard
 
-The Scorer records each played end's arrows, Judge-initialled forfeitures, written total and applicable 10s, Xs or 9s. Drafts may be incomplete. Submission requires complete played ends and both signatures. ARS flags missing written figures for the Judge.
+The Scorer records each played end's arrows, Judge-initialled forfeitures, written total and applicable counts. Drafts may be incomplete. Submission requires complete played ends and both signatures. ARS flags missing written figures for the Judge. If a card becomes Void while open, ARS refuses both `saveDraft` and `submit`.
 
 ![UC-04 sequence overview](../diagrams/analysis/sequence/UC-04-enter-scorecard-p1.png)
 
@@ -242,7 +242,7 @@ Figure 17. UC-04 communication: check and submit the signed card. [Open image](.
 
 ### UC-05 Verify scorecard
 
-A Judge who did not enter the card reconciles both records under F-05 or F-06, then verifies, returns or holds it. Before verification, re-enter any disputed arrow as decided by the Judge. Later changes require [UC-08](02-software-requirements.md#uc-08-correct-verified-score).
+An independent Judge re-enters disputed values as decided, reconciles both records under F-05 or F-06, then verifies, returns or holds the Submitted card. A card that becomes Void leaves the worklist. Even a Judge with the review open cannot change or release it. Changes to verified values require [UC-08](02-software-requirements.md#uc-08-correct-verified-score).
 
 ![UC-05 sequence overview](../diagrams/analysis/sequence/UC-05-verify-scorecard-p1.png)
 
@@ -266,7 +266,9 @@ Figure 22. UC-05 communication: Verify scorecard. [Open image](../diagrams/analy
 
 ### UC-06 Finalize qualification ranking
 
-After recording withdrawals or disqualifications, the Judge checks the required verified cards and computes the Qualification Ranking. The Judge's confirmation makes it Official, locking the scores. If equal totals cross the cutoff, the Judge records shoot-off evidence. Publication requires the order returned by ShootOffComparator.
+Before Qualification becomes Official, the Judge records a withdrawal or disqualification and its reason. RankingControl changes the entry's status and asks ScorecardControl to void only its outstanding qualification cards. An existing Verified card stays on file, but its score no longer counts towards a place or team seed.
+
+The Judge checks the provisional ranking and confirms it. If equal totals cross the cutoff, the Judge records shoot-off evidence on the Official ranking. Publication waits for the tie to be resolved.
 
 ![UC-06 sequence: Finalize Qualification Ranking](../diagrams/analysis/sequence/UC-06-finalize-qualification-ranking.png)
 
@@ -278,7 +280,9 @@ Figure 24. UC-06 communication: Finalize Qualification Ranking. [Open image](../
 
 ### UC-07 Finalize match result
 
-The Judge may declare a forfeit only in Ready or Scoring. MatchControl accepts scores only in ReadyToFinalize with two verified cards. ShootOffComparator resolves ties from shoot-off evidence, including absence at announcement. A Bye only displays the advancing entry.
+In Ready or Scoring, the Judge can confirm a match forfeit and name the winner. MatchControl records the result and closes both sides' outstanding cards together. For example, if one card is Verified and the other OnHold, only the held card becomes Void.
+
+A scored result requires ReadyToFinalize and two Verified cards. Absence at a shoot-off falls under F-13 and leaves both cards Verified. A Bye only displays the advancing entry.
 
 ![UC-07 sequence: Finalize match result](../diagrams/analysis/sequence/UC-07-finalize-match-result.png)
 
@@ -290,7 +294,7 @@ Figure 26. UC-07 communication: Finalize match result. [Open image](../diagrams/
 
 ### UC-08 Correct verified score
 
-The Judge proposes an arrow value with a reason, then reviews affected cards, rankings, team seeds and finalized matches. Cancellation changes nothing. Approval records both values in a Correction. Each affected Official Qualification Ranking gets a new Provisional version. ARS reports outdated published Final versions without changing them. Match review flags neither alter results nor block processing.
+Only a Verified card can be corrected. The Judge proposes a value with a reason, then reviews affected rankings, team seeds and finalized matches. Cancellation changes nothing. Approval records both values in a Correction. Each affected Official Qualification Ranking gets a new Provisional version. ARS reports outdated published Final versions without changing them. Match review flags neither alter results nor block processing.
 
 ![UC-08 sequence: Correct Verified Score](../diagrams/analysis/sequence/UC-08-correct-verified-score.png)
 
@@ -302,7 +306,7 @@ Figure 28. UC-08 communication: Correct Verified Score. [Open image](../diagrams
 
 ### UC-09 Publish official results
 
-The Results Manager previews rows, placing basis and match review flags. Qualification must be Official with its cutoff resolved. Final also requires finalized contests and recorded byes (F-14). Under the event lock, the server rechecks source versions and publication state. It rejects stale or repeated confirmations. Publication freezes the reviewed snapshot and timestamp on the existing Qualification or next Official Final version. Earlier versions stay unchanged.
+The Results Manager previews places, their basis and match review flags. Qualification must be Official with its cutoff resolved. Final also requires finalized contests and recorded byes (F-14). A forfeit supplies a winner without using any Void card for an average. ARS rejects stale or repeated confirmations. Publication freezes the reviewed results on the existing Qualification or next Official Final version. Earlier versions stay unchanged.
 
 ![UC-09 sequence: Publish official results](../diagrams/analysis/sequence/UC-09-publish-official-results.png)
 
@@ -326,7 +330,9 @@ Figure 32. UC-10 communication: Look up published results. [Open image](../diagr
 
 ### UC-11 View live scores
 
-On opening or reconnecting, the Viewer receives all rows from LiveScoreboard (BR-21). After commit, ScorecardControl or, for UC-08, CorrectionCoordinator signals `cardChanged`. Rollbacks send nothing. One score can change several places, so LiveScoreCoordinator rereads the round and rebuilds all rows but sends only changes.
+Opening or reconnecting replaces the board with all current rows. ScorecardControl signals `cardChanged` after a saved change, including Void. RankingControl signals when an entry with a Verified card becomes ineligible. CorrectionCoordinator signals after UC-08. Nothing is sent on rollback.
+
+LiveScoreCoordinator rebuilds the round and sends changed rows and the keys of removed rows. A withdrawal can remove one row and change several places. A match forfeit removes the whole match row.
 
 ![UC-11 sequence: View live scores](../diagrams/analysis/sequence/UC-11-view-live-scores.png)
 
@@ -351,12 +357,13 @@ Figure 35. ScorecardControl lifecycle. [Open image](../diagrams/analysis/state/s
 | Initial | [UC-03](02-software-requirements.md#uc-03-prepare-scorecards) accepts a valid assignment | NotEntered; create a numbered blank. | UC-03: 24 |
 | NotEntered or Draft | Assigned Scorer saves partial values | Draft; keep entered values. | UC-04: 13 |
 | Returned | Assigned Scorer saves partial values | Returned; keep the reason visible until resubmission. | UC-04: 13 |
-| NotEntered, Draft or Returned | Scorer submits all played ends with both signatures | Submitted; retain the recorded evidence. | UC-04: 17 |
+| NotEntered, Draft or Returned | Scorer submits all played ends with both signatures | Submitted; retain the recorded evidence. | UC-04: 18 |
 | Submitted | Judge re-enters a decided arrow value before verification | Submitted; recalculate totals and reconcile again. | UC-05: 9 |
 | Submitted | Independent Judge reconciles both records and accepts | Verified; link the verifier and lock the card against ordinary edits. | UC-05: 16 |
 | Submitted | Judge requests a change or pauses verification | Returned or OnHold; record the reason. | UC-05: 19, 22 |
 | OnHold | Judge releases the hold | Submitted; resume review. | UC-05: 25 |
 | Unverified (any substate) | Results Manager reassigns the card [replacement is a Scorer; revision current] | Stay in the same substate. Change the assigned Scorer and keep the recorded enterer. | UC-03: 33 |
+| Unverified (any substate) | Judge confirms withdrawal, disqualification or match forfeit | Void; record the reason and retain all evidence. No further transition is allowed. | UC-06: 6–7; UC-07: 7–8 |
 | Verified | Judge approves a Correction in [UC-08](02-software-requirements.md#uc-08-correct-verified-score) | Verified; retain old and new values and apply the reviewed impact. | UC-08: 12 |
 
 ### MatchControl
@@ -370,11 +377,11 @@ Figure 36. MatchControl lifecycle. [Open image](../diagrams/analysis/state/match
 | Initial | Results Manager records a supplied pairing | Paired; the match exists without cards. | UC-03: 9 |
 | Paired | Results Manager records a bye | Bye; record outcome Bye and the advancing entry, without issuing cards. | UC-03: 16 |
 | Paired | Two eligible entries are assigned cards | Ready; issue both numbered cards. | UC-03: 26 |
-| Ready | First card submitted | Scoring. | UC-04: 17 |
+| Ready | First card submitted | Scoring. | UC-04: 18 |
 | Scoring | Both cards verified | ReadyToFinalize; compare their scores. | UC-05: 16 |
-| Ready or Scoring | Judge records a forfeit | ReadyToFinalize; identify the winning entry without requiring two verified cards. | UC-07: 5–6 |
-| ReadyToFinalize | Regular scores tie | ReadyToFinalize; repeat tied shoot-offs. Absence at the announcement counts as a forfeit under F-13, without an invented end. | UC-07: 11–16 |
-| ReadyToFinalize | Judge confirms the resolved outcome | Finalized; record outcome and winner. | UC-07: 7 (forfeit), 18–20 |
+| Ready or Scoring | Judge confirms a match forfeit and winner | ReadyToFinalize; void outstanding cards and finalize in the same action. | UC-07: 5–8 |
+| ReadyToFinalize | Regular scores tie | ReadyToFinalize; repeat tied shoot-offs. Absence at the announcement counts as a forfeit under F-13, without an invented end. | UC-07: 13–18 |
+| ReadyToFinalize | Judge confirms the resolved outcome | Finalized; record outcome and winner. | UC-07: 9 (forfeit), 20–22 |
 | Finalized | Judge approves a correction affecting this match | Finalized; flag it for review without changing its result. | UC-08: 14 |
 
 ### RankingControl
@@ -385,11 +392,12 @@ Figure 37. RankingControl lifecycle. [Open image](../diagrams/analysis/state/ran
 
 | From | Trigger and guard | Destination and effect | Message |
 |---|---|---|---|
-| Open | Required evidence missing | Open; list missing verified cards or unresolved entry statuses. No Ranking exists yet. | UC-06: 8 |
-| Open | Required evidence available | Provisional; compute the first Ranking and its RankingEntry records. | UC-06: 11 |
-| Provisional | Judge confirms but the inputs changed after computation | Provisional; confirmation is refused and A3 recomputes the ranking. | UC-06: 24 |
-| Provisional | Judge confirms the ranking and its inputs are current | Official; scores and counts are fixed. | UC-06: 16 |
-| Official | Judge records a cutoff shoot-off [tie pending; not published] | Official; order the tied entries with F-13 without changing scores. | UC-06: 17–23 |
+| Open or Provisional | Judge records a withdrawal or disqualification with a reason | Same state; exclude that entry from places and seeds. Recompute any provisional rows. | UC-06: 5–7 |
+| Open | Required evidence missing | Open; list missing verified cards or unresolved entry statuses. No Ranking exists yet. | UC-06: 11 |
+| Open | Required evidence available | Provisional; compute the first Ranking and its RankingEntry records. | UC-06: 14 |
+| Provisional | Judge confirms but the inputs changed after computation | Provisional; confirmation is refused and A3 recomputes the ranking. | UC-06: 27 |
+| Provisional | Judge confirms the ranking and its inputs are current | Official; scores and counts are fixed. | UC-06: 19 |
+| Official | Judge records a cutoff shoot-off [tie pending; not published] | Official; order the tied entries with F-13 without changing scores. | UC-06: 20–26 |
 | Official | Results Manager publishes this version [unpublished; cutoff resolved; inputs current] | Official; set publishedAt. | UC-09: 15 |
 | Official | Judge approves a correction that affects this ranking | Provisional for the next version; preserve the prior Official version and its publication time. | UC-08: 13 |
 
@@ -430,14 +438,14 @@ The Results Book prints only half totals and counts, not arrow values, so F-04 c
 
 | Step | Use case and messages | State and values | Source |
 |---|---|---|---|
-| 1 | [UC-03](#uc-03-prepare-scorecards): `createCards` issues the two cards, then `markReady` moves match 176 to Ready. | Cards NotEntered; MatchControl Ready. Kim on target 1 (seed 1), Ellison on target 2 (seed 7). Line Judge BROWN Hannah, Target Judge KARLE Friedrich. | Targets, seeds and judges: Results Book. States: Inferred. |
-| 2 | UC-04: 12 `saveDraft(card, values, expectedVersion)`, once per set | Cards Draft; MatchControl Ready. Kim 27, 28, 27, 29, 30. Ellison 29, 24, 29, 27, 30. | Set totals: Results Book. Entry: Inferred. |
-| 3 | UC-11: 6 `cardChanged(card, revision)`, 8 `build(cards)`, 9 `push(changedRows)` | After each set: 0–2, 2–2, 2–4, 4–4, 5–5. A match row has no place. | Points: Computed. Board: Inferred. |
-| 4 | UC-04: 15 `submit(card, values, expectedVersion)` with both signatures | Cards Submitted; MatchControl Scoring | Inferred |
-| 5 | UC-05: 15 `verify(card, expectedVersion)`, once per card | Cards Verified; MatchControl ReadyToFinalize | Inferred |
-| 6 | UC-07: 9 `decide(cardA, cardB)` (F-11) | 5–5, so a shoot-off is needed | Computed from the printed set points |
-| 7 | UC-07: 12 `recordTieEnds(match, sides)`, 15 `compare(sides)` (F-13), 19 `finalize(match)` | The broadcast showed Ellison's arrow as 9\* before the Judge's call; the Results Book has 10. Only the decided 10 is entered ([BR-15](02-software-requirements.md#33-business-rules)). Both arrows score 10; the Judge's closestRank puts Kim first. Final score 6–5, Kim wins. MatchControl Finalized. | Arrows, "Closest to the center" and 6–5: Results Book. 9\*: Broadcast. Judge's entry and states: Inferred. |
-| 8 | UC-09: 6 `compile(qualification, matches)` (F-14), places 1–4 | 1 KIM Woojin, 2 ELLISON Brady, 3 LEE Wooseok (bronze match 175, 6–0), 4 UNRUH Florian | Results Book, pages 9 and 34 |
+| 1 | [UC-03](#uc-03-prepare-scorecards): 20 `createCards` issues the two cards, then 25 `markReady` moves match 176 to Ready. | Cards NotEntered; MatchControl Ready. Kim on target 1 (seed 1), Ellison on target 2 (seed 7). Line Judge BROWN Hannah, Target Judge KARLE Friedrich. | Targets, seeds and judges: Results Book. States: Inferred. |
+| 2 | UC-04: 12 `saveDraft`, once per set | Cards Draft; MatchControl Ready. Kim 27, 28, 27, 29, 30. Ellison 29, 24, 29, 27, 30. | Set totals: Results Book. Entry: Inferred. |
+| 3 | UC-11: 6 `cardChanged`, 10 `build`, 11 `push` | After each set: 0–2, 2–2, 2–4, 4–4, 5–5. A match row has no place. | Points: Computed. Board: Inferred. |
+| 4 | UC-04: 16 `submit` with both signatures | Cards Submitted; MatchControl Scoring | Inferred |
+| 5 | UC-05: 15 `verify`, once per card | Cards Verified; MatchControl ReadyToFinalize | Inferred |
+| 6 | UC-07: 11 `decide` (F-11) | 5–5, so a shoot-off is needed | Computed from the printed set points |
+| 7 | UC-07: 14 `recordTieEnds`, 17 `compare` (F-13), 21 `finalize` | The broadcast showed Ellison's arrow as 9\* before the Judge's call; the Results Book has 10. Only the decided 10 is entered ([BR-15](02-software-requirements.md#33-business-rules)). Both arrows score 10; the Judge's closestRank puts Kim first. Final score 6–5, Kim wins. MatchControl Finalized. | Arrows, "Closest to the center" and 6–5: Results Book. 9\*: Broadcast. Judge's entry and states: Inferred. |
+| 8 | UC-09: 6 `compile` (F-14), places 1–4 | 1 KIM Woojin, 2 ELLISON Brady, 3 LEE Wooseok (bronze match 175, 6–0), 4 UNRUH Florian | Results Book, pages 9 and 34 |
 
 The rebroadcast is edited, so its times are positions in that file, not match clock times, and it is not an official source. Set 5 ends at 9:29, with the graphic showing 30–30 and 5–5. Kim's shoot-off arrow appears as 10, 55.8 mm, at 10:48. Ellison's appears as 9\*, 61.2 mm, at 11:00, then 60.7 mm from 11:02. The official replay on Olympics.com could not be opened, so these times are not checked against it.
 

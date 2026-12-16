@@ -122,37 +122,37 @@
             <mxPoint x="338.0" y="259" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e12" parent="1" edge="1" value="5: saveEvent(details, rounds)" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=block;endFill=1;verticalAlign=bottom;edgeStyle=none;exitX=0.5;exitY=0.16859716859716858;exitPerimeter=0;entryX=0.5;entryY=0.16859716859716858;entryPerimeter=0;" source="ll_ui" target="ll_co">
+        <mxCell id="e12" parent="1" edge="1" value="5: saveEvent" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=block;endFill=1;verticalAlign=bottom;edgeStyle=none;exitX=0.5;exitY=0.16859716859716858;exitPerimeter=0;entryX=0.5;entryY=0.16859716859716858;entryPerimeter=0;" source="ll_ui" target="ll_co">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="338.0" y="302" as="sourcePoint" />
             <mxPoint x="554.0" y="302" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e13" parent="1" edge="1" value="6: findEvent(category): EventId [0..1]" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=block;endFill=1;verticalAlign=bottom;edgeStyle=none;exitX=0.5;exitY=0.19626769626769627;exitPerimeter=0;entryX=0.5;entryY=0.19626769626769627;entryPerimeter=0;" source="ll_co" target="ll_tr">
+        <mxCell id="e13" parent="1" edge="1" value="6: findEvent" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=block;endFill=1;verticalAlign=bottom;edgeStyle=none;exitX=0.5;exitY=0.19626769626769627;exitPerimeter=0;entryX=0.5;entryY=0.19626769626769627;entryPerimeter=0;" source="ll_co" target="ll_tr">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="554.0" y="345" as="sourcePoint" />
             <mxPoint x="986.0" y="345" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e14" parent="1" edge="1" value="7: validate(details, rounds, existing): Issues (BR-01, BR-10, BR-17)" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=block;endFill=1;verticalAlign=bottom;edgeStyle=none;exitX=0.5;exitY=0.22393822393822393;exitPerimeter=0;entryX=0.5;entryY=0.22393822393822393;entryPerimeter=0;" source="ll_co" target="ll_val">
+        <mxCell id="e14" parent="1" edge="1" value="7: validate" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=block;endFill=1;verticalAlign=bottom;edgeStyle=none;exitX=0.5;exitY=0.22393822393822393;exitPerimeter=0;entryX=0.5;entryY=0.22393822393822393;entryPerimeter=0;" source="ll_co" target="ll_val">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="554.0" y="388" as="sourcePoint" />
             <mxPoint x="770.0" y="388" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e15" parent="1" edge="1" value="«create» 8: create(tournament, details): status Draft" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;dashed=1;endArrow=open;endFill=0;verticalAlign=bottom;edgeStyle=none;exitX=0.5;exitY=0.2728442728442728;exitPerimeter=0;entryX=0;entryY=0.02079722703639515;entryPerimeter=0;" source="ll_co" target="ll_ev">
+        <mxCell id="e15" parent="1" edge="1" value="«create» 8: createDraft" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;dashed=1;endArrow=open;endFill=0;verticalAlign=bottom;edgeStyle=none;exitX=0.5;exitY=0.2728442728442728;exitPerimeter=0;entryX=0;entryY=0.02079722703639515;entryPerimeter=0;" source="ll_co" target="ll_ev">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="554.0" y="464" as="sourcePoint" />
             <mxPoint x="1202.0" y="464" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e16" parent="1" edge="1" value="«create» 9: create(event, roundSpec)" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;dashed=1;endArrow=open;endFill=0;verticalAlign=bottom;edgeStyle=none;exitX=0.5;exitY=0.32175032175032175;exitPerimeter=0;entryX=0;entryY=0.022263450834879406;entryPerimeter=0;" source="ll_co" target="ll_rd">
+        <mxCell id="e16" parent="1" edge="1" value="«create» 9: createRound" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;dashed=1;endArrow=open;endFill=0;verticalAlign=bottom;edgeStyle=none;exitX=0.5;exitY=0.32175032175032175;exitPerimeter=0;entryX=0;entryY=0.022263450834879406;entryPerimeter=0;" source="ll_co" target="ll_rd">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="554.0" y="540" as="sourcePoint" />
             <mxPoint x="1418.0" y="540" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e17" parent="1" edge="1" value="10: eventId; event Draft" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;dashed=1;endArrow=open;endFill=0;verticalAlign=bottom;edgeStyle=none;exitX=0.5;exitY=0.35714285714285715;exitPerimeter=0;entryX=0.5;entryY=0.35714285714285715;entryPerimeter=0;" source="ll_co" target="ll_ui">
+        <mxCell id="e17" parent="1" edge="1" value="10: Draft event" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;dashed=1;endArrow=open;endFill=0;verticalAlign=bottom;edgeStyle=none;exitX=0.5;exitY=0.35714285714285715;exitPerimeter=0;entryX=0.5;entryY=0.35714285714285715;entryPerimeter=0;" source="ll_co" target="ll_ui">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="554.0" y="595" as="sourcePoint" />
             <mxPoint x="338.0" y="595" as="targetPoint" />
@@ -164,25 +164,25 @@
             <mxPoint x="338.0" y="671" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e19" parent="1" edge="1" value="12: reviseEvent(eventId, details, rounds)" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=block;endFill=1;verticalAlign=bottom;edgeStyle=none;exitX=0.5;exitY=0.4337194337194337;exitPerimeter=0;entryX=0.5;entryY=0.4337194337194337;entryPerimeter=0;" source="ll_ui" target="ll_co">
+        <mxCell id="e19" parent="1" edge="1" value="12: reviseEvent" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=block;endFill=1;verticalAlign=bottom;edgeStyle=none;exitX=0.5;exitY=0.4337194337194337;exitPerimeter=0;entryX=0.5;entryY=0.4337194337194337;entryPerimeter=0;" source="ll_ui" target="ll_co">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="338.0" y="714" as="sourcePoint" />
             <mxPoint x="554.0" y="714" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e20" parent="1" edge="1" value="13: findEvent(category, except: eventId): EventId [0..1]" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=block;endFill=1;verticalAlign=bottom;edgeStyle=none;exitX=0.5;exitY=0.4613899613899614;exitPerimeter=0;entryX=0.5;entryY=0.4613899613899614;entryPerimeter=0;" source="ll_co" target="ll_tr">
+        <mxCell id="e20" parent="1" edge="1" value="13: findOtherEvent" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=block;endFill=1;verticalAlign=bottom;edgeStyle=none;exitX=0.5;exitY=0.4613899613899614;exitPerimeter=0;entryX=0.5;entryY=0.4613899613899614;entryPerimeter=0;" source="ll_co" target="ll_tr">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="554.0" y="757" as="sourcePoint" />
             <mxPoint x="986.0" y="757" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e21" parent="1" edge="1" value="14: validate(details, rounds, existing): Issues" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=block;endFill=1;verticalAlign=bottom;edgeStyle=none;exitX=0.5;exitY=0.48906048906048905;exitPerimeter=0;entryX=0.5;entryY=0.48906048906048905;entryPerimeter=0;" source="ll_co" target="ll_val">
+        <mxCell id="e21" parent="1" edge="1" value="14: validate" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=block;endFill=1;verticalAlign=bottom;edgeStyle=none;exitX=0.5;exitY=0.48906048906048905;exitPerimeter=0;entryX=0.5;entryY=0.48906048906048905;entryPerimeter=0;" source="ll_co" target="ll_val">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="554.0" y="800" as="sourcePoint" />
             <mxPoint x="770.0" y="800" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e22" parent="1" edge="1" value="15: revise(details, rounds): status stays Draft" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=block;endFill=1;verticalAlign=bottom;edgeStyle=none;exitX=0.5;exitY=0.5379665379665379;exitPerimeter=0;entryX=0.5;entryY=0.3778162911611785;entryPerimeter=0;" source="ll_co" target="ll_ev">
+        <mxCell id="e22" parent="1" edge="1" value="15: revise" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=block;endFill=1;verticalAlign=bottom;edgeStyle=none;exitX=0.5;exitY=0.5379665379665379;exitPerimeter=0;entryX=0.5;entryY=0.3778162911611785;entryPerimeter=0;" source="ll_co" target="ll_ev">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="554.0" y="876" as="sourcePoint" />
             <mxPoint x="1202.0" y="876" as="targetPoint" />
@@ -206,31 +206,31 @@
             <mxPoint x="338.0" y="1095" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e26" parent="1" edge="1" value="19: openEvent(eventId)" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=block;endFill=1;verticalAlign=bottom;edgeStyle=none;exitX=0.5;exitY=0.7065637065637066;exitPerimeter=0;entryX=0.5;entryY=0.7065637065637066;entryPerimeter=0;" source="ll_ui" target="ll_co">
+        <mxCell id="e26" parent="1" edge="1" value="19: openEvent" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=block;endFill=1;verticalAlign=bottom;edgeStyle=none;exitX=0.5;exitY=0.7065637065637066;exitPerimeter=0;entryX=0.5;entryY=0.7065637065637066;entryPerimeter=0;" source="ll_ui" target="ll_co">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="338.0" y="1138" as="sourcePoint" />
             <mxPoint x="554.0" y="1138" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e27" parent="1" edge="1" value="20: readDetails(): EventDetails with type and substitutionDeadline" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=block;endFill=1;verticalAlign=bottom;edgeStyle=none;exitX=0.5;exitY=0.7342342342342343;exitPerimeter=0;entryX=0.5;entryY=0.6421143847487002;entryPerimeter=0;" source="ll_co" target="ll_ev">
+        <mxCell id="e27" parent="1" edge="1" value="20: readDetails" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=block;endFill=1;verticalAlign=bottom;edgeStyle=none;exitX=0.5;exitY=0.7342342342342343;exitPerimeter=0;entryX=0.5;entryY=0.6421143847487002;entryPerimeter=0;" source="ll_co" target="ll_ev">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="554.0" y="1181" as="sourcePoint" />
             <mxPoint x="1202.0" y="1181" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e28" parent="1" edge="1" value="21: checkOpen(details): Issues (Team or Mixed Team needs deadline)" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=block;endFill=1;verticalAlign=bottom;edgeStyle=none;exitX=0.5;exitY=0.7619047619047619;exitPerimeter=0;entryX=0.5;entryY=0.7619047619047619;entryPerimeter=0;" source="ll_co" target="ll_val">
+        <mxCell id="e28" parent="1" edge="1" value="21: checkOpen" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=block;endFill=1;verticalAlign=bottom;edgeStyle=none;exitX=0.5;exitY=0.7619047619047619;exitPerimeter=0;entryX=0.5;entryY=0.7619047619047619;entryPerimeter=0;" source="ll_co" target="ll_val">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="554.0" y="1224" as="sourcePoint" />
             <mxPoint x="770.0" y="1224" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e29" parent="1" edge="1" value="22: open(): Draft → Open" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=block;endFill=1;verticalAlign=bottom;edgeStyle=none;exitX=0.5;exitY=0.8108108108108109;exitPerimeter=0;entryX=0.5;entryY=0.7452339688041595;entryPerimeter=0;" source="ll_co" target="ll_ev">
+        <mxCell id="e29" parent="1" edge="1" value="22: open" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=block;endFill=1;verticalAlign=bottom;edgeStyle=none;exitX=0.5;exitY=0.8108108108108109;exitPerimeter=0;entryX=0.5;entryY=0.7452339688041595;entryPerimeter=0;" source="ll_co" target="ll_ev">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="554.0" y="1300" as="sourcePoint" />
             <mxPoint x="1202.0" y="1300" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e30" parent="1" edge="1" value="23: event Open" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;dashed=1;endArrow=open;endFill=0;verticalAlign=bottom;edgeStyle=none;exitX=0.5;exitY=0.8384813384813384;exitPerimeter=0;entryX=0.5;entryY=0.8384813384813384;entryPerimeter=0;" source="ll_co" target="ll_ui">
+        <mxCell id="e30" parent="1" edge="1" value="23: open event" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;dashed=1;endArrow=open;endFill=0;verticalAlign=bottom;edgeStyle=none;exitX=0.5;exitY=0.8384813384813384;exitPerimeter=0;entryX=0.5;entryY=0.8384813384813384;entryPerimeter=0;" source="ll_co" target="ll_ui">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="554.0" y="1343" as="sourcePoint" />
             <mxPoint x="338.0" y="1343" as="targetPoint" />

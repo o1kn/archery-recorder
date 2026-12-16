@@ -25,13 +25,13 @@ Only A1, A2 and A3 can edit records. A4 needs no account.
 
 | ID | Objective | Rehearsal acceptance criterion |
 |---|---|---|
-| BO-01 | Account for the qualification field. | A 100-athlete round has one assigned card per athlete; team seeding needs no extra card. |
-| BO-02 | Issue results a Judge can substantiate. | Only verified scores count. Every completed match identifies its winner and scoring basis, forfeit or bye. |
+| BO-01 | Account for the qualification field. | In a field of 100, each active athlete has one assigned card. Withdrawn or disqualified entries show status only. Team seeding needs no extra card. |
+| BO-02 | Issue results a Judge can substantiate. | Only eligible verified scores count. Every completed match identifies its winner and scoring basis, forfeit or bye. No abandoned card awaits entry or verification. |
 | BO-03 | Separate entry, verification and publication. | No operator verifies their own entry, no Results Manager edits scores and no Judge publishes results. |
 | BO-04 | Trace the impact of a correction. | A Judge can see affected ranks, seeds and finalized matches before approval. Earlier published results remain retrievable. |
 | BO-05 | Prevent premature publication. | A Provisional ranking cannot be published; each published version identifies its event, ranking kind, version and time. |
 
-BO-03 separates duties. A scorer may correct arithmetic. Changing an arrow value requires agreement from the athletes on that target or a Judge before arrow withdrawal (Judge Guidebook 5.6). Appointed officials supervise non-athlete scorers (Book 2 Art. 3.13.1.2). The Technical Delegate checks results and publication (Art. 3.4.4.1) and supervises the Result Team's qualification target draw at the 2026 Asian Games (Team Leaders Guide 3.1.1). In ARS, an independent Judge verifies each card. The Results Manager publishes rankings ([DD-06](04-architecture-design.md#2-design-decisions-and-transformations)).
+BO-03 separates duties. A scorer may correct arithmetic. Changing an arrow value requires agreement from the athletes on that target or a Judge before arrow withdrawal (Judge Guidebook 5.6). Appointed officials supervise non-athlete scorers (Book 2 Art. 3.13.1.2). The Technical Delegate checks results and publication (Art. 3.4.4.1) and supervises the Result Team's qualification target draw at the 2026 Asian Games (Team Leaders Guide 3.1.1). In ARS, an independent Judge verifies each score that counts. The Results Manager publishes rankings ([DD-06](04-architecture-design.md#2-design-decisions-and-transformations)).
 
 ## Scope
 
@@ -41,10 +41,10 @@ BO-03 separates duties. A scorer may correct arithmetic. Changing an arrow value
 
 ## Business process
 
-1. The Results Manager records approved events, rounds and entries. Using the session plan, the Manager assigns targets and Scorers, then issues numbered qualification cards.
-2. The Scorer checks the card number against the paper record, enters played ends and submits signed figures. The Judge compares both records before verifying, returning or holding the card. Only verified cards count. Viewers see saved totals marked Unofficial.
-3. After reviewing rankings and team seeds, the Judge makes the qualification ranking Official, then records shoot-offs for cutoff ties. Before a team's first match-play card, the Results Manager may record an eligible substitution on the Team Manager's written notice.
-4. The Results Manager issues cards for supplied pairings and records byes without cards. The Judge finalizes the winner from both verified cards or a declared forfeit.
+1. The Results Manager records approved events, rounds and entries, assigns targets and Scorers and issues numbered cards to active qualification entries.
+2. The Scorer checks the card number against the paper record, enters played ends and submits signed figures. The Judge compares both records before verifying, returning or holding the card. Viewers see saved totals marked Unofficial.
+3. Before making qualification Official, the Judge records any withdrawal or disqualification with a reason. ARS marks that entry's outstanding qualification cards Void and excludes even verified scores from ranking and seeding. The Judge reviews ranks and seeds, confirms the ranking and resolves cutoff ties by shoot-off.
+4. Before a team's first match-play card, the Results Manager may record an eligible substitution on written notice from the Team Manager. The Manager issues cards for supplied pairings and records byes without cards. The Judge confirms a scored winner from two verified cards or declares a forfeit and names the winner. A forfeit closes outstanding cards on both sides as Void.
 
 ![Competition day across the Results Manager, Scorer and Judge](../diagrams/requirements/business-process-p1.png)
 
@@ -64,17 +64,17 @@ Figure 2. Correction and publication. [Open image](../diagrams/requirements/busi
 |---|---|---|
 | BRQ-01 | Apply Book 3 rules for the event division, type and round distance. | [UC-01](02-software-requirements.md#uc-01-configure-event), [UC-06](02-software-requirements.md#uc-06-finalize-qualification-ranking), [UC-07](02-software-requirements.md#uc-07-finalize-match-result) |
 | BRQ-02 | Identify athletes by number. Allow one entry per event and one age class per tournament. | [UC-02](02-software-requirements.md#uc-02-record-entries) |
-| BRQ-03 | Each qualification athlete or contested entry has an assigned numbered scorecard. A bye has none. | [UC-03](02-software-requirements.md#uc-03-prepare-scorecards) |
+| BRQ-03 | Issue one numbered card per active qualification entry or side in a contested match. A bye has none. Never reissue or reassign a Void card. | [UC-03](02-software-requirements.md#uc-03-prepare-scorecards) |
 | BRQ-04 | Only the assigned Scorer enters a card. Submission needs signed evidence; a blank is not a miss. | [UC-04](02-software-requirements.md#uc-04-enter-scorecard) |
 | BRQ-05 | An independent Judge reconciles both records and checks any judge-initialled forfeited arrow. | [UC-05](02-software-requirements.md#uc-05-verify-scorecard) |
-| BRQ-06 | Verified qualification scores and resolved cutoff ties determine ranking and seeding. Identify counted contributors. | [UC-06](02-software-requirements.md#uc-06-finalize-qualification-ranking) |
+| BRQ-06 | Rank and seed from eligible verified scores. Identify contributors and resolve cutoff ties. For a withdrawal or disqualification, keep a status-only row and close outstanding qualification cards with the reason. | [UC-06](02-software-requirements.md#uc-06-finalize-qualification-ranking) |
 | BRQ-07 | Check team membership and the Team Manager's written notice before accepting a substitution. Keep the seed unchanged. | [UC-02](02-software-requirements.md#uc-02-record-entries) |
-| BRQ-08 | Each completed match identifies its outcome and winner. A forfeit needs no invented scores. | [UC-07](02-software-requirements.md#uc-07-finalize-match-result), [UC-09](02-software-requirements.md#uc-09-publish-official-results) |
+| BRQ-08 | Record each match outcome and winner. On a forfeit, close both sides' outstanding cards without inventing scores. Use only eligible verified evidence for final averages. | [UC-07](02-software-requirements.md#uc-07-finalize-match-result), [UC-09](02-software-requirements.md#uc-09-publish-official-results) |
 | BRQ-09 | Show the impact before correcting a verified score. Preserve earlier publications and finalized match outcomes. | [UC-08](02-software-requirements.md#uc-08-correct-verified-score) |
 | BRQ-10 | Publish only Official rankings with resolved cutoff ties. For final rankings require all contested matches finalized and all byes recorded. | [UC-09](02-software-requirements.md#uc-09-publish-official-results) |
 | BRQ-11 | Retrieve the selected published version, including status-only rows and the basis of final placings. | [UC-10](02-software-requirements.md#uc-10-look-up-published-results) |
 | BRQ-12 | Attribute every business change to its operator. Entry and verification remain independent after reassignment. | [UC-01](02-software-requirements.md#uc-01-configure-event) to [UC-09](02-software-requirements.md#uc-09-publish-official-results) |
-| BRQ-13 | Show athletes and spectators live scores and verification status on a read-only scoreboard labelled Unofficial. | [UC-11](02-software-requirements.md#uc-11-view-live-scores) |
+| BRQ-13 | Show live scores and verification status on a read-only scoreboard labelled Unofficial. Remove withdrawn or disqualified qualification entries and forfeited matches from open boards. | [UC-11](02-software-requirements.md#uc-11-view-live-scores) |
 
 ## References
 

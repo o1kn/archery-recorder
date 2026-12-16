@@ -17,6 +17,7 @@ VERSIONS = {
     '08/12/2026': '1.2',
     '09/12/2026': '1.3',
     '16/12/2026': '1.4',
+    '17/12/2026': '1.5',
 }
 _M1, _M2, _OWNER, _M4, _M5 = _NAMES
 CHANGES = (
@@ -44,6 +45,8 @@ CHANGES = (
     ('16/12/2026', 'M', _OWNER, '7. Marked repeated messages with * and used {xor} to show that each End has exactly one owner.'),
     ('16/12/2026', 'A', _OWNER, '6, 9–11. Set NFR-10 recovery targets (RTO 30 min, RPO 5 min) and specified off-host backups.'),
     ('16/12/2026', 'M', _OWNER, '8–11. Redrew the architecture to show four clients sharing one service, its interfaces and the deployed artifacts.'),
+    ('17/12/2026', 'A', _OWNER, '4, 7, 12. Added Void for unverified cards after a withdrawal, disqualification or match forfeit.'),
+    ('17/12/2026', 'M', _OWNER, '7.b, 9. Simplified analysis messages and mapped them to operation signatures in the design.'),
 )
 VERSION = VERSIONS[CHANGES[-1][0]]
 # The original UC-11 was a different goal. View Live Scores first appears in V1.3.
@@ -67,7 +70,7 @@ DESCRIPTIONS = {
     'athleteNo': 'Number identifying the athlete independently of their name.',
     'Athlete.name': 'Competitor name on the roster.', 'Athlete.gender': 'Registered athlete gender.',
     'entryNo': 'Registration number within the event.', 'Entry.status': 'Current participation or eligibility.',
-    'statusNote': 'Reason for a withdrawal or disqualification, when supplied.',
+    'statusNote': 'Required reason for a withdrawal or disqualification. Empty for an active entry.',
     'matchNo': 'Number on the supplied match pairing.',
     'Match.status': 'Progress of scoring and finalization, or a recorded bye.',
     'outcome': 'How the winning entry was determined; absent before resolution.',
@@ -77,7 +80,8 @@ DESCRIPTIONS = {
     'targetButt': 'Assigned target butt number.', 'position': 'Assigned shooting position at that butt.',
     'detail': 'Shooting detail (AB or CD) in which the position shoots. Positions A and B shoot in AB; C and D shoot in CD.',
     'cardPair': 'Which two records the judge reconciles; ElectronicAndPaper when issued, TwoPaper if UC-04 falls back to paper.',
-    'Scorecard.status': 'Entry and verification stage of the card.',
+    'Scorecard.status': 'Entry and verification stage. Void is permanent.',
+    'voidReason': 'Required only for Void cards. Records the withdrawal, disqualification or match forfeit that closed the card.',
     'writtenTotal': 'Total written on paper; an empty field is distinct from zero.',
     'written10s': 'Number of 10s written on paper.', 'writtenXs': 'Number of Xs written on paper.',
     'written9s': 'Number of 9s written on paper where the distance requires it.',

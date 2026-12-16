@@ -87,13 +87,33 @@ class DocsConsistency(unittest.TestCase):
             for kind, *args in SEQ[uc][2]:
                 if kind in ('m', 'a', 'c'):
                     number, label = args[-1].split(': ', 1)
-                    calls[number] = label.partition('(')[0]
-            for number, operation in re.findall(r'(?:(\d+) )?`(\w+)[^`]*`', cell):
+                    calls[number] = label
+            for number, operation in re.findall(r'(?:(\d+) )?`([^`]+)`', cell):
                 with self.subTest(uc=uc, operation=operation, message=number):
-                    if number:
-                        self.assertEqual(calls.get(number), operation)
-                    else:
-                        self.assertIn(operation, calls.values())
+                    self.assertEqual(calls.get(number), operation)
+
+    def test_design_mappings_match_the_receiver_and_its_declared_signature(self):
+        from build_design import boundaries, controls, entities
+        from build_sequences import SEQ
+        from rds_markdown import Source, table_rows
+
+        declared = {(item['meta']['name'], op)
+                    for page in (entities(), controls(), boundaries()) for item in page.items
+                    for op in item['meta'].get('ops', ())}
+        lines = Source('04').get('2. Design decisions and transformations').lines
+        mappings = table_rows([line for line in lines if line.startswith('| ') and '`' in line.split('|')[1]])
+        for origin, signature, _ in mappings:
+            name, = re.findall(r'`(\w+)`', origin)
+            receiver, operation = signature.strip('`').split('.', 1)
+            with self.subTest(origin=origin):
+                self.assertIn((receiver, operation), declared)
+                self.assertEqual(operation.partition('(')[0], name)
+                for uc in re.findall(r'UC-\d+', origin):
+                    _, parts, rows = SEQ[uc]
+                    targets = {key: label for key, label, _ in parts}
+                    calls = {(targets[args[1]], args[2].split(': ', 1)[1])
+                             for kind, *args in rows if kind in ('m', 'a', 'c')}
+                    self.assertIn((receiver, name), calls)
 
     def test_design_figures_are_numbered_in_order(self):
         body = text(ROOT / 'docs' / '04-architecture-design.md')

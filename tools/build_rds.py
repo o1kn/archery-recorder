@@ -255,12 +255,13 @@ def build():
     sec(design,'Concurrent tasks', ('Task selection and responsibilities', 'Shared data and concurrency controls'))
     h('Architecture views',4); sec(design,'4. Architecture views','Architecture viewpoints'); h(logical.title,5); b.markdown(design, logical.lines, figures=False)
     b.para(f'Figures {package.label} and {component.label} show packages and components. Figures {class_f[0].label} to {class_f[-1].label} detail the classes.')
-    for name in ('Dynamic view','Deployment view'):
-        view_figures = figures_in(design,design.get(name))
-        title = layout_section(name,5,wide=bool(view_figures) and name=='Dynamic view' and wide_image(view_figures[0]))
-        if name == 'Deployment view':
-            b.bookmark('Deployment', title)
-        sec(design,name)
+    h('Dynamic view',5)
+    sec(design,'Dynamic view',figures=False)
+    for fig in figures_in(design,design.get('Dynamic view')):
+        b.layout(wide_image(fig))
+        b.image(fig)
+    b.bookmark('Deployment', layout_section('Deployment view',5))
+    sec(design,'Deployment view')
     b.layout(False); b.bookmark('ModelGroups', h('PIM and PSM grouping',4))
     sec(design,'7. PIM and PSM grouping', (
         'Diagram classification by PIM and PSM', 'Mapping PIM elements to platform mechanisms',

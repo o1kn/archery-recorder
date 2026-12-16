@@ -4,7 +4,8 @@ from html import unescape
 import re
 import unittest
 
-from build_communication import STATE, communication_pages, integrated
+from build_communication import STATE, communication_pages, integrated, project
+from build_models import sm_scorecard
 from build_sequences import SEQ
 
 
@@ -36,7 +37,7 @@ class CommunicationTests(unittest.TestCase):
         pages = communication_pages('UC-04', *SEQ['UC-04'])
         page = pages[0]
         body = next(rest for _, _, ends, rest in messages('UC-04')
-                    if ends == ('ctl', 'ui') and 'returnReason' in rest)
+                    if ends == ('ctl', 'ui') and 'return reason' in rest)
         self.assertTrue(body.startswith(' [G3]:'))
         legend = next(item['meta']['text'] for item in page.items
                       if item['kind'] == 'note' and 'Guard key' in item['meta']['text'])
@@ -45,9 +46,46 @@ class CommunicationTests(unittest.TestCase):
 
     def test_iteration_mark_includes_conditional_shots_but_not_finalization(self):
         events = [rest for _, _, _, rest in messages('UC-06')]
-        for operation in ('recordCutoff(', 'recordShootOff(', 'compare(sides:'):
-            self.assertRegex(next(rest for rest in events if operation in rest), r'^ \*\[G\d+\]:')
-        self.assertNotIn('*[', next(rest for rest in events if 'makeOfficial()' in rest))
+        for operation in ('recordCutoff', 'recordShootOff', 'compare'):
+            self.assertRegex(next(rest for rest in events if rest.endswith(': ' + operation)), r'^ \*\[G\d+\]:')
+        self.assertNotIn('*[', next(rest for rest in events if rest.endswith(': makeOfficial')))
+
+    def test_void_is_terminal_and_cannot_replace_verified_evidence(self):
+        page = sm_scorecard()
+        names = {v['id']: v['meta']['name'] for v in page.items if v['kind'] == 'state'}
+        transitions = [(names.get(e['source']), names[e['target']]) for e in page.items
+                       if e['kind'] == 'transition']
+        self.assertEqual([(src, dst) for src, dst in transitions if 'Void' in (src, dst)],
+                         [('Unverified', 'Void')])
+
+    def test_closure_repeats_only_for_outstanding_cards_within_the_decision(self):
+        for uc, decision, scope in (('UC-06', 'setStatus', 'qualification card of this entry'),
+                                    ('UC-07', 'finalize', 'card of this match')):
+            with self.subTest(uc=uc):
+                guards, links = project(SEQ[uc][2])
+                actions = [(msg.split(': ', 1)[1], stack) for exchanges in links.values()
+                           for _, _, msg, stack in exchanges]
+                close, = (stack for name, stack in actions if name == 'voidCard')
+                mark, = (stack for name, stack in actions if name == 'markVoid')
+                self.assertEqual(close, mark)
+                op, condition, parent = guards[close[-1] - 1]
+                self.assertEqual(op, 'loop')
+                self.assertIn('unverified ' + scope, condition)
+                self.assertEqual(guards[parent - 1][0], 'critical')
+                self.assertIn((decision, close[:-1]), actions)
+
+    def test_analysis_messages_do_not_expose_operation_signatures(self):
+        for uc, (_, parts, rows) in SEQ.items():
+            actors = {k for k, _, role in parts if role == 'actor'}
+            for kind, *args in rows:
+                if kind not in ('m', 'a', 'r', 'c') or actors.intersection(args[:2]):
+                    continue
+                with self.subTest(uc=uc, message=args[-1]):
+                    label = args[-1].split(': ', 1)[1]
+                    if kind == 'r':
+                        self.assertNotRegex(label, r'[():{}[\]]|expectedVersion')
+                    else:
+                        self.assertRegex(label, r'^[a-z][a-zA-Z]*$')
 
     def test_every_sequence_message_reaches_its_receiver(self):
         for uc, (_, _, rows) in SEQ.items():
@@ -68,17 +106,16 @@ class CommunicationTests(unittest.TestCase):
 
     def test_tie_resolution_and_publication_follow_their_prerequisites(self):
         for uc, before, after in (
-            ('UC-06', 'makeOfficial()', 'Enter cutoff shoot-off evidence'),
-            ('UC-06', 'compare(sides:', 'setCutoffPlace(order)'),
-            ('UC-07', 'compare(sides:', 'Confirm winner'),
-            ('UC-09', 'compile(qualification, matches)', 'write(snapshot, PDF)'),
-            ('UC-09', 'recheck(matchVersions)', 'saveOfficialFinal('),
-            ('UC-09', 'recheck(sourceVersions', 'setPublishedAt('),
+            ('UC-06', ('rt', 'makeOfficial'), ('ui', 'Enter cutoff shoot-off evidence or absence at announcement')),
+            ('UC-06', ('cmp', 'compare'), ('row', 'setCutoffPlace')),
+            ('UC-07', ('cmp', 'compare'), ('ui', 'Confirm winner')),
+            ('UC-09', ('final', 'compile'), ('writer', 'write')),
+            ('UC-09', ('mt', 'recheck'), ('rt', 'saveOfficialFinal')),
+            ('UC-09', ('rt', 'recheck'), ('rt', 'setPublishedAt')),
         ):
-            with self.subTest(uc=uc):
-                labels = [(int(n), rest) for _, n, _, rest in messages(uc)]
-                self.assertLess(next(n for n, rest in labels if before in rest),
-                                next(n for n, rest in labels if after in rest))
+            with self.subTest(uc=uc, before=before):
+                numbers = {(dst, rest.split(': ', 1)[1]): int(n) for _, n, (_, dst), rest in messages(uc)}
+                self.assertLess(numbers[before], numbers[after])
 
     def test_detail_panels_preserve_each_uc_link_including_created_instances(self):
         actual = Counter()

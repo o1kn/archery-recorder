@@ -28,13 +28,13 @@ def system_context():
 
 
 def entity_classes():
-    p = Page('Entity class diagram', 1600, 1367)
+    p = Page('Entity class diagram', 1600, 1391)
     boxes = {
         'Tournament': (468, 24, 230), 'Event': (468, 215, 230), 'Round': (925, 208, 220),
         'Ranking': (40, 215, 230), 'RankingEntry': (40, 434, 250), 'Entry': (468, 450, 230),
         'Match': (875, 450, 320), 'Scorecard': (850, 705, 370), 'Athlete': (468, 705, 230),
         'MemberAssociation': (468, 905, 230), 'User': (1360, 793, 210),
-        'End': (925, 1060, 220), 'Arrow': (925, 1225, 220), 'Correction': (1360, 1225, 210),
+        'End': (925, 1084, 220), 'Arrow': (925, 1249, 220), 'Correction': (1360, 1249, 210),
     }
     centres = {}
     for name, (x, y, width) in boxes.items():
@@ -51,7 +51,7 @@ def entity_classes():
         'records': (ports(.18, 0, .86, 1), [(917, 595), (666, 595)]),
         'is shot in': (ports(1, .16, 1, .5), [(1280, 746), (1280, 267)]),
         'counts': (ports(.5, 1, 0, .13), [(165, 638), (765, 638), (765, 739)]),
-        'records cutoff shoot-off': (ports(.1, 1, 0, .5), [(65, 1112)]),
+        'records cutoff shoot-off': (ports(.1, 1, 0, .5), [(65, 1136)]),
     }
     for r in RELATIONS:
         sx, sy = centres[r.source]
@@ -63,8 +63,8 @@ def entity_classes():
         style, points = routes.get(r.name, ('', ()))
         link(p, r.kind, r.source, r.target, r.source_mult, r.target_mult, label, style=style, points=points)
     # An end belongs to one scorecard or to one ranking row, never both.
-    p.edge('{xor}', 'dashed=1;endArrow=none;labelBackgroundColor=#ffffff;', sp=(1035, 1005), tp=(880, 1112),
-           points=[(880, 1005)], kind='line')
+    p.edge('{xor}', 'dashed=1;endArrow=none;labelBackgroundColor=#ffffff;', sp=(1035, 1029), tp=(880, 1136),
+           points=[(880, 1029)], kind='line')
     return p
 
 

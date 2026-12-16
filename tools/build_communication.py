@@ -30,14 +30,17 @@ STATE = {
         '9.4': 're-entered value: card remains Submitted',
         '13': 'verify → Verified; both match cards verified → ReadyToFinalize',
         '16': 'return → Returned', '19': 'hold → OnHold', '22': 'release → Submitted'}),
-    'UC-06': ('RankingControl', {
+    'UC-06': ('RankingControl · ScorecardControl', {
+        '4': 'Withdrawn or Disqualified: exclude even verified scores from ranking and seeding',
+        '4.2': 'Unverified → Void with the reason; keep Verified cards as evidence',
         '11': 'compute → Provisional Qualification', '21': 'approve current inputs → Official',
         '18': 'unpublished Official: update cutoff places only', '18.1': 'derive /cutoffResolved',
         '22': 'stale inputs block approval'}),
-    'UC-07': ('MatchControl', {
+    'UC-07': ('MatchControl · ScorecardControl', {
         '4': 'Bye is read-only',
-        '6': 'Ready or Scoring → ReadyToFinalize on confirmed forfeit',
-        '7': 'ReadyToFinalize → Finalized with the confirmed winner',
+        '6': 'Ready or Scoring → ReadyToFinalize on confirmed match forfeit',
+        '6.2': 'Unverified → Void for either side; keep the reason and all recorded values',
+        '7': 'ReadyToFinalize → Finalized with the confirmed winner and the card changes',
         '19': 'ReadyToFinalize → Finalized after score or shoot-off decision'}),
     'UC-08': ('RankingControl · MatchControl', {
         '6': 'preview only: informational flags; no state change',
@@ -48,8 +51,10 @@ STATE = {
         '12.1': 'freeze the snapshot on the existing Official cutoff-resolved Qualification version'}),
     'UC-10': ('Ranking publication', {
         '3': 'read only: Official versions with a publication time'}),
-    'UC-11': ('ScorecardControl', {
-        '6': 'notifies after a committed card transition or saved draft; no state change from the viewer'}),
+    'UC-11': ('LiveScoreCoordinator', {
+        '6': 'Void removes a qualification card or the entire forfeited match',
+        '6.1': 'withdrawal or disqualification also removes a row with a Verified score',
+        '9': 'send changed rows and removed row keys, including changes in provisional places'}),
 }
 STATE = {uc: (owner, dict(sorted(((STEP[uc][key], value) for key, value in events.items()),
                                  key=lambda item: int(item[0]))))
@@ -101,7 +106,7 @@ def guard_key(guards):
         repeated = op == 'loop' or (parent and captions[parent - 1].startswith('*'))
         captions.append(('*' if repeated else '') + f'[G{i}]')
     legend = {key: (f'within {captions[parent - 1]}: ' if parent else '') +
-              ('repeat: ' if op == 'loop' else '') + condition
+              {'loop': 'repeat: ', 'break': 'stop if ', 'critical': 'together: '}.get(op, '') + condition
               for key, (op, condition, parent) in zip(captions, guards)}
     return captions, legend
 
@@ -181,7 +186,7 @@ def communication_layout(uc, parts, links, captions):
     y = {actor: 0, 'ui': 0, ctl: 0}
     leaves = [k for k in rank if rank[k] == hub_rank + 1]
     # A note attached below a leaf needs an unobstructed route to the footer.
-    footer_owner = {'UC-03': 'sctl', 'UC-09': 'rt', 'UC-10': 'rt', 'UC-11': 'sctl'}.get(uc)
+    footer_owner = {'UC-03': 'sctl', 'UC-09': 'rt', 'UC-10': 'rt'}.get(uc)
     if footer_owner in leaves:
         leaves = [k for k in leaves if k != footer_owner] + [footer_owner]
     centers = band(leaves)
@@ -214,9 +219,15 @@ def notes(p, heading, lines, x, y, w):
 def communication(uc, title, parts, rows):
     guards, links = project(rows)
     captions, legend = guard_key(guards)
+    info = 'Follow the numbered arrows to their receivers. The guard key includes enclosing conditions.'
+    # The result control reads Scorecard directly, but only ScorecardControl may void it.
+    # Repeat the entity on that branch to avoid a same-column link through the two labels.
+    if ('ctl', 'sc') in links and ('sctl', 'sc') in links:
+        parts = [*parts, ('sc.sctl', 'Scorecard', 'entity')]
+        links['sctl', 'sc.sctl'] = links.pop(('sctl', 'sc'))
+        info += ' Both Scorecard boxes refer to the same participant.'
     ctl, coords, bottom, lanes, stacks = communication_layout(uc, parts, links, captions)
     p = Page(uc + ' communication', max(x for x, _ in coords.values()) + NODE_W + 32, 1000)
-    info = 'Read by sequence number. Arrows point to receivers. The guard key includes enclosing conditions.'
     loops = [caption for caption in captions if caption.startswith('*')]
     if loops:
         info += f' An asterisk, as in {loops[0]}, marks a repeated message.'
@@ -253,7 +264,7 @@ def communication(uc, title, parts, rows):
         owners, events = STATE[uc]
         # Some scenarios observe/affect an entity without messaging its state
         # controller. Attach that note to the real participant, never a fake one.
-        owner = {'UC-03': 'sctl', 'UC-08': 'rctl', 'UC-09': 'rt', 'UC-10': 'rt', 'UC-11': 'sctl'}.get(uc, ctl)
+        owner = {'UC-03': 'sctl', 'UC-08': 'rctl', 'UC-09': 'rt', 'UC-10': 'rt'}.get(uc, ctl)
         cx = coords[owner][0] + NODE_W/2
         width = 670
         x = min(cx - width/2, p.width - width - 32)

@@ -20,12 +20,12 @@ BELOW = "verticalAlign=top;"
 
 def sm_scorecard():
     p = Page("ScorecardControl statechart", 1180, 830)
-    p.vertex("Scorecard: statechart of «state dependent control» ScorecardControl (UC-03, UC-04, UC-05, UC-08)",
+    p.vertex("Scorecard: statechart of «state dependent control» ScorecardControl (UC-03 to UC-08)",
              20, 6, 1100, 26, TITLE, kind='title')
     # Composite first so its fill stays behind the substates drawn over it.
     p.vertex("", 40, 96, 1100, 464, "arcSize=3;verticalAlign=top;align=left;spacingLeft=12;spacingTop=6;fillColor=#fbfdfc;",
              cid="un", kind='state',
-             meta={'name': "Unverified", 'body': "reassign(scorer) [Results Manager; new user holds the Scorer role; "
+             meta={'name': "Unverified", 'body': "reassign [Results Manager; new user holds the Scorer role; "
                                                  "revision current] / change the assigned Scorer; keep the recorded enterer"})
     p.edge("", "endArrow=none;", sp=(40, 150), tp=(1140, 150), kind='line')
     initial(p, "i", 100, 48)
@@ -35,7 +35,8 @@ def sm_scorecard():
     state(p, "su", "Submitted", 470, 395, w=190, h=70, body="awaiting judge review")
     state(p, "re", "Returned", 900, 395, w=190, h=70, body="show reason to scorer")
     state(p, "oh", "OnHold", 60, 395, w=190, h=70, body="not usable for results")
-    state(p, "ve", "Verified", 470, 720, w=190, h=70, body="entry / lock card<br>usable for results (BR-06)")
+    state(p, "vo", "Void", 62, 720, w=220, h=70, body="reason and evidence retained<br>no further action or score")
+    state(p, "ve", "Verified", 470, 720, w=190, h=70, body="entry / lock card<br>retain verified evidence")
     trans(p, "i", "un", "/ create card (UC-03)", style_extra=ports(.5, 1, .065, 0) + "align=left;spacingLeft=40;")
     trans(p, "i2", "ne", "")
     trans(p, "ne", "dr", "saveDraft<br>[assigned scorer]")
@@ -43,23 +44,25 @@ def sm_scorecard():
     submit = "submit [assigned scorer;<br>signed; played ends complete]<br>/ compute totals; record enterer"
     trans(p, "ne", "su", submit, style_extra=ports(0.7, 1, 0.1, 0))
     trans(p, "dr", "su", submit, style_extra=ports(0.5, 1, 0.75, 0))
-    trans(p, "su", "re", "return(reason)<br>[judge]<br>/ store reason",
+    trans(p, "su", "re", "returnCard<br>[judge]<br>/ store reason",
           style_extra=ports(1, 0.2, 0, 0.2) + ABOVE)
     trans(p, "re", "re", "saveDraft [assigned scorer]<br>/ retain return reason", points=[(925, 335), (1060, 335)], style_extra=ports(0.13, 0, 0.84, 0))
     trans(p, "re", "su", submit, style_extra=ports(0, 0.8, 1, 0.8) + BELOW)
-    trans(p, "su", "oh", "hold(reason)<br>[judge]", style_extra=ports(0, 0.2, 1, 0.2) + ABOVE)
+    trans(p, "su", "oh", "hold [judge]<br>/ store reason", style_extra=ports(0, 0.2, 1, 0.2) + ABOVE)
     trans(p, "oh", "su", "release<br>[judge]", style_extra=ports(1, 0.8, 0, 0.8) + BELOW)
     trans(p, "su", "su", "re-enter arrow as decided<br>[independent judge]<br>/ recompute totals",
           points=[(498, 515), (440, 515), (440, 460)], style_extra=ports(0.15, 1, 0, 0.93))
+    trans(p, "un", "vo", "voidCard [Judge confirms withdrawal<br>or disqualification in UC-06, or<br>match forfeit in UC-07]<br>/ record reason; remove from worklists",
+          style_extra=ports(.12, 1, .5, 0))
     trans(p, "su", "ve", "verify [judge ≠ enterer;<br>paper evidence reconciled]<br>/ record verifier and time",
           style_extra=ports(0.4, 1, 0.4, 0))
     trans(p, "ve", "ve", "correct verified arrow<br>[judge approves UC-08]<br>/ record Correction;<br>review affected results",
           points=[(400, 735), (400, 775)], style_extra=ports(0, 0.2, 0, 0.8))
-    p.vertex("Scorers may write only assigned cards. Judges need no event assignment and cannot verify their own entry. Writes check the revision. "
-             "A forfeited arrow keeps its value and the judge’s initials but counts as M. "
-             "Verify the electronic and paper scorecard using F-05. For two signed paper scorecards use F-06. "
-             "An unplayed end is not a zero-scoring end.",
-             755, 610, 390, 162, NOTE, kind='note')
+    p.vertex("UC-06 closes only the inactive entry’s unverified qualification cards. UC-07 closes either or both unverified cards of the forfeited match. "
+             "Verified cards keep their evidence. Void cards never appear on the live board.<br><br>"
+             "A forfeited arrow counts as M (F-02). Neither this penalty nor absence at a shoot-off (F-13) voids the card. "
+             "For verification use F-05 or F-06.",
+             755, 596, 390, 182, NOTE, kind='note')
     return p
 
 
@@ -79,14 +82,16 @@ def sm_match():
     trans(p, "c", "rd", "[two entries]", style_extra=ABOVE)
     trans(p, "c", "by", "[official bye]<br>/ set winner and outcome Bye", points=[(365, 407)])
     trans(p, "rd", "sc", "first match card submitted")
-    trans(p, "rd", "rf", "judge records forfeit", points=[(535, 252), (814, 252)], style_extra=ports(.5, 1, .17, 0))
-    trans(p, "sc", "rf", "both cards verified<br>or judge records forfeit", style_extra=ports(.65, 1, .65, 0))
+    trans(p, "rd", "rf", "judge confirms forfeit<br>/ void both cards", points=[(535, 252), (814, 252)], style_extra=ports(.5, 1, .17, 0))
+    trans(p, "sc", "rf", "both cards verified<br>or forfeit confirmed<br>/ on forfeit, void only<br>unverified cards", style_extra=ports(.65, 1, .65, 0))
     trans(p, "rf", "rf", "record shoot-off [tied]<br>/ compare F-13; repeat tied sides",
           points=[(807, 527), (967, 527)], style_extra=ports(.14, 1, .85, 1) + BELOW)
     trans(p, "rf", "fi", "finalize [winner known]<br>/ set outcome and winner", style_extra=ABOVE)
     trans(p, "fi", "fi", "correction affects a card<br>/ flag for UC-08/09 previews only;<br>keep recorded outcome",
           points=[(1160, 265), (1305, 265)], style_extra=ports(.14, 0, .86, 0) + ABOVE)
-    p.vertex("UC-03 records each supplied pairing as a Paired match before cards are issued. F-11/F-12 choose set points or cumulative score. For a tie, MatchControl calls F-13: score, then closest-arrow order; repeat any remaining tie. Absence at announcement is a forfeit; do not invent arrow scores.",
+    p.vertex("On a confirmed match forfeit, voiding outstanding cards and finalizing the winner take effect together. "
+             "For a scored match, F-11/F-12 decide the outcome. F-13 resolves ties, including absence at the announcement. "
+             "That absence does not void either card.",
              35, 501, 600, 100, NOTE, kind='note')
     return p
 
@@ -107,7 +112,7 @@ def sm_ranking():
           points=[(1310, 210), (1310, 340), (1115, 340)], style_extra=ports(1, .2, .8, 1))
     trans(p, "of", "pr", "correct contributing arrow (UC-08)<br>/ create next Provisional version; leave published version immutable",
           points=[(1000, 367), (603, 367)], style_extra=ports(.225, 1, .5, 1) + BELOW)
-    p.vertex("Open is a control state, not a stored status. An Official Qualification can await a cutoff shoot-off. Only the latest, cutoff-resolved version can be published.",
+    p.vertex("Open is a control state. Before Qualification becomes Official, withdrawal or disqualification voids the entry’s unverified qualification cards. Recompute if inputs change. Publication requires the latest Official version and a resolved cutoff.",
              24, 450, 674, 72, NOTE, kind='note')
     p.vertex("Final has no Provisional state. UC-09 compiles the preview in memory from cutoff-resolved Official Qualification, finalized contested matches and recorded byes. Approval rechecks sources under the event lock and saves Official Final with publishedAt atomically.",
              735, 450, 701, 72, NOTE, kind='note')
