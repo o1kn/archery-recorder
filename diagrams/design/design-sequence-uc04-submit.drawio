@@ -44,7 +44,7 @@
         <mxCell id="v1" value="alt" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=umlFrame;width=48;height=20;fontStyle=1;fillColor=none;strokeColor=#116958;fontColor=#116958;" parent="1" vertex="1">
           <mxGeometry x="452.0" y="478" width="1716.0" height="758" as="geometry" />
         </mxCell>
-        <mxCell id="v1.guard0" value="[scorerId = caller, state Draft or Returned, revision = expectedVersion (DD-02, DD-03)]" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=text;strokeColor=none;fillColor=none;align=left;spacing=0;fontStyle=2;fontSize=10;labelBackgroundColor=#ffffff;" parent="1" vertex="1">
+        <mxCell id="v1.guard0" value="[scorerId = caller, state in {NotEntered, Draft, Returned}, revision = expectedVersion (DD-02, DD-03)]" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=text;strokeColor=none;fillColor=none;align=left;spacing=0;fontStyle=2;fontSize=10;labelBackgroundColor=#ffffff;" parent="1" vertex="1">
           <mxGeometry x="507.0" y="479" width="1656.0" height="18" as="geometry" />
         </mxCell>
         <mxCell id="v1.divider1" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;dashed=1;endArrow=none;strokeColor=#116958;">

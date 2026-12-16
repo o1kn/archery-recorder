@@ -77,6 +77,8 @@ class Source:
 
         def renumber(match):
             prefix, first, separator, last = match.groups()
+            if separator == '–':
+                separator = ' to '
             return prefix + labels[first] + (separator + labels[last] if last else '')
 
         return FIG_REF.sub(renumber, text)

@@ -211,7 +211,7 @@ def controls():
 
 def boundaries():
     p = sheet('3 · Boundaries and contracts', 'Design classes  /  Boundaries and interfaces',
-              'Browser views call authenticated application interfaces. File modules run inside the application server.', 1770, 1300)
+              'Operators sign in to change records. Viewers have read-only access. File modules run inside the application server.', 1770, 1300)
     for x, label in [(24, 'ACTOR-FACING BOUNDARY CLASSES'), (937, 'PROVIDED INTERFACES AND ADAPTERS')]: section(p, label, x, 100, 750)
     uis = [
         ('EventConfigUI', 'A1 · UC-01', 'save(details: EventDetails): EventId', 'ICommand'),
@@ -242,7 +242,7 @@ def boundaries():
         link(p, impl, iface, '«realize»', ('L', 'R'), kind='realize')
     text(p, 'ScoreEntryUI identifies an assigned card by its paper code and saves drafts using the expected version. Worklists read current records on open or reload.', 24, 1090, 1700, 45)
     text(p, 'LookupCoordinator lets A1 view and download published versions and A4 view them. Downloads use the published version, never the current scorecards.', 24, 1150, 1700, 45)
-    text(p, 'ScoreboardUI needs no sign-in and has no write operation. IScoreFeed opens a server-sent event stream; its first event holds all rows of the round, later events the changed rows (DD-23).', 24, 1210, 1700, 45)
+    text(p, 'ScoreboardUI requires no sign-in. IScoreFeed supplies all rows on opening or reconnecting, then only changed rows (DD-23).', 24, 1210, 1700, 45)
     return p
 
 

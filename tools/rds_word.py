@@ -318,9 +318,9 @@ class Book:
                 p = c.paragraphs[0]
                 self.cell_text(p,content,size=size,bold=i==0 or (i in bands and j==0),after=after,
                                alignment=WD_ALIGN_PARAGRAPH.CENTER if i == 0 or i in bands and j==0 else WD_ALIGN_PARAGRAPH.LEFT)
-            # Keep small grids whole. Larger grids may break after the header
-            # and three records, but never immediately after a group heading.
-            self.paginate_row(r, i+1 < len(rows) and (len(rows) <= 8 or i < 3 or i in bands))
+            # Keep the first three records with the caption. Word measures
+            # whether the whole table fits, since row count alone cannot tell.
+            self.paginate_row(r, i+1 < len(rows) and (i < 3 or i in bands))
         return t
 
     def numbering(self, start=1, bullets=False):
@@ -421,7 +421,7 @@ class Book:
                 caption.paragraph_format.first_line_indent = Pt(0)
                 caption.paragraph_format.keep_together = True
                 caption.add_run().add_break()
-                hyperlink(caption, 'View full-size diagram on GitHub', GITHUB + fig.path.relative_to(ROOT).as_posix())
+                hyperlink(caption, 'View full-size', GITHUB + fig.path.relative_to(ROOT).as_posix())
 
     def markdown(self, source, lines, table_title='', *, figures=True, tables=True, height_limit=None):
         i = 0
@@ -471,20 +471,21 @@ class Book:
         spacer.space_after = Pt(spacer.space_after.pt+36)
         f['title'].paragraph_format.space_after = Pt(18.4)
         f['system'].paragraph_format.space_after = Pt(15)
+        group = f['subject'].insert_paragraph_before()
+        group.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        group.paragraph_format.space_after = Pt(15)
+        name = group.add_run('Group 4')
+        name.font.size, name.bold = Pt(18), True
         place = f['place']
-        for text in ('Group 4',TOPIC):
-            p = self.para(text)
-            p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-            pf = p.paragraph_format
-            pf.first_line_indent = Pt(0)
-            pf.line_spacing, pf.space_after = 1, Pt(3)
-            if text == 'Group 4':
-                pf.space_before = Pt(5)
-            place._p.addprevious(p._p)
+        topic = place.insert_paragraph_before(TOPIC)
+        topic.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        topic.paragraph_format.first_line_indent = Pt(0)
+        topic.paragraph_format.line_spacing = 1
+        topic.paragraph_format.space_after = Pt(3)
         members = self.grid([['No','Roll number','Full name'], *[[str(i),*m] for i,m in enumerate(MEMBERS,1)]],
                             widths=(1,3,5),size=12,after=0)
         place._p.addprevious(members._tbl)
-        place.paragraph_format.space_before,place.paragraph_format.space_after = Pt(82),Pt(0)
+        place.paragraph_format.space_before,place.paragraph_format.space_after = Pt(38),Pt(0)
         # Word suppresses Space Before on the first paragraph of a new page.
         # A short spacer retains the sample's page-2 title baseline.
         padding = self.para()
@@ -537,6 +538,7 @@ COL_WIDTHS = {
     ('ID','Interface','Input, action and response'): (1,2.8,5.4),
     ('ID','Acceptance criterion','How to measure'): (1.05,3.5,4.4),
     ('Class group','What to look up'): (2.6,5.6),
+    ('Signature','Purpose'): (4,6),
     ('ID','Decision','Alternative considered','Rationale'): (1,3.5,2.4,3.8),
     ('Diagram file','Model','Classification basis'): (4.4,.8,3.1),
     ('Screen','Required interface','Signature','Permission and effect'): (1.65,1.6,3.2,3.7),

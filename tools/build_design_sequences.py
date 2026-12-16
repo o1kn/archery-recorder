@@ -23,7 +23,7 @@ SUBMIT = ("UC-04 submit scorecard: design sequence", [
     ("m", "ctl", "repo", "6: findForUpdate(card): Scorecard"),
     ("m", "repo", "db", "7: SELECT … FROM scorecard WHERE card_no = ? FOR UPDATE"),
     ("r", "repo", "ctl", "8: Scorecard{state, revision, scorerId}"),
-    ("frag", "alt", "scorerId = caller, state Draft or Returned, revision = expectedVersion (DD-02, DD-03)"),
+    ("frag", "alt", "scorerId = caller, state in {NotEntered, Draft, Returned}, revision = expectedVersion (DD-02, DD-03)"),
     ("m", "ctl", "calc", "9: calculate(values): Totals"),
     ("r", "calc", "ctl", "10: Totals, Issues"),
     ("frag", "alt", "no issues and both signatures present"),

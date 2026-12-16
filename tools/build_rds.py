@@ -22,7 +22,7 @@ def dictionary(book, analysis, design):
     entities = {e.name:e for e in ENTITIES.values()}
     seen = set()
     rows, bands = [['Attribute','Type','Size','Description']], []
-    book.para('Size denotes a suggested character allowance for identifiers and free text, not a database constraint.')
+    book.para('Size is a suggested length for identifiers and text, not a database constraint.')
     for names, _, _ in groups:
         for name in names.split(', '):
             ent = entities[name]
@@ -48,7 +48,7 @@ def dictionary(book, analysis, design):
 
 def relational_schema(book):
     book.heading('Relational schema', 4)
-    book.para('Selected physical tables and columns are shown below. A question mark marks a nullable column; all other listed columns are required.')
+    book.para('Only columns marked ? allow nulls in these tables.')
     for _, _, name, lines, _ in SCHEMA_TABLES:
         cols = []
         for line in lines:
@@ -115,7 +115,7 @@ def build():
     b.next_break = True
     h('I. Requirement Specification', 1); h('I.1 Problem description', 2)
     purpose = ' '.join(filter(None,business.get('Purpose and background').lines))
-    b.para('**Purpose:** '+purpose+' The business requirements are as follows:')
+    b.para('**Purpose:** '+purpose)
     b.num_list([f'**{i}.** {outcome} ({uc})' for i,outcome,uc in table_rows(business.get('Business requirements').lines)[1:]])
     sec(business,'Scope')
     h('Business objectives',4); sec(business,'Business objectives')
@@ -129,7 +129,7 @@ def build():
     b.num_list([f'**{actor}:** {work} {restriction}' for actor,work,restriction in table_rows(srs.get('2.2 User classes and permissions').lines)[1:]])
     sec(srs,'Tournament roles and ARS actors')
     h('External Systems',4)
-    b.para('None. ARS has no direct connection to another results system. The Results Manager uploads approved entry files and downloads published rankings as PDF or CSV (IF-13, IF-14).')
+    b.para('ARS has no direct link to other results systems. The Results Manager imports entries and exports rankings (IF-13, IF-14).')
     h('Stakeholders and operating constraints',4); sec(business,'Stakeholders'); sec(srs,'2.3 Operating environment and constraints'); sec(srs,'2.4 Assumptions and limitations')
     h('I.4 Nonfunction Requirements',2)
     quality = srs.get('3.5 Non-functional requirements')
@@ -192,7 +192,7 @@ def build():
     h('Design evaluation and improved architecture',4); b.markdown(design, design.get(design_first[2]).lines)
     h('Concurrent tasks',5); b.markdown(design, design.get('Concurrent tasks').lines)
     h('Architecture views',4); sec(design,'4. Architecture views','Architecture viewpoints'); h(logical.title,5); b.markdown(design, logical.lines, figures=False)
-    b.para(f'Figure {package.label} groups the design classes. Figure {component.label} shows the components. Figures {class_f[0].label}–{class_f[-1].label} give the class details.')
+    b.para(f'Figures {package.label} and {component.label} show packages and components. Figures {class_f[0].label} to {class_f[-1].label} detail the classes.')
     for name in ('Dynamic view','Deployment view'):
         view_figures = figures_in(design,design.get(name))
         layout_section(name,5,wide=bool(view_figures) and name=='Dynamic view' and wide_image(view_figures[0]))
@@ -224,6 +224,7 @@ def build():
     b.markdown(design,lines[cap:],tables=False)
     b.grid(table_rows(db_section.lines),'Keys and integrity boundaries',widths=(2.2,6.4))
     relational_schema(b)
+    b.next_break = True
     h('III.6 References',2)
     refs = {}
     for source in (business,srs,analysis,design):

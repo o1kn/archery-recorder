@@ -4,7 +4,7 @@ Use case traceability across documents: [00 · Use case traceability](00-brief-t
 
 ## Purpose and background
 
-The results office must account for the scores of about 100 athletes at a regional tournament. One verified qualification card can contribute to an individual ranking, a team seed and a Mixed Team seed. An eligible substitution changes who shoots for a team, not whose qualification scores seeded it.
+The results office tracks about 100 athletes per regional tournament. One verified qualification card can count toward individual ranking, team seeding and Mixed Team seeding. Substitutions change the lineup without changing the scores used for seeding.
 
 ## Stakeholders
 
@@ -19,7 +19,7 @@ The results office must account for the scores of about 100 athletes at a region
 | Spectators and media (A4 Viewer) | Follow unofficial live scores and published results. |
 | Data custodian | Agrees access, recipients, retention and disposal. |
 
-Only A1, A2 and A3 change records. A4 reads without an account.
+Only A1, A2 and A3 can edit records. A4 needs no account.
 
 ## Business objectives
 
@@ -31,28 +31,28 @@ Only A1, A2 and A3 change records. A4 reads without an account.
 | BO-04 | Trace the impact of a correction. | A Judge can see affected ranks, seeds and finalized matches before approval. Earlier published results remain retrievable. |
 | BO-05 | Prevent premature publication. | A Provisional ranking cannot be published; each published version identifies its event, ranking kind, version and time. |
 
-BO-03 follows how World Archery events divide the work. A scorer may correct an addition but not an arrow value; that needs the agreement of the athletes on the target or a Judge, before the arrows are withdrawn (Judge Guidebook 5.6). Scorers who are not athletes work under officials appointed by the organizers (Book 2 Art. 3.13.1.2), and the Technical Delegate verifies results and the publication of the results lists (Art. 3.4.4.1). Results operations are a separate team: at the 2026 Asian Games the Result Team conducts the qualification target draw under the Technical Delegate's supervision (Team Leaders Guide 3.1.1). In ARS, the Judge verifies the card and the Results Manager publishes the ranking ([DD-06](04-architecture-design.md#2-design-decisions-and-transformations)), so no one approves their own work.
+BO-03 separates duties. A scorer may correct arithmetic. Changing an arrow value requires agreement from the athletes on that target or a Judge before arrow withdrawal (Judge Guidebook 5.6). Appointed officials supervise non-athlete scorers (Book 2 Art. 3.13.1.2). The Technical Delegate checks results and publication (Art. 3.4.4.1) and supervises the Result Team's qualification target draw at the 2026 Asian Games (Team Leaders Guide 3.1.1). In ARS, an independent Judge verifies each card. The Results Manager publishes rankings ([DD-06](04-architecture-design.md#2-design-decisions-and-transformations)).
 
 ## Scope
 
-**In scope:** Event and round settings, approved entries and team members, substitutions, supplied pairings, target butt and position, numbered scorecards, paper reconciliation, qualification rankings, match outcomes, corrections and publication. The Results Manager can retrieve a published ranking version as PDF or CSV. Viewers can follow unofficial live scores of a round and view published versions.
+**In scope:** Event setup, rounds, approved entries, team rosters, substitutions, supplied pairings, target assignments (butt and position), numbered scorecards, paper reconciliation, qualification rankings, match outcomes, corrections and publication. Viewers see unofficial round scores and published rankings. Only the Results Manager exports published versions as PDF or CSV.
 
-**Out of scope:** Athlete self-registration, payments, scheduling, bracket generation, field rulings and appeals, shooting signals, electronic target measurement, field infrastructure, offline synchronization and peripheral integration. Broadcast and training data (heart rate, arrow positions on the face, continuous wind readings, athlete profiles) need sensors or editorial staff that the results office does not have. Medal tables are left to the committee, which compiles them from the published Final rankings. Records need ratification by World Archery. Weather is not recorded because it does not change a score.
+**Out of scope:** Self-registration, payments, scheduling, bracket generation, field rulings, appeals, shooting signals, electronic target measurement, field infrastructure, offline synchronization and peripheral integration. The office lacks sensors or staff for broadcast and training data (heart rate, arrow locations, wind readings, athlete profiles). Weather does not affect scoring. The committee compiles medal tables from published Final rankings. World Archery ratifies records.
 
 ## Business process
 
-1. The Results Manager records the approved event, rounds and entries. The Manager assigns targets and Scorers from the session plan and releases numbered qualification blanks.
-2. The Scorer matches the number to the paper record, enters each played end and submits the signed figures. The Judge compares the two records and verifies, returns or holds the card. Only verified cards count. Meanwhile viewers follow the saved totals on a scoreboard marked Unofficial.
-3. The Judge reviews the qualification ranking and team seeds and makes the ranking Official. Equal totals across the cutoff are then shot off, and the Judge records the result. Before a team's first match-play card exists, the Results Manager may record an eligible substitution on written notice from the Team Manager.
-4. The Results Manager prepares cards for supplied matches and records byes without cards. The Judge finalizes a scored match from both verified cards or records a declared forfeit. The record identifies the winner, not the incident on the field.
+1. The Results Manager records approved events, rounds and entries. Using the session plan, the Manager assigns targets and Scorers, then issues numbered qualification cards.
+2. The Scorer checks the card number against the paper record, enters played ends and submits signed figures. The Judge compares both records before verifying, returning or holding the card. Only verified cards count. Viewers see saved totals marked Unofficial.
+3. After reviewing rankings and team seeds, the Judge makes the qualification ranking Official, then records shoot-offs for cutoff ties. Before a team's first match-play card, the Results Manager may record an eligible substitution on the Team Manager's written notice.
+4. The Results Manager issues cards for supplied pairings and records byes without cards. The Judge finalizes the winner from both verified cards or a declared forfeit.
 
 ![Competition day across the Results Manager, Scorer and Judge](../diagrams/requirements/business-process-p1.png)
 
 Figure 1. Competition day. [Open image](../diagrams/requirements/business-process-p1.png)
 
-5. The Results Manager previews and publishes an Official qualification ranking whose cutoff ties are resolved. A final ranking is calculated from that ranking and the completed matches when it is published; no second approval is needed. An authorized download retrieves a specified published version without recalculation.
-6. If a verified arrow is wrong, the Judge reviews the effect on rankings, team seeds and finalized matches before approving a correction. Affected Official qualification rankings receive new Provisional versions. Finalized matches are flagged for review, but their outcomes stand. After the qualification ranking is Official again, the Results Manager may publish the next version; the next final ranking is calculated from the corrected sources.
-7. If electronic entry is unavailable, the field keeps two independent signed paper scorecards. The Scorer transcribes the lower disputed arrow values and lower written total. The Judge checks both records and accepts no more than the reconciled arrow sum.
+5. Once cutoff ties are resolved, the Results Manager previews and publishes the Official qualification ranking. Publication derives Final placings from that ranking and completed matches without further approval. Downloads use saved versions.
+6. Before correcting a verified arrow, the Judge reviews affected rankings, seeds and finalized matches. Approval creates Provisional versions of affected Official qualification rankings. Flagged matches retain their outcomes. Once qualification is Official again, the Results Manager may republish. The next Final ranking uses corrected sources.
+7. If electronic entry fails, keep two independent signed paper cards. The Scorer transcribes the lower disputed values and lower written total. The Judge checks both cards, capping the total at the reconciled arrow sum.
 
 ![Correction, publication, lookup and two-paper reconciliation](../diagrams/requirements/business-process-p2.png)
 
@@ -63,7 +63,7 @@ Figure 2. Correction and publication. [Open image](../diagrams/requirements/busi
 | ID | Required business outcome | Use cases |
 |---|---|---|
 | BRQ-01 | Apply Book 3 rules for the event division, type and round distance. | [UC-01](02-software-requirements.md#uc-01-configure-event), [UC-06](02-software-requirements.md#uc-06-finalize-qualification-ranking), [UC-07](02-software-requirements.md#uc-07-finalize-match-result) |
-| BRQ-02 | Athlete numbers distinguish same-name entrants; each enters an event at most once and competes in one age class per tournament. | [UC-02](02-software-requirements.md#uc-02-record-entries) |
+| BRQ-02 | Identify athletes by number. Allow one entry per event and one age class per tournament. | [UC-02](02-software-requirements.md#uc-02-record-entries) |
 | BRQ-03 | Each qualification athlete or contested entry has an assigned numbered scorecard. A bye has none. | [UC-03](02-software-requirements.md#uc-03-prepare-scorecards) |
 | BRQ-04 | Only the assigned Scorer enters a card. Submission needs signed evidence; a blank is not a miss. | [UC-04](02-software-requirements.md#uc-04-enter-scorecard) |
 | BRQ-05 | An independent Judge reconciles both records and checks any judge-initialled forfeited arrow. | [UC-05](02-software-requirements.md#uc-05-verify-scorecard) |
@@ -74,7 +74,7 @@ Figure 2. Correction and publication. [Open image](../diagrams/requirements/busi
 | BRQ-10 | Publish only Official rankings with resolved cutoff ties. For final rankings require all contested matches finalized and all byes recorded. | [UC-09](02-software-requirements.md#uc-09-publish-official-results) |
 | BRQ-11 | Retrieve the selected published version, including status-only rows and the basis of final placings. | [UC-10](02-software-requirements.md#uc-10-look-up-published-results) |
 | BRQ-12 | Attribute every business change to its operator. Entry and verification remain independent after reassignment. | [UC-01](02-software-requirements.md#uc-01-configure-event)–[UC-09](02-software-requirements.md#uc-09-publish-official-results) |
-| BRQ-13 | Let athletes and spectators follow running scores while cards are entered, on a board labelled unofficial that shows which cards are verified, without giving them write access. | [UC-11](02-software-requirements.md#uc-11-view-live-scores) |
+| BRQ-13 | Show athletes and spectators live scores and verification status on a read-only scoreboard labelled Unofficial. | [UC-11](02-software-requirements.md#uc-11-view-live-scores) |
 
 ## References
 

@@ -28,7 +28,7 @@ CHANGES = (
     ('04/12/2026', 'A', _OWNER, '7.b. Drew communication and sequence diagrams for each use case and state diagrams for state-dependent controls.'),
     ('04/12/2026', 'A', _OWNER, '8–9. Integrated the communication diagrams into a preliminary architecture and mapped analysis classes to design classes.'),
     ('04/12/2026', 'A', _OWNER, '10–11. Evaluated the design, proposed improvements and documented the architectural views.'),
-    ('04/12/2026', 'A', _OWNER, '12–13. Specified class attributes and operations and grouped diagrams into PIM and PSM.'),
+    ('04/12/2026', 'A', _OWNER, '12–13. Specified class attributes and operations. Classified diagrams as PIM or PSM.'),
     ('07/12/2026', 'M', _OWNER, '4, 9, 11. Revised ranking and cutoff rules, linked use cases to requirements and documented design pattern choices.'),
     ('08/12/2026', 'A', _OWNER, '9–10, 13. Added design sequences for UC-04 and UC-09, expanded the PSM and evaluated concurrent tasks.'),
     ('09/12/2026', 'M', _OWNER, '3–4, 7.b. Updated final placings under Article 12.6, added the Viewer and traced the Paris 2024 men’s individual final.'),
