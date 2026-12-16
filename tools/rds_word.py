@@ -23,6 +23,7 @@ from rds_markdown import ROOT, DOCS, LINK, FIG, HEADING, UC_FIELDS, table_rows
 
 TEMPLATE = ROOT / 'rds' / 'template-from-sample.docx'
 GITHUB = 'https://github.com/o1kn/archery-recorder/blob/main/'
+RAW_GITHUB = 'https://raw.githubusercontent.com/o1kn/archery-recorder/refs/heads/main/'
 PUNCTUATION = str.maketrans({'–': '-', '—': '-', '’': "'", '‘': "'", '“': '"', '”': '"', '…': '...'})
 
 
@@ -34,8 +35,11 @@ def xml(tag, **attrs):
 
 
 def hyperlink(p, label, url, size=12):
-    link = xml('hyperlink')
-    link.set(qn('r:id'), p.part.relate_to(url, RT.HYPERLINK, is_external=True))
+    if url.startswith('#'):
+        link = xml('hyperlink', anchor=url[1:])
+    else:
+        link = xml('hyperlink')
+        link.set(qn('r:id'), p.part.relate_to(url, RT.HYPERLINK, is_external=True))
     run = p.add_run(label.translate(PUNCTUATION))
     run.font.size = Pt(size)
     run.font.color.rgb = RGBColor.from_string('14558A')
@@ -63,12 +67,14 @@ def inline(p, text, bold=False):
     return p
 
 
-def _linked_text(p, text, source='', size=12):
-    base = GITHUB + DOCS.relative_to(ROOT).as_posix() + '/' + source
+def _linked_text(p, text, size=12):
     pos = 0
     for match in LINK.finditer(text):
         inline(p, text[pos:match.start()])
-        hyperlink(p, match[1], urljoin(base, match[2]), size)
+        url = match[2]
+        if not url.startswith('#'):
+            url = urljoin(GITHUB + DOCS.relative_to(ROOT).as_posix() + '/', url)
+        hyperlink(p, match[1], url, size)
         pos = match.end()
     inline(p, text[pos:])
 
@@ -79,7 +85,8 @@ class Book:
         self.retain_sample()
         self.part = 'I'
         self.count = Counter()
-        self.emitted = set()
+        self.emitted = {}
+        self.bookmarks = set()
         self.next_break = False
         self.wide = False
         self.sec = self.doc.sections[0]
@@ -226,7 +233,24 @@ class Book:
         if self.next_break:
             p.paragraph_format.page_break_before = True
             self.next_break = False
+        elif p._p.getprevious().tag == qn('w:tbl'):
+            p.paragraph_format.space_before = Pt(12)
         return inline(p, text)
+
+    def bookmark(self, name, p):
+        if name in self.bookmarks:
+            raise ValueError(f'Duplicate RDS bookmark: {name}')
+        self.bookmarks.add(name)
+        ident = len(self.bookmarks)
+        p._p.get_or_add_pPr().addnext(xml('bookmarkStart', id=ident, name=name))
+        p._p.append(xml('bookmarkEnd', id=ident))
+
+    def linked_para(self, text):
+        p = self.para()
+        p.paragraph_format.first_line_indent = Pt(0)
+        p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+        _linked_text(p, text)
+        return p
 
     def heading(self, text, level):
         if level > 3:
@@ -251,10 +275,16 @@ class Book:
     def caption(self, label, text, above):
         p = self.para(style='Caption')
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        p.paragraph_format.first_line_indent = Pt(36)
+        p.paragraph_format.first_line_indent = Pt(0)
         p.add_run(label + ' ' + LINK.sub(r'\1',text).translate(PUNCTUATION))
         p.paragraph_format.keep_with_next = above
-        p.paragraph_format.space_before, p.paragraph_format.space_after = Pt(5), Pt(5)
+        # The short gap faces the object. Consecutive tables need a clear break.
+        if above:
+            p.paragraph_format.space_before = Pt(20 if p._p.getprevious().tag == qn('w:tbl') else 10)
+            p.paragraph_format.space_after = Pt(4)
+        else:
+            p.paragraph_format.space_before = Pt(4)
+            p.paragraph_format.space_after = Pt(12)
         return p
 
     def new_table(self, widths, outside=4, prototype=None):
@@ -285,13 +315,13 @@ class Book:
         return t
 
     @staticmethod
-    def cell_text(p, text, *, size=12, bold=False, alignment=WD_ALIGN_PARAGRAPH.LEFT, after=3, links_from=None):
+    def cell_text(p, text, *, size=12, bold=False, alignment=WD_ALIGN_PARAGRAPH.LEFT, after=3, linked=False):
         pf = p.paragraph_format
         pf.first_line_indent = pf.left_indent = Pt(0)
         pf.alignment = alignment
         pf.space_before, pf.space_after, pf.line_spacing = Pt(0), Pt(after), 1.0
-        if links_from and not bold:
-            _linked_text(p, text, links_from, size)
+        if linked and not bold:
+            _linked_text(p, text, size)
         else:
             inline(p,text,bold)
         for run in p.runs:
@@ -299,7 +329,7 @@ class Book:
 
     def table_caption(self, caption):
         self.count[self.part] += 1
-        self.caption(f'Table {self.part}-{self.count[self.part]}',caption,True)
+        return self.caption(f'Table {self.part}-{self.count[self.part]}',caption,True)
 
     @staticmethod
     def paginate_row(row, keep_next):
@@ -310,9 +340,11 @@ class Book:
             for p in cell.iter(qn('w:p')):
                 Paragraph(p, row).paragraph_format.keep_with_next = keep_next
 
-    def grid(self, rows, caption=None, widths=None, bands=(), size=11, after=3, prototype=None, links_from=None):
+    def grid(self, rows, caption=None, widths=None, bands=(), size=11, after=3, prototype=None, linked=False, bookmark=None):
         if caption:
-            self.table_caption(caption)
+            title = self.table_caption(caption)
+            if bookmark:
+                self.bookmark(bookmark, title)
         widths = widths or COL_WIDTHS.get(tuple(rows[0])) or [1] * len(rows[0])
         if len(widths) != len(rows[0]):
             raise ValueError(f'Unbalanced widths for {rows[0]}')
@@ -331,7 +363,7 @@ class Book:
             for j, (c, content) in enumerate(zip(cells, row, strict=True)):
                 c.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.TOP
                 p = c.paragraphs[0]
-                self.cell_text(p,content,size=size,bold=i==0 or (i in bands and j==0),after=after,links_from=links_from,
+                self.cell_text(p,content,size=size,bold=i==0 or (i in bands and j==0),after=after,linked=linked,
                                alignment=WD_ALIGN_PARAGRAPH.CENTER if i == 0 or i in bands and j==0 else WD_ALIGN_PARAGRAPH.LEFT)
             # Keep the first three records with the caption. Word measures
             # whether the whole table fits, since row count alone cannot tell.
@@ -356,14 +388,12 @@ class Book:
 
     def references(self, items):
         for text in items:
-            p = self.para()
+            p = self.linked_para(text)
             p.paragraph_format.left_indent = Pt(18)
             p.paragraph_format.first_line_indent = Pt(-18)
-            p.alignment = WD_ALIGN_PARAGRAPH.LEFT
-            _linked_text(p, text)
 
     def use_case_table(self, name, fields):
-        self.table_caption('Use case description for '+name[6:])
+        self.bookmark('UC' + name[3:5], self.table_caption('Use case description for '+name[6:]))
         table = self.new_table(None,outside=12,prototype='uc')
         rows = [
             [('ID and Name', [name])],
@@ -400,7 +430,6 @@ class Book:
             self.paginate_row(row, i < 6)
 
     def image(self, fig, height_limit=None):
-        self.emitted.add(fig.path)
         with Image.open(fig.path) as im:
             w, h = im.size
             # Tall multi-stage interactions need overlapping panels rather than thumbnail text.
@@ -418,17 +447,18 @@ class Book:
                 maxw, maxh = (228.6, 139) if self.wide else (165.1, 196)
                 width = min(maxw, min(maxh, height_limit or maxh)*w/(bottom-top))
                 p = self.para()
+                self.emitted.setdefault(fig.path, p)
                 p.paragraph_format.first_line_indent = Pt(0)
                 p.alignment = WD_ALIGN_PARAGRAPH.CENTER
                 p.paragraph_format.keep_with_next = True
+                p.paragraph_format.space_before = Pt(12)
                 p.paragraph_format.space_after = Pt(0)
                 p.add_run().add_picture(data, width=Mm(width))._inline.docPr.set('descr', fig.alt)
                 suffix = f' (panel {part+1} of {panels})' if panels > 1 else ''
                 caption = self.caption(f'Figure {fig.label}', fig.caption + suffix, False)
-                caption.paragraph_format.first_line_indent = Pt(0)
                 caption.paragraph_format.keep_together = True
                 caption.add_run().add_break()
-                hyperlink(caption, 'View full-size', GITHUB + fig.path.relative_to(ROOT).as_posix())
+                hyperlink(caption, 'View full-size', RAW_GITHUB + fig.path.relative_to(ROOT).as_posix())
 
     def markdown(self, source, lines, table_title='', *, figures=True, tables=True, height_limit=None):
         i = 0

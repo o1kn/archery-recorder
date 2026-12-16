@@ -58,6 +58,39 @@ def relational_schema(book):
         book.para(f'**{name}**(' + ', '.join(cols) + ')')
 
 
+def review_index(book, trace):
+    rows = table_rows(trace.get('Use case ownership').lines)
+    sections = {
+        'BRD': 'Purpose', 'workflow': 'Workflow', 'actors and use cases': 'Actors',
+        'system context': 'Context', 'External and boundary classes': 'Boundaries',
+        'data requirements': 'DataRequirements', 'entity model': 'EntityModel',
+        'Quality requirements': 'Quality', 'integration': 'Integration',
+        'design decisions': 'Decisions', 'evaluation': 'Evaluation', 'RDS build': 'RDSBuild',
+        'Control hierarchy': 'ControlHierarchy', 'components and packages': 'Components',
+        'scoring policies': 'Policies', 'Deployment': 'Deployment', 'database schema': 'Schema',
+        'PIM and PSM': 'ModelGroups',
+    }
+    book.heading('Interaction diagrams, business rules and design decisions by member', 4)
+    checklists = {s.title.split()[0]: s for s in trace.children('Use case ownership')}
+    for row in rows[1:]:
+        name = LINK.fullmatch(row[0])[1]
+        member = name.split()[0]
+        cases = [label for label, _ in LINK.findall(row[1])]
+        scope = [label for label, _ in LINK.findall('\n'.join(checklists[member].lines))]
+        rules, = (label for label in scope if label.startswith('BR-'))
+        decisions, = (label for label in scope if label.startswith('DD-'))
+        diagrams = ', '.join(f'[{uc[:5]}](#Interaction{uc[3:5]})' for uc in cases)
+        book.bookmark(member, book.linked_para(
+            f'**{name}:** {diagrams} · [{rules}](#BusinessRules) · [{decisions}](#Decisions)'))
+        row[0] = f'[{name}](#{member})'
+        row[1] = '<br>'.join(f'[{uc}](#UC{uc[3:5]})' for uc in cases)
+        row[2] = LINK.sub(lambda m: f'[{m[1]}](#{sections[m[1]]})', row[2])
+    book.bookmark('RDSBuild', book.para(
+        '**RDS build:** Run `python tools/build_rds.py` with the course template and Microsoft Word '
+        'to generate the DOCX and PDF from the same sources.'))
+    return rows
+
+
 def build():
     business, srs, analysis, design = (Source(prefix) for prefix in ('01','02','03','04'))
     b = Book()
@@ -65,7 +98,8 @@ def build():
     def sec(source, name, caption='', **kwargs):
         b.markdown(source, source.get(name).lines, caption or name, **kwargs)
     def layout_section(title, level, wide=False):
-        b.layout(wide); h(title, level)
+        b.layout(wide)
+        return h(title, level)
     uc_title = '3.2 Use case specifications'
     uc_sections = srs.children(uc_title)
     specs = [(s.title, use_case(s)) for s in uc_sections]
@@ -113,8 +147,9 @@ def build():
         raise ValueError('Brief item index is out of step with docs/00 Item map')
     b.next_break = True; h('Brief item index',4)
     b.grid([['Brief item','RDS section']]+[[i, brief_sections[i.split()[0]]] for i in items],'Brief item index',widths=(4,4.6))
+    team = review_index(b, trace)
     b.next_break = True
-    h('I. Requirement Specification', 1); h('I.1 Problem description', 2)
+    h('I. Requirement Specification', 1); b.bookmark('Purpose', h('I.1 Problem description', 2))
     purpose = ' '.join(filter(None,business.get('Purpose and background').lines))
     b.para('**Purpose:** '+purpose)
     b.num_list([f'**{i}.** {outcome} ({uc})' for i,outcome,uc in table_rows(business.get('Business requirements').lines)[1:]])
@@ -125,14 +160,14 @@ def build():
     for idx,role in enumerate(ORG,1):
         h(f'I.2.{idx} Features for the {role}',3)
         b.num_list([f'F{name[3:5]}: {name[6:]}: {fields["Description"][0]}' for name,fields in specs if role in fields['Primary actor'][0]], bullets=True)
-    h('I.3 System context',2); sec(srs,'2.1 Product perspective'); sec(analysis,context.title)
+    b.bookmark('Context', h('I.3 System context',2)); sec(srs,'2.1 Product perspective'); sec(analysis,context.title)
     h('External Users',4)
     b.num_list([f'**{actor}:** {work} {restriction}' for actor,work,restriction in table_rows(srs.get('2.2 User classes and permissions').lines)[1:]])
     sec(srs,'Tournament roles and ARS actors')
     h('External Systems',4)
     b.para('ARS has no direct link to other results systems. The Results Manager imports entries and exports rankings (IF-13, IF-14).')
     h('Stakeholders and operating constraints',4); sec(business,'Stakeholders'); sec(srs,'2.3 Operating environment and constraints'); sec(srs,'2.4 Assumptions and limitations')
-    h('I.4 Nonfunction Requirements',2)
+    b.bookmark('Quality', h('I.4 Nonfunction Requirements',2))
     quality = srs.get('3.5 Non-functional requirements')
     quality_names = {'NFR-01':'Correctness','NFR-02':'Submission response time','NFR-03':'Worklist freshness',
                      'NFR-07':'Authorization','NFR-08':'Audit integrity','NFR-09':'Usability',
@@ -145,39 +180,39 @@ def build():
             b.para(f'{ident} {quality_names[ident]}: {criterion}')
             b.num_list([measure],bullets=True)
     h('External interfaces',4); sec(srs,'3.4 External interfaces','External interfaces')
-    h('I.5 Functional requirements',2); h('I.5.1 Use case diagrams',3)
+    h('I.5 Functional requirements',2); b.bookmark('Actors', h('I.5.1 Use case diagrams',3))
     sec(srs,'3.1 Use case diagram and owners','Use cases and responsible members')
-    b.para('Select a member to open their checklist on GitHub. Each use case and shared task links to its source.').paragraph_format.keep_with_next = True
-    b.grid(table_rows(trace.get('Use case ownership').lines), 'Team responsibilities',
-           widths=(2.4, 3.6, 3.4), links_from=trace.path.name)
+    b.para('Select a name for the review list, a use case for its specification or a shared task '
+           'for the relevant section in this document.').paragraph_format.keep_with_next = True
+    b.grid(team, 'Team responsibilities', widths=(2.4, 3.6, 3.4), linked=True)
     h('I.5.2 Use case descriptions',3); sec(srs,uc_title)
     for name,fields in specs:
         b.use_case_table(name,fields)
     br = table_rows(srs.get('3.3 Business rules').lines)
-    b.grid(br,'Business rules',widths=(1,5,2.5))
+    b.grid(br,'Business rules',widths=(1,5,2.5),bookmark='BusinessRules')
     for line in srs.get('3.3 Business rules').lines:
         if line and not line.startswith('|'): b.para(line)
-    h('I.5.3 Activity diagrams',3)
+    b.bookmark('Workflow', h('I.5.3 Activity diagrams',3))
     sec(business,'Business process',height_limit=166)
-    layout_section('I.6 Data Requirements',2,wide=True)
+    b.bookmark('EntityModel', layout_section('I.6 Data Requirements',2,wide=True))
     cut = next(i for i,l in enumerate(entity.lines) if l.startswith('Figure ')) + 1
     b.markdown(analysis, entity.lines[:cut], tables=False)
     b.layout(False)
     b.markdown(analysis, entity.lines[cut:], tables=False)
     b.grid(table_rows(entity.lines),'Entity classes',widths=(2.2,3.0,3.4))
-    h('Data dictionary',4)
+    b.bookmark('DataRequirements', h('Data dictionary',4))
     b.grid(table_rows(srs.get('3.6 Data requirements summary').lines), 'Data requirements by record group', widths=(2.8,5.8))
     dictionary(b,analysis,design)
     b.part = 'II'
     h('II. Analysis models',1); h('II.1 Interaction diagrams',2)
     sec(analysis,'1. Object structuring')
-    h('Control class hierarchy',4); sec(analysis,control.title)
+    b.bookmark('ControlHierarchy', h('Control class hierarchy',4)); sec(analysis,control.title)
     h('Algorithm specifications',4); sec(analysis,'Algorithm specifications','Algorithm formulas')
     sec(analysis,'3. Dynamic model', tables=False)
     for i,uc in enumerate(dynamic):
         figs = figures_in(analysis,uc)
         b.layout(wide_image(figs[0]))
-        h(uc.title,4)
+        b.bookmark('Interaction' + uc.title[3:5], h(uc.title,4))
         for line in uc.lines:
             if line in analysis.figures:
                 fig = analysis.figures[line]
@@ -188,23 +223,28 @@ def build():
     for section in states:
         h(section.title,4)
         b.markdown(analysis,section.lines,section.title+' transitions')
-    b.part = 'III'; h('III. Design specification',1); h('III.1 Integrated Communication Diagrams',2)
+    b.part = 'III'; h('III. Design specification',1)
+    b.bookmark('Integration', h('III.1 Integrated Communication Diagrams',2))
     sec(design,design.sections[0].title)
     sec(design,design_first[0],height_limit=172)
     h('III.2 System High-Level Design',2)
-    h('Design decisions and transformations',4); sec(design,design_first[1], 'Design decisions and transformations')
-    h('Design evaluation and improved architecture',4); b.markdown(design, design.get(design_first[2]).lines)
+    b.bookmark('Decisions', h('Design decisions and transformations',4))
+    sec(design,design_first[1], 'Design decisions and transformations')
+    b.bookmark('Evaluation', h('Design evaluation and improved architecture',4))
+    b.markdown(design, design.get(design_first[2]).lines)
     h('Concurrent tasks',5); b.markdown(design, design.get('Concurrent tasks').lines)
     h('Architecture views',4); sec(design,'4. Architecture views','Architecture viewpoints'); h(logical.title,5); b.markdown(design, logical.lines, figures=False)
     b.para(f'Figures {package.label} and {component.label} show packages and components. Figures {class_f[0].label} to {class_f[-1].label} detail the classes.')
     for name in ('Dynamic view','Deployment view'):
         view_figures = figures_in(design,design.get(name))
-        layout_section(name,5,wide=bool(view_figures) and name=='Dynamic view' and wide_image(view_figures[0]))
+        title = layout_section(name,5,wide=bool(view_figures) and name=='Dynamic view' and wide_image(view_figures[0]))
+        if name == 'Deployment view':
+            b.bookmark('Deployment', title)
         sec(design,name)
-    b.layout(False); h('PIM and PSM grouping',4)
+    b.layout(False); b.bookmark('ModelGroups', h('PIM and PSM grouping',4))
     sec(design,'7. PIM and PSM grouping','PIM and PSM grouping')
     b.layout(False, fresh=True)
-    h('III.3 Component and Package Diagram',2)
+    b.bookmark('Components', h('III.3 Component and Package Diagram',2))
     b.para('The presentation package uses the service contracts. Only the application server accesses the database.')
     b.image(package)
     b.image(component)
@@ -215,7 +255,10 @@ def build():
     b.layout(False); h('Detailed class specifications',4)
     sec(design,'5. Detailed class specifications','Class specification index')
     for s in design.children('5. Detailed class specifications'):
-        h(s.title,min(5,s.level+1)); b.markdown(design,s.lines,s.title)
+        title = h(s.title,min(5,s.level+1))
+        if s.title == 'Validators and calculation policies':
+            b.bookmark('Policies', title)
+        b.markdown(design,s.lines,s.title)
     h('III.5 Database Design',2)
     db_section = design.get('6. Database design')
     lines = db_section.lines
@@ -249,6 +292,12 @@ def build():
         for fig in source.figures.values():
             if not fig.label or fig.path not in b.emitted:
                 raise ValueError(f'Unmapped figure: {fig.path}')
+    for figure, target in [('external-boundary-classes', 'Boundaries'), ('database-schema', 'Schema')]:
+        p, = (p for path, p in b.emitted.items() if path.stem == figure)
+        b.bookmark(target, p)
+    missing = set(b.doc.element.xpath('//w:hyperlink/@w:anchor')) - b.bookmarks
+    if missing:
+        raise ValueError(f'Missing RDS bookmarks: {sorted(missing)}')
     OUTPUT.parent.mkdir(parents=True,exist_ok=True)
     b.doc.save(OUTPUT)
     return OUTPUT
