@@ -12,6 +12,13 @@ if __import__('os').environ.get('ARS_PRIVATE'):
     from members_local import IDS as _IDS
 MEMBERS = tuple((_IDS.get(n, ''), n) for n in _NAMES)
 DATE = '03/12/2026'
+VERSIONS = {
+    '04/12/2026': '1.0',
+    '07/12/2026': '1.1',
+    '08/12/2026': '1.2',
+    '09/12/2026': '1.3',
+    '16/12/2026': '1.4',
+}
 _OWNER, _M1, _M5 = _NAMES[0], _NAMES[4], _NAMES[3]
 CHANGES = (
     ('04/12/2026', 'A', _OWNER, '1–2. Wrote the BRD and drew the activity diagram for the tournament workflow.'),
@@ -31,6 +38,7 @@ CHANGES = (
     ('16/12/2026', 'M', _M1, '9, 12. Updated class operations and the event lock to prevent scorecard creation during team substitutions.'),
     ('16/12/2026', 'M', _OWNER, '4, 7, 9. Aligned UC-07–10 with the design for match results, corrections and publication. Integrated the UC-01–03 revisions.'),
 )
+VERSION = VERSIONS[CHANGES[-1][0]]
 
 # A class-specific definition takes precedence over a shared term.
 DESCRIPTIONS = {

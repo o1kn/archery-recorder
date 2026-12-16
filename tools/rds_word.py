@@ -11,15 +11,18 @@ from docx.enum.section import WD_ORIENT, WD_SECTION
 from docx.enum.table import WD_TABLE_ALIGNMENT, WD_CELL_VERTICAL_ALIGNMENT, WD_ROW_HEIGHT_RULE
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml import OxmlElement
+from docx.opc.constants import RELATIONSHIP_TYPE as RT
 from docx.oxml.ns import qn
 from docx.shared import Mm, Pt, RGBColor
 from docx.text.paragraph import Paragraph
 from PIL import Image
 
-from rds_data import TITLE, SYSTEM, TOPIC, MEMBERS, DATE, CHANGES
-from rds_markdown import ROOT, LINK, FIG, HEADING, UC_FIELDS, table_rows
+from rds_data import TITLE, SYSTEM, TOPIC, MEMBERS, DATE, CHANGES, VERSION, VERSIONS
+from rds_markdown import ROOT, DOCS, LINK, FIG, HEADING, UC_FIELDS, table_rows
 
 TEMPLATE = ROOT / 'rds' / 'template-from-sample.docx'
+GITHUB = 'https://github.com/o1kn/archery-recorder/blob/main/'
+PUNCTUATION = str.maketrans({'–': '-', '—': '-', '’': "'", '‘': "'", '“': '"', '”': '"', '…': '...'})
 
 
 def xml(tag, **attrs):
@@ -29,8 +32,18 @@ def xml(tag, **attrs):
     return el
 
 
+def hyperlink(p, label, url):
+    link = xml('hyperlink')
+    link.set(qn('r:id'), p.part.relate_to(url, RT.HYPERLINK, is_external=True))
+    run = p.add_run(label.translate(PUNCTUATION))
+    run.font.color.rgb = RGBColor.from_string('14558A')
+    run.underline = True
+    link.append(run._r)
+    p._p.append(link)
+
+
 def inline(p, text, bold=False):
-    text = LINK.sub(r'\1', text)
+    text = LINK.sub(r'\1', text).translate(PUNCTUATION)
     for token in re.split(r'(`[^`]+`|\*\*.+?\*\*|(?<!\w)\*(?!\s|\])[^*]+?\*(?!\w)|<br\s*/?>)', text):
         if not token:
             continue
@@ -91,7 +104,8 @@ class Book:
         self.doc.settings.odd_and_even_pages_header_footer = False
         self.set_footer()
         props = self.doc.core_properties
-        props.title, props.subject, props.author = TITLE + ' — ' + SYSTEM, 'SWD392', 'Group 4'
+        props.title, props.subject, props.author = TITLE + ': ' + SYSTEM, 'SWD392', 'Group 4'
+        props.version = VERSION
 
     @staticmethod
     def replace_text(paragraph,text):
@@ -154,7 +168,8 @@ class Book:
         p = deepcopy(self.footer_prototype)
         existing.getparent().replace(existing,p)
         for t in p.iter(qn('w:t')):
-            if t.text: t.text=t.text.replace('FOS','ARS')
+            if t.text and 'FOS' in t.text:
+                t.text = f'ARS-RDS_v{VERSION} '
         # Preserve the converted document's rule, typography and live PAGE field.
         # Its rule was imported at absolute page coordinates: reposition/extend
         # that same drawing on the wider (and shorter) landscape sheets.
@@ -225,9 +240,10 @@ class Book:
         p = self.para(style='Caption')
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
         p.paragraph_format.first_line_indent = Pt(36)
-        p.add_run(label + ' ' + LINK.sub(r'\1',text))
+        p.add_run(label + ' ' + LINK.sub(r'\1',text).translate(PUNCTUATION))
         p.paragraph_format.keep_with_next = above
         p.paragraph_format.space_before, p.paragraph_format.space_after = Pt(5), Pt(5)
+        return p
 
     def new_table(self, widths, outside=4, prototype=None):
         if prototype:
@@ -323,6 +339,22 @@ class Book:
             p.paragraph_format.left_indent, p.paragraph_format.first_line_indent = Pt(36), Pt(-18)
             p.paragraph_format.tab_stops.add_tab_stop(Pt(36))
 
+    def references(self, items):
+        for text in items:
+            p = self.para()
+            p.paragraph_format.left_indent = Pt(18)
+            p.paragraph_format.first_line_indent = Pt(-18)
+            p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+            pos = 0
+            for match in LINK.finditer(text):
+                inline(p, text[pos:match.start()])
+                label, url = match.groups()
+                if not url.startswith('https://'):
+                    url = GITHUB + (DOCS / url).relative_to(ROOT).as_posix()
+                hyperlink(p, label, url)
+                pos = match.end()
+            inline(p, text[pos:])
+
     def use_case_table(self, name, fields):
         self.table_caption('Use case description for '+name[6:])
         table = self.new_table(None,outside=12,prototype='uc')
@@ -385,7 +417,11 @@ class Book:
                 p.paragraph_format.space_after = Pt(0)
                 p.add_run().add_picture(data, width=Mm(width))._inline.docPr.set('descr', fig.alt)
                 suffix = f' (panel {part+1} of {panels})' if panels > 1 else ''
-                self.caption(f'Figure {fig.label}', fig.caption + suffix, False)
+                caption = self.caption(f'Figure {fig.label}', fig.caption + suffix, False)
+                caption.paragraph_format.first_line_indent = Pt(0)
+                caption.paragraph_format.keep_together = True
+                caption.add_run().add_break()
+                hyperlink(caption, 'View full-size diagram on GitHub', GITHUB + fig.path.relative_to(ROOT).as_posix())
 
     def markdown(self, source, lines, table_title='', *, figures=True, tables=True, height_limit=None):
         i = 0
@@ -420,7 +456,8 @@ class Book:
     def cover(self):
         f = self.front
         self.replace_text(f['system'],SYSTEM)
-        self.replace_text(f['place'],'– Hanoi, December 2026 –')
+        self.replace_text(f['version'], 'Version: ' + VERSION)
+        self.replace_text(f['place'], 'Hanoi, December 2026')
         # Word's conversion retained the actual cover paragraphs and blank
         # spacers above the title. Centre them on the original visual axis.
         for name in ('logo','title','system','subject','version','place'):
@@ -476,9 +513,9 @@ class Book:
                     if top is None: top=xml('top',type='dxa');mar.append(top)
                     top.set(qn('w:w'),'64')
         for row,change in zip(table.rows[1:],CHANGES):
-            for c,text in zip(row.cells,('V1.0',*change),strict=True):
+            for c,text in zip(row.cells,('V' + VERSIONS[change[0]],*change),strict=True):
                 p = c.paragraphs[0]
-                self.replace_text(p,text)
+                self.replace_text(p,text.translate(PUNCTUATION))
                 pf = p.paragraph_format
                 pf.left_indent = pf.right_indent = pf.first_line_indent = Pt(0)
                 pf.line_spacing, pf.space_after = 1,Pt(4)

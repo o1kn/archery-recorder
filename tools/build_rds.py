@@ -9,7 +9,7 @@ from pathlib import Path
 from build_design import SCHEMA_TABLES
 from domain_model import ENTITIES
 from rds_data import DESCRIPTIONS, ENTITY_NOTES
-from rds_markdown import ROOT, FIG, Source, table_rows, use_case, figures_in, wide_image, assign_labels
+from rds_markdown import ROOT, FIG, LINK, Source, table_rows, use_case, figures_in, wide_image, assign_labels
 from rds_word import Book, export_word
 OUTPUT = ROOT / 'rds' / ('private' if __import__('os').environ.get('ARS_PRIVATE') else '') / 'G4-Archery-Recorder-RDS.docx'
 ORG = ('Results Manager', 'Scorer', 'Judge', 'Viewer')
@@ -225,11 +225,21 @@ def build():
     b.grid(table_rows(db_section.lines),'Keys and integrity boundaries',widths=(2.2,6.4))
     relational_schema(b)
     h('III.6 References',2)
-    refs=[]
+    refs = {}
     for source in (business,srs,analysis,design):
         for line in source.get('References').lines:
-            if (('http' in line or 'project-brief' in line or line.startswith(('- Hassan','- ISO/'))) and line not in refs): refs.append(line)
-    b.markdown(business,refs)
+            if line.startswith('- '):
+                targets = tuple(m[2] for m in LINK.finditer(line))
+                if not targets:
+                    raise ValueError(f'Missing reference URL: {line}')
+                if all(url.endswith('.md') for url in targets):
+                    for label, url in LINK.findall(line):
+                        refs.setdefault((url,), f'[{label}]({url}).')
+                else:
+                    citation = line[2:].rstrip('.') + '.'
+                    if len(citation) > len(refs.get(targets, '')):
+                        refs[targets] = citation
+    b.references(refs.values())
     for source in (business,srs,analysis,design):
         for fig in source.figures.values():
             if not fig.label or fig.path not in b.emitted:
