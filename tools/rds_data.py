@@ -2,8 +2,8 @@
 
 TITLE = 'Requirement & Design Specification'
 SYSTEM = 'Archery Recorder System (ARS)'
-TOPIC = ('Thiết kế kiến trúc và chi tiết cho sản phẩm hệ thống ghi nhận kết quả của các kỳ thi đấu '
-         'bắn cung tại các giải thi đấu olympic khu vực với số vận động viên tham gia là khoảng 100 người.')
+TOPIC = ('Architectural and detailed design for a competition result recording system for archery '
+         'events at regional Olympic tournaments with approximately 100 participating athletes.')
 # Student IDs stay out of the public repo: set ARS_PRIVATE=1 with a gitignored tools/members_local.py
 # (IDS = {'name': 'HE......'}) to build the submission copy.
 _NAMES = ('Đỗ Trí Quân', 'Lý Văn Hiến', 'Nguyễn Đình Phong', 'Nông Tuấn Anh', 'Đỗ Khắc Trung')
