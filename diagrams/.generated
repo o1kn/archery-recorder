@@ -20,6 +20,8 @@ analysis/communication/UC-09-publish-official-results.drawio
 analysis/communication/UC-09-publish-official-results.png
 analysis/communication/UC-10-look-up-published-results.drawio
 analysis/communication/UC-10-look-up-published-results.png
+analysis/communication/UC-11-view-live-scores.drawio
+analysis/communication/UC-11-view-live-scores.png
 analysis/context.drawio
 analysis/context.png
 analysis/control-classes.drawio
@@ -54,6 +56,8 @@ analysis/sequence/UC-09-publish-official-results.drawio
 analysis/sequence/UC-09-publish-official-results.png
 analysis/sequence/UC-10-look-up-published-results.drawio
 analysis/sequence/UC-10-look-up-published-results.png
+analysis/sequence/UC-11-view-live-scores.drawio
+analysis/sequence/UC-11-view-live-scores.png
 analysis/state/match.drawio
 analysis/state/match.png
 analysis/state/ranking.drawio
@@ -81,6 +85,7 @@ design/integrated-communication-p2.png
 design/integrated-communication-p3.png
 design/integrated-communication-p4.png
 design/integrated-communication-p5.png
+design/integrated-communication-p6.png
 design/integrated-communication.drawio
 design/packages.drawio
 design/packages.png

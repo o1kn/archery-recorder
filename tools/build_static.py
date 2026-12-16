@@ -13,12 +13,13 @@ def link(p, kind, src, dst, src_mult, dst_mult, name='', src_role='', dst_role='
 
 
 def system_context():
-    p = Page('Software system context diagram', 1000, 560)
-    klass(p, 'sys', 'software system', 'ArcheryRecorder', [], 600, 250, w=300)
+    p = Page('Software system context diagram', 1000, 760)
+    klass(p, 'sys', 'software system', 'ArcheryRecorder', [], 600, 330, w=300)
     users = [
         ('ResultsManager', 60, 'Configures events; uploads entries; publishes and downloads results'),
         ('Scorer', 250, 'Enters assigned scorecards'),
         ('Judge', 440, 'Verifies cards; finalizes qualification rankings and matches; approves corrections'),
+        ('Viewer', 630, 'Follows live scores, also on a venue screen; views published results'),
     ]
     for name, y, verb in users:
         klass(p, name, 'external user', name, [], 40, y, w=230)

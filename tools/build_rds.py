@@ -13,7 +13,7 @@ from rds_data import TITLE, SYSTEM, DESCRIPTIONS, ENTITY_NOTES
 from rds_markdown import ROOT, DOCS, LINK, FIG, Source, table_rows, use_case, figures_in, wide_image, assign_labels
 from rds_word import Book, export_word
 OUTPUT = ROOT / 'rds' / ('private' if __import__('os').environ.get('ARS_PRIVATE') else '') / 'G4-Archery-Recorder-RDS.docx'
-ORG = ('Results Manager', 'Scorer', 'Judge')
+ORG = ('Results Manager', 'Scorer', 'Judge', 'Viewer')
 
 
 def dictionary(book, analysis, design):
@@ -124,7 +124,7 @@ def build():
     quality = srs.get('3.5 Non-functional requirements')
     quality_names = {'NFR-01':'Correctness','NFR-02':'Submission response time','NFR-03':'Worklist freshness',
                      'NFR-07':'Authorization','NFR-08':'Audit integrity','NFR-09':'Usability',
-                     'NFR-11':'Export privacy','NFR-12':'Time integrity'}
+                     'NFR-11':'Export privacy','NFR-12':'Time integrity','NFR-13':'Live scoreboard latency'}
     for line in quality.lines:
         if line and not line.startswith('|'):
             b.para(line)

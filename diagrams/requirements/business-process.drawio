@@ -1,12 +1,12 @@
 <?xml version='1.0' encoding='utf-8'?>
 <mxfile host="app.diagrams.net" agent="Archery Recorder" compressed="false">
   <diagram id="page-1" name="01 · Competition day">
-    <mxGraphModel grid="0" gridSize="10" guides="1" connect="1" page="1" pageScale="1" pageWidth="1240" pageHeight="1925" background="#ffffff" shadow="0">
+    <mxGraphModel grid="0" gridSize="10" guides="1" connect="1" page="1" pageScale="1" pageWidth="1480" pageHeight="1925" background="#ffffff" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
         <mxCell id="v1" value="&lt;b&gt;01 · Competition day&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:13px&quot;&gt;From Qualification Round entry to a Match Play Round winner. Repeat card entry and verification for each contested match.&lt;/font&gt;" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=text;strokeColor=none;fillColor=none;align=left;spacing=0;fontSize=16;fontStyle=1;text;align=left;html=1;fontSize=22;fontFamily=Segoe UI;" parent="1" vertex="1">
-          <mxGeometry x="20" y="8" width="1200" height="62" as="geometry" />
+          <mxGeometry x="20" y="8" width="1440" height="62" as="geometry" />
         </mxCell>
         <mxCell id="v2" value="A1 · Results Manager" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=swimlane;horizontal=1;startSize=36;collapsible=0;swimlaneFillColor=#ffffff;swimlane;horizontal=1;startSize=36;collapsible=0;fontStyle=1;fontSize=15;fillColor=#dcebe5;swimlaneFillColor=#ffffff;strokeColor=#9eb4ab;fontFamily=Segoe UI;" parent="1" vertex="1">
           <mxGeometry x="20" y="78" width="240" height="1827" as="geometry" />
@@ -23,124 +23,139 @@
         <mxCell id="v6" value="System" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=swimlane;horizontal=1;startSize=36;collapsible=0;swimlaneFillColor=#ffffff;swimlane;horizontal=1;startSize=36;collapsible=0;fontStyle=1;fontSize=15;fillColor=#dcebe5;swimlaneFillColor=#ffffff;strokeColor=#9eb4ab;fontFamily=Segoe UI;" parent="1" vertex="1">
           <mxGeometry x="980" y="78" width="240" height="1827" as="geometry" />
         </mxCell>
-        <mxCell id="start" value="" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=ellipse;perimeter=ellipsePerimeter;aspect=fixed;fillColor=#253d38;ellipse;fillColor=#253d38;html=1;whiteSpace=wrap;fontSize=13;spacing=2;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v2" vertex="1">
+        <mxCell id="v7" value="A4 · Viewer" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=swimlane;horizontal=1;startSize=36;collapsible=0;swimlaneFillColor=#ffffff;swimlane;horizontal=1;startSize=36;collapsible=0;fontStyle=1;fontSize=15;fillColor=#dcebe5;swimlaneFillColor=#ffffff;strokeColor=#9eb4ab;fontFamily=Segoe UI;" parent="1" vertex="1">
+          <mxGeometry x="1220" y="78" width="240" height="1827" as="geometry" />
+        </mxCell>
+        <mxCell id="start" value="" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=ellipse;perimeter=ellipsePerimeter;aspect=fixed;fillColor=#253d38;html=1;whiteSpace=wrap;fontSize=13;spacing=2;ellipse;fillColor=#253d38;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v2" vertex="1">
           <mxGeometry x="111.0" y="67.0" width="18" height="18" as="geometry" />
         </mxCell>
-        <mxCell id="config" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-01&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Configure event and rounds" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;rounded=1;arcSize=32;fillColor=#f1f7f4;html=1;whiteSpace=wrap;fontSize=13;spacing=2;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v2" vertex="1">
+        <mxCell id="config" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-01&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Configure event and rounds" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;html=1;whiteSpace=wrap;fontSize=13;spacing=2;rounded=1;arcSize=32;fillColor=#f1f7f4;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v2" vertex="1">
           <mxGeometry x="30.0" y="119.4" width="180" height="54" as="geometry" />
         </mxCell>
-        <mxCell id="entries" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-02&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Register athletes and team members" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;rounded=1;arcSize=32;fillColor=#f1f7f4;html=1;whiteSpace=wrap;fontSize=13;spacing=2;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v2" vertex="1">
+        <mxCell id="entries" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-02&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Register athletes and team members" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;html=1;whiteSpace=wrap;fontSize=13;spacing=2;rounded=1;arcSize=32;fillColor=#f1f7f4;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v2" vertex="1">
           <mxGeometry x="30.0" y="198.6" width="180" height="54" as="geometry" />
         </mxCell>
-        <mxCell id="prep" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-03&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Assign target butt, position and scorer" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;rounded=1;arcSize=32;fillColor=#f1f7f4;html=1;whiteSpace=wrap;fontSize=13;spacing=2;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v2" vertex="1">
+        <mxCell id="prep" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-03&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Assign target butt, position and scorer" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;html=1;whiteSpace=wrap;fontSize=13;spacing=2;rounded=1;arcSize=32;fillColor=#f1f7f4;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v2" vertex="1">
           <mxGeometry x="30.0" y="277.8" width="180" height="54" as="geometry" />
         </mxCell>
-        <mxCell id="blank" value="Scorecard&lt;br&gt;[numbered]" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=0;rounded=0;fillColor=#fff4d9;html=1;whiteSpace=wrap;fontSize=13;spacing=2;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v6" vertex="1">
+        <mxCell id="blank" value="Scorecard&lt;br&gt;[numbered]" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=0;html=1;whiteSpace=wrap;fontSize=13;spacing=2;rounded=0;fillColor=#fff4d9;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v6" vertex="1">
           <mxGeometry x="35.0" y="281.8" width="170" height="46" as="geometry" />
         </mxCell>
-        <mxCell id="shoot" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;Field&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Shoot Qualification Round ends" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;rounded=1;arcSize=32;fillColor=#f1f7f4;html=1;whiteSpace=wrap;fontSize=13;spacing=2;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v3" vertex="1">
+        <mxCell id="shoot" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;Field&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Shoot Qualification Round ends" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;html=1;whiteSpace=wrap;fontSize=13;spacing=2;rounded=1;arcSize=32;fillColor=#f1f7f4;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v3" vertex="1">
           <mxGeometry x="30.0" y="357.0" width="180" height="54" as="geometry" />
         </mxCell>
-        <mxCell id="paper" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;Field&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Sign paper scorecard with scorer" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;rounded=1;arcSize=32;fillColor=#f1f7f4;html=1;whiteSpace=wrap;fontSize=13;spacing=2;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v3" vertex="1">
+        <mxCell id="paper" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;Field&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Sign paper scorecard with scorer" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;html=1;whiteSpace=wrap;fontSize=13;spacing=2;rounded=1;arcSize=32;fillColor=#f1f7f4;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v3" vertex="1">
           <mxGeometry x="30.0" y="436.20000000000005" width="180" height="54" as="geometry" />
         </mxCell>
-        <mxCell id="merge" value="" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=rhombus;perimeter=rhombusPerimeter;rhombus;fillColor=#fff4d9;html=1;whiteSpace=wrap;fontSize=13;spacing=2;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v4" vertex="1">
+        <mxCell id="merge" value="" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=rhombus;perimeter=rhombusPerimeter;html=1;whiteSpace=wrap;fontSize=13;spacing=2;rhombus;fillColor=#fff4d9;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v4" vertex="1">
           <mxGeometry x="104.0" y="447.20000000000005" width="32" height="32" as="geometry" />
         </mxCell>
-        <mxCell id="enter" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-04&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Enter arrows, written figures and signatures" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;rounded=1;arcSize=32;fillColor=#f1f7f4;html=1;whiteSpace=wrap;fontSize=13;spacing=2;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v4" vertex="1">
+        <mxCell id="enter" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-04&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Enter arrows, written figures and signatures" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;html=1;whiteSpace=wrap;fontSize=13;spacing=2;rounded=1;arcSize=32;fillColor=#f1f7f4;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v4" vertex="1">
           <mxGeometry x="30.0" y="515.4" width="180" height="54" as="geometry" />
         </mxCell>
-        <mxCell id="review" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-05&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Reconcile the two scorecards" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;rounded=1;arcSize=32;fillColor=#f1f7f4;html=1;whiteSpace=wrap;fontSize=13;spacing=2;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v5" vertex="1">
+        <mxCell id="changed" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-11&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Card change committed" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=mxgraph.sysml.accEvent;html=1;whiteSpace=wrap;fontSize=13;spacing=2;shape=mxgraph.sysml.accEvent;fillColor=#f1f7f4;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v6" vertex="1">
+          <mxGeometry x="30.0" y="401.0" width="180" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="live" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-11&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Push changed rows to live boards" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;html=1;whiteSpace=wrap;fontSize=13;spacing=2;rounded=1;arcSize=32;fillColor=#f1f7f4;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v6" vertex="1">
+          <mxGeometry x="30.0" y="489.0" width="180" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="watch" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-11&lt;/b&gt;&lt;/font&gt;&lt;br&gt;View rows labelled Unofficial" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;html=1;whiteSpace=wrap;fontSize=13;spacing=2;rounded=1;arcSize=32;fillColor=#f1f7f4;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v7" vertex="1">
+          <mxGeometry x="30.0" y="489.0" width="180" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="liveend" value="×" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=ellipse;perimeter=ellipsePerimeter;aspect=fixed;fillColor=#ffffff;fontSize=19;html=1;whiteSpace=wrap;fontSize=13;spacing=2;ellipse;fillColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v7" vertex="1">
+          <mxGeometry x="108.0" y="574.4" width="24" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="review" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-05&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Reconcile the two scorecards" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;html=1;whiteSpace=wrap;fontSize=13;spacing=2;rounded=1;arcSize=32;fillColor=#f1f7f4;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v5" vertex="1">
           <mxGeometry x="30.0" y="515.4" width="180" height="54" as="geometry" />
         </mxCell>
-        <mxCell id="ok" value="" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=rhombus;perimeter=rhombusPerimeter;rhombus;fillColor=#fff4d9;html=1;whiteSpace=wrap;fontSize=13;spacing=2;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v5" vertex="1">
+        <mxCell id="ok" value="" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=rhombus;perimeter=rhombusPerimeter;html=1;whiteSpace=wrap;fontSize=13;spacing=2;rhombus;fillColor=#fff4d9;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v5" vertex="1">
           <mxGeometry x="160.0" y="605.6" width="32" height="32" as="geometry" />
         </mxCell>
-        <mxCell id="reason" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-05&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Return with reason" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;rounded=1;arcSize=32;fillColor=#f1f7f4;html=1;whiteSpace=wrap;fontSize=13;spacing=2;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v5" vertex="1">
+        <mxCell id="reason" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-05&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Return with reason" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;html=1;whiteSpace=wrap;fontSize=13;spacing=2;rounded=1;arcSize=32;fillColor=#f1f7f4;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v5" vertex="1">
           <mxGeometry x="9.0" y="594.6" width="110" height="54" as="geometry" />
         </mxCell>
-        <mxCell id="verify" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-05&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Verify card" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;rounded=1;arcSize=32;fillColor=#f1f7f4;html=1;whiteSpace=wrap;fontSize=13;spacing=2;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v5" vertex="1">
+        <mxCell id="verify" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-05&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Verify card" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;html=1;whiteSpace=wrap;fontSize=13;spacing=2;rounded=1;arcSize=32;fillColor=#f1f7f4;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v5" vertex="1">
           <mxGeometry x="30.0" y="673.8" width="180" height="54" as="geometry" />
         </mxCell>
-        <mxCell id="rank" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-06&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Compute Provisional ranking and seeds" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;rounded=1;arcSize=32;fillColor=#f1f7f4;html=1;whiteSpace=wrap;fontSize=13;spacing=2;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v6" vertex="1">
+        <mxCell id="rank" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-06&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Compute Provisional ranking and seeds" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;html=1;whiteSpace=wrap;fontSize=13;spacing=2;rounded=1;arcSize=32;fillColor=#f1f7f4;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v6" vertex="1">
           <mxGeometry x="30.0" y="673.8" width="180" height="54" as="geometry" />
         </mxCell>
-        <mxCell id="finalq" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-06&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Review and finalize qualification ranking" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;rounded=1;arcSize=32;fillColor=#f1f7f4;html=1;whiteSpace=wrap;fontSize=13;spacing=2;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v5" vertex="1">
+        <mxCell id="finalq" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-06&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Review and finalize qualification ranking" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;html=1;whiteSpace=wrap;fontSize=13;spacing=2;rounded=1;arcSize=32;fillColor=#f1f7f4;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v5" vertex="1">
           <mxGeometry x="30.0" y="761.8" width="180" height="54" as="geometry" />
         </mxCell>
-        <mxCell id="ties" value="" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=rhombus;perimeter=rhombusPerimeter;rhombus;fillColor=#fff4d9;html=1;whiteSpace=wrap;fontSize=13;spacing=2;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v5" vertex="1">
+        <mxCell id="ties" value="" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=rhombus;perimeter=rhombusPerimeter;html=1;whiteSpace=wrap;fontSize=13;spacing=2;rhombus;fillColor=#fff4d9;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v5" vertex="1">
           <mxGeometry x="104.0" y="852.0" width="32" height="32" as="geometry" />
         </mxCell>
-        <mxCell id="off" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;Field&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Shoot cutoff tie-break ends" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;rounded=1;arcSize=32;fillColor=#f1f7f4;html=1;whiteSpace=wrap;fontSize=13;spacing=2;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v3" vertex="1">
+        <mxCell id="off" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;Field&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Shoot cutoff tie-break ends" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;html=1;whiteSpace=wrap;fontSize=13;spacing=2;rounded=1;arcSize=32;fillColor=#f1f7f4;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v3" vertex="1">
           <mxGeometry x="30.0" y="841.0" width="180" height="54" as="geometry" />
         </mxCell>
-        <mxCell id="record" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-06&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Record shoot-off ends; keep qualification scores" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;rounded=1;arcSize=32;fillColor=#f1f7f4;html=1;whiteSpace=wrap;fontSize=13;spacing=2;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v5" vertex="1">
+        <mxCell id="record" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-06&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Record shoot-off ends; keep qualification scores" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;html=1;whiteSpace=wrap;fontSize=13;spacing=2;rounded=1;arcSize=32;fillColor=#f1f7f4;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v5" vertex="1">
           <mxGeometry x="30.0" y="929.0" width="180" height="54" as="geometry" />
         </mxCell>
-        <mxCell id="bracket" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-03&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Record supplied match pairing" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;rounded=1;arcSize=32;fillColor=#f1f7f4;html=1;whiteSpace=wrap;fontSize=13;spacing=2;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v2" vertex="1">
+        <mxCell id="bracket" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-03&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Record supplied match pairing" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;html=1;whiteSpace=wrap;fontSize=13;spacing=2;rounded=1;arcSize=32;fillColor=#f1f7f4;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v2" vertex="1">
           <mxGeometry x="30.0" y="929.0" width="180" height="54" as="geometry" />
         </mxCell>
-        <mxCell id="bye" value="" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=rhombus;perimeter=rhombusPerimeter;rhombus;fillColor=#fff4d9;html=1;whiteSpace=wrap;fontSize=13;spacing=2;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v2" vertex="1">
+        <mxCell id="bye" value="" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=rhombus;perimeter=rhombusPerimeter;html=1;whiteSpace=wrap;fontSize=13;spacing=2;rhombus;fillColor=#fff4d9;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v2" vertex="1">
           <mxGeometry x="104.0" y="1019.2" width="32" height="32" as="geometry" />
         </mxCell>
-        <mxCell id="advance" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-03&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Record bye and advance sole entry" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;rounded=1;arcSize=32;fillColor=#f1f7f4;html=1;whiteSpace=wrap;fontSize=13;spacing=2;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v6" vertex="1">
+        <mxCell id="advance" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-03&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Record bye and advance sole entry" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;html=1;whiteSpace=wrap;fontSize=13;spacing=2;rounded=1;arcSize=32;fillColor=#f1f7f4;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v6" vertex="1">
           <mxGeometry x="30.0" y="1008.2" width="180" height="54" as="geometry" />
         </mxCell>
-        <mxCell id="byeend" value="" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=endState;aspect=fixed;fillColor=#253d38;shape=endState;fillColor=#253d38;html=1;whiteSpace=wrap;fontSize=13;spacing=2;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v6" vertex="1">
+        <mxCell id="byeend" value="" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=endState;aspect=fixed;fillColor=#253d38;html=1;whiteSpace=wrap;fontSize=13;spacing=2;shape=endState;fillColor=#253d38;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v6" vertex="1">
           <mxGeometry x="108.0" y="1093.6" width="24" height="24" as="geometry" />
         </mxCell>
-        <mxCell id="notice" value="" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=rhombus;perimeter=rhombusPerimeter;rhombus;fillColor=#fff4d9;html=1;whiteSpace=wrap;fontSize=13;spacing=2;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v2" vertex="1">
+        <mxCell id="notice" value="" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=rhombus;perimeter=rhombusPerimeter;html=1;whiteSpace=wrap;fontSize=13;spacing=2;rhombus;fillColor=#fff4d9;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v2" vertex="1">
           <mxGeometry x="104.0" y="1107.2" width="32" height="32" as="geometry" />
         </mxCell>
-        <mxCell id="replace" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-02 · Substitution&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Check eligibility and written notice; replace member" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;rounded=1;arcSize=32;fillColor=#f1f7f4;html=1;whiteSpace=wrap;fontSize=13;spacing=2;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v2" vertex="1">
+        <mxCell id="replace" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-02 · Substitution&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Check eligibility and written notice; replace member" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;html=1;whiteSpace=wrap;fontSize=13;spacing=2;rounded=1;arcSize=32;fillColor=#f1f7f4;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v2" vertex="1">
           <mxGeometry x="30.0" y="1175.4" width="180" height="54" as="geometry" />
         </mxCell>
-        <mxCell id="pair" value="" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=rhombus;perimeter=rhombusPerimeter;rhombus;fillColor=#fff4d9;html=1;whiteSpace=wrap;fontSize=13;spacing=2;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v2" vertex="1">
+        <mxCell id="pair" value="" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=rhombus;perimeter=rhombusPerimeter;html=1;whiteSpace=wrap;fontSize=13;spacing=2;rhombus;fillColor=#fff4d9;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v2" vertex="1">
           <mxGeometry x="104.0" y="1265.6" width="32" height="32" as="geometry" />
         </mxCell>
-        <mxCell id="bcards" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-03&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Prepare both match scorecards" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;rounded=1;arcSize=32;fillColor=#f1f7f4;html=1;whiteSpace=wrap;fontSize=13;spacing=2;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v2" vertex="1">
+        <mxCell id="bcards" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-03&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Prepare both match scorecards" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;html=1;whiteSpace=wrap;fontSize=13;spacing=2;rounded=1;arcSize=32;fillColor=#f1f7f4;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v2" vertex="1">
           <mxGeometry x="30.0" y="1333.8" width="180" height="54" as="geometry" />
         </mxCell>
-        <mxCell id="play" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;Field&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Shoot contested match" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;rounded=1;arcSize=32;fillColor=#f1f7f4;html=1;whiteSpace=wrap;fontSize=13;spacing=2;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v3" vertex="1">
+        <mxCell id="play" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;Field&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Shoot contested match" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;html=1;whiteSpace=wrap;fontSize=13;spacing=2;rounded=1;arcSize=32;fillColor=#f1f7f4;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v3" vertex="1">
           <mxGeometry x="30.0" y="1333.8" width="180" height="54" as="geometry" />
         </mxCell>
-        <mxCell id="cards" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-04&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Submit each match scorecard" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;rounded=1;arcSize=32;fillColor=#f1f7f4;html=1;whiteSpace=wrap;fontSize=13;spacing=2;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v4" vertex="1">
+        <mxCell id="cards" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-04&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Submit each match scorecard" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;html=1;whiteSpace=wrap;fontSize=13;spacing=2;rounded=1;arcSize=32;fillColor=#f1f7f4;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v4" vertex="1">
           <mxGeometry x="30.0" y="1333.8" width="180" height="54" as="geometry" />
         </mxCell>
-        <mxCell id="vcards" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-05&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Verify both scorecards" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;rounded=1;arcSize=32;fillColor=#f1f7f4;html=1;whiteSpace=wrap;fontSize=13;spacing=2;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v5" vertex="1">
+        <mxCell id="vcards" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-05&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Verify both scorecards" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;html=1;whiteSpace=wrap;fontSize=13;spacing=2;rounded=1;arcSize=32;fillColor=#f1f7f4;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v5" vertex="1">
           <mxGeometry x="30.0" y="1333.8" width="180" height="54" as="geometry" />
         </mxCell>
-        <mxCell id="score" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-07&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Compare set points or cumulative scores" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;rounded=1;arcSize=32;fillColor=#f1f7f4;html=1;whiteSpace=wrap;fontSize=13;spacing=2;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v6" vertex="1">
+        <mxCell id="score" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-07&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Compare set points or cumulative scores" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;html=1;whiteSpace=wrap;fontSize=13;spacing=2;rounded=1;arcSize=32;fillColor=#f1f7f4;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v6" vertex="1">
           <mxGeometry x="30.0" y="1413.0" width="180" height="54" as="geometry" />
         </mxCell>
-        <mxCell id="tie" value="" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=rhombus;perimeter=rhombusPerimeter;rhombus;fillColor=#fff4d9;html=1;whiteSpace=wrap;fontSize=13;spacing=2;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v5" vertex="1">
+        <mxCell id="tie" value="" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=rhombus;perimeter=rhombusPerimeter;html=1;whiteSpace=wrap;fontSize=13;spacing=2;rhombus;fillColor=#fff4d9;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v5" vertex="1">
           <mxGeometry x="104.0" y="1503.1999999999998" width="32" height="32" as="geometry" />
         </mxCell>
-        <mxCell id="moff" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;Field&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Shoot tie-break arrows" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;rounded=1;arcSize=32;fillColor=#f1f7f4;html=1;whiteSpace=wrap;fontSize=13;spacing=2;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v3" vertex="1">
+        <mxCell id="moff" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;Field&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Shoot tie-break arrows" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;html=1;whiteSpace=wrap;fontSize=13;spacing=2;rounded=1;arcSize=32;fillColor=#f1f7f4;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v3" vertex="1">
           <mxGeometry x="30.0" y="1492.1999999999998" width="180" height="54" as="geometry" />
         </mxCell>
-        <mxCell id="mrec" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-07&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Record scores and nearest arrows" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;rounded=1;arcSize=32;fillColor=#f1f7f4;html=1;whiteSpace=wrap;fontSize=13;spacing=2;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v5" vertex="1">
+        <mxCell id="mrec" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-07&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Record scores and nearest arrows" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;html=1;whiteSpace=wrap;fontSize=13;spacing=2;rounded=1;arcSize=32;fillColor=#f1f7f4;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v5" vertex="1">
           <mxGeometry x="30.0" y="1571.4" width="180" height="54" as="geometry" />
         </mxCell>
-        <mxCell id="mfinal" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-07&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Record match winner and outcome" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;rounded=1;arcSize=32;fillColor=#f1f7f4;html=1;whiteSpace=wrap;fontSize=13;spacing=2;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v5" vertex="1">
+        <mxCell id="mfinal" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-07&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Record match winner and outcome" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;html=1;whiteSpace=wrap;fontSize=13;spacing=2;rounded=1;arcSize=32;fillColor=#f1f7f4;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v5" vertex="1">
           <mxGeometry x="30.0" y="1668.1999999999998" width="180" height="54" as="geometry" />
         </mxCell>
-        <mxCell id="end" value="" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=endState;aspect=fixed;fillColor=#253d38;shape=endState;fillColor=#253d38;html=1;whiteSpace=wrap;fontSize=13;spacing=2;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v5" vertex="1">
+        <mxCell id="end" value="" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=endState;aspect=fixed;fillColor=#253d38;html=1;whiteSpace=wrap;fontSize=13;spacing=2;shape=endState;fillColor=#253d38;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v5" vertex="1">
           <mxGeometry x="108.0" y="1762.4" width="24" height="24" as="geometry" />
         </mxCell>
-        <mxCell id="e7" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="start" target="config">
+        <mxCell id="e8" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="start" target="config">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e8" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="config" target="entries">
+        <mxCell id="e9" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="config" target="entries">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e9" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="entries" target="prep">
+        <mxCell id="e10" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="entries" target="prep">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e10" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="prep" target="blank">
+        <mxCell id="e11" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="prep" target="blank">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e11" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="blank" target="shoot">
+        <mxCell id="e12" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="blank" target="shoot">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="1100.0" y="422.4" />
@@ -148,19 +163,19 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e12" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="shoot" target="paper">
+        <mxCell id="e13" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="shoot" target="paper">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e13" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="paper" target="merge">
+        <mxCell id="e14" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="paper" target="merge">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e14" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="merge" target="enter">
+        <mxCell id="e15" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="merge" target="enter">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e15" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="enter" target="review">
+        <mxCell id="e16" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="enter" target="review">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e16" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="review" target="ok">
+        <mxCell id="e17" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="review" target="ok">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="860.0" y="660.0" />
@@ -168,10 +183,19 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e17" parent="1" edge="1" value="[not reconciled]" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="ok" target="reason">
+        <mxCell id="e18" parent="1" edge="1" value="[not reconciled]" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="ok" target="reason">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e18" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="reason" target="merge">
+        <mxCell id="e19" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="changed" target="live">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e20" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="live" target="watch">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e21" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="watch" target="liveend">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e22" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="reason" target="merge">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="710" y="699.6" />
@@ -179,7 +203,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e19" parent="1" edge="1" value="[accepted]" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="ok" target="verify">
+        <mxCell id="e23" parent="1" edge="1" value="[accepted]" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="ok" target="verify">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="916.0" y="739.2" />
@@ -187,10 +211,10 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e20" parent="1" edge="1" value="[all required inputs ready]" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="verify" target="rank">
+        <mxCell id="e24" parent="1" edge="1" value="[all required inputs ready]" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="verify" target="rank">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e21" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="rank" target="finalq">
+        <mxCell id="e25" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="rank" target="finalq">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="1100.0" y="822.8" />
@@ -198,13 +222,13 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e22" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="finalq" target="ties">
+        <mxCell id="e26" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="finalq" target="ties">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e23" parent="1" edge="1" value="[cutoff tie pending]" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="ties" target="off">
+        <mxCell id="e27" parent="1" edge="1" value="[cutoff tie pending]" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="ties" target="off">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e24" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="off" target="record">
+        <mxCell id="e28" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="off" target="record">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="380.0" y="990.0" />
@@ -212,7 +236,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e25" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="record" target="ties">
+        <mxCell id="e29" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="record" target="ties">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="975" y="1034" />
@@ -220,7 +244,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e26" parent="1" edge="1" value="[cutoff resolved]" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="ties" target="bracket">
+        <mxCell id="e30" parent="1" edge="1" value="[cutoff resolved]" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="ties" target="bracket">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="825.0" y="982" />
@@ -228,22 +252,22 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e27" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="bracket" target="bye">
+        <mxCell id="e31" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="bracket" target="bye">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e28" parent="1" edge="1" value="[official bye]" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="bye" target="advance">
+        <mxCell id="e32" parent="1" edge="1" value="[official bye]" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="bye" target="advance">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e29" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="advance" target="byeend">
+        <mxCell id="e33" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="advance" target="byeend">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e30" parent="1" edge="1" value="[two competing entries]" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="bye" target="notice">
+        <mxCell id="e34" parent="1" edge="1" value="[two competing entries]" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="bye" target="notice">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e31" parent="1" edge="1" value="[eligible substitution requested before first team match card]" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="notice" target="replace">
+        <mxCell id="e35" parent="1" edge="1" value="[eligible substitution requested before first team match card]" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="notice" target="replace">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e32" parent="1" edge="1" value="[no change]" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="notice" target="pair">
+        <mxCell id="e36" parent="1" edge="1" value="[no change]" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="notice" target="pair">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="30" y="1201.2" />
@@ -251,22 +275,22 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e33" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="replace" target="pair">
+        <mxCell id="e37" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="replace" target="pair">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e34" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="pair" target="bcards">
+        <mxCell id="e38" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="pair" target="bcards">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e35" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="bcards" target="play">
+        <mxCell id="e39" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="bcards" target="play">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e36" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="play" target="cards">
+        <mxCell id="e40" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="play" target="cards">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e37" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="cards" target="vcards">
+        <mxCell id="e41" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="cards" target="vcards">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e38" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="vcards" target="score">
+        <mxCell id="e42" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="vcards" target="score">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="860.0" y="1478.4" />
@@ -274,7 +298,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e39" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="score" target="tie">
+        <mxCell id="e43" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="score" target="tie">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="1100.0" y="1557.6" />
@@ -282,10 +306,10 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e40" parent="1" edge="1" value="[tied]" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="tie" target="moff">
+        <mxCell id="e44" parent="1" edge="1" value="[tied]" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="tie" target="moff">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e41" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="moff" target="mrec">
+        <mxCell id="e45" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="moff" target="mrec">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="380.0" y="1636.8" />
@@ -293,10 +317,10 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e42" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="mrec" target="tie">
+        <mxCell id="e46" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="mrec" target="tie">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e43" parent="1" edge="1" value="[winner known]" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="tie" target="mfinal">
+        <mxCell id="e47" parent="1" edge="1" value="[winner known]" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="tie" target="mfinal">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="975" y="1597.1999999999998" />
@@ -304,19 +328,19 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e44" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="mfinal" target="end">
+        <mxCell id="e48" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="mfinal" target="end">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
   <diagram id="page-2" name="02 · Correction and publication">
-    <mxGraphModel grid="0" gridSize="10" guides="1" connect="1" page="1" pageScale="1" pageWidth="1240" pageHeight="2189" background="#ffffff" shadow="0">
+    <mxGraphModel grid="0" gridSize="10" guides="1" connect="1" page="1" pageScale="1" pageWidth="1480" pageHeight="2189" background="#ffffff" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
         <mxCell id="v1" value="&lt;b&gt;02 · Correction and publication&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:13px&quot;&gt;An affected Official qualification ranking gets a new Provisional version. Published Finals stay unchanged; republishing compiles the next version. Match flags are informational.&lt;/font&gt;" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=text;strokeColor=none;fillColor=none;align=left;spacing=0;fontSize=16;fontStyle=1;text;align=left;html=1;fontSize=22;fontFamily=Segoe UI;" parent="1" vertex="1">
-          <mxGeometry x="20" y="8" width="1200" height="62" as="geometry" />
+          <mxGeometry x="20" y="8" width="1440" height="62" as="geometry" />
         </mxCell>
         <mxCell id="v2" value="A1 · Results Manager" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=swimlane;horizontal=1;startSize=36;collapsible=0;swimlaneFillColor=#ffffff;swimlane;horizontal=1;startSize=36;collapsible=0;fontStyle=1;fontSize=15;fillColor=#dcebe5;swimlaneFillColor=#ffffff;strokeColor=#9eb4ab;fontFamily=Segoe UI;" parent="1" vertex="1">
           <mxGeometry x="20" y="78" width="240" height="2091" as="geometry" />
@@ -333,133 +357,145 @@
         <mxCell id="v6" value="System" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=swimlane;horizontal=1;startSize=36;collapsible=0;swimlaneFillColor=#ffffff;swimlane;horizontal=1;startSize=36;collapsible=0;fontStyle=1;fontSize=15;fillColor=#dcebe5;swimlaneFillColor=#ffffff;strokeColor=#9eb4ab;fontFamily=Segoe UI;" parent="1" vertex="1">
           <mxGeometry x="980" y="78" width="240" height="2091" as="geometry" />
         </mxCell>
-        <mxCell id="start" value="" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=ellipse;perimeter=ellipsePerimeter;aspect=fixed;fillColor=#253d38;ellipse;fillColor=#253d38;html=1;whiteSpace=wrap;fontSize=13;spacing=2;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v5" vertex="1">
+        <mxCell id="v7" value="A4 · Viewer" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=swimlane;horizontal=1;startSize=36;collapsible=0;swimlaneFillColor=#ffffff;swimlane;horizontal=1;startSize=36;collapsible=0;fontStyle=1;fontSize=15;fillColor=#dcebe5;swimlaneFillColor=#ffffff;strokeColor=#9eb4ab;fontFamily=Segoe UI;" parent="1" vertex="1">
+          <mxGeometry x="1220" y="78" width="240" height="2091" as="geometry" />
+        </mxCell>
+        <mxCell id="start" value="" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=ellipse;perimeter=ellipsePerimeter;aspect=fixed;fillColor=#253d38;html=1;whiteSpace=wrap;fontSize=13;spacing=2;ellipse;fillColor=#253d38;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v5" vertex="1">
           <mxGeometry x="111.0" y="67.0" width="18" height="18" as="geometry" />
         </mxCell>
-        <mxCell id="change" value="" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=rhombus;perimeter=rhombusPerimeter;rhombus;fillColor=#fff4d9;html=1;whiteSpace=wrap;fontSize=13;spacing=2;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v5" vertex="1">
+        <mxCell id="change" value="" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=rhombus;perimeter=rhombusPerimeter;html=1;whiteSpace=wrap;fontSize=13;spacing=2;rhombus;fillColor=#fff4d9;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v5" vertex="1">
           <mxGeometry x="104.0" y="121.6" width="32" height="32" as="geometry" />
         </mxCell>
-        <mxCell id="propose" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-08&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Identify verified arrow, new value and reason" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;rounded=1;arcSize=32;fillColor=#f1f7f4;html=1;whiteSpace=wrap;fontSize=13;spacing=2;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v5" vertex="1">
+        <mxCell id="propose" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-08&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Identify verified arrow, new value and reason" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;html=1;whiteSpace=wrap;fontSize=13;spacing=2;rounded=1;arcSize=32;fillColor=#f1f7f4;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v5" vertex="1">
           <mxGeometry x="30.0" y="189.8" width="180" height="54" as="geometry" />
         </mxCell>
-        <mxCell id="impact" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-08&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Preview ranking, seed and match impacts; show review flags" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;rounded=1;arcSize=32;fillColor=#f1f7f4;html=1;whiteSpace=wrap;fontSize=13;spacing=2;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v6" vertex="1">
+        <mxCell id="impact" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-08&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Preview ranking, seed and match impacts; show review flags" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;html=1;whiteSpace=wrap;fontSize=13;spacing=2;rounded=1;arcSize=32;fillColor=#f1f7f4;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v6" vertex="1">
           <mxGeometry x="30.0" y="189.8" width="180" height="54" as="geometry" />
         </mxCell>
-        <mxCell id="approve" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-08&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Approve correction" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;rounded=1;arcSize=32;fillColor=#f1f7f4;html=1;whiteSpace=wrap;fontSize=13;spacing=2;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v5" vertex="1">
+        <mxCell id="approve" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-08&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Approve correction" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;html=1;whiteSpace=wrap;fontSize=13;spacing=2;rounded=1;arcSize=32;fillColor=#f1f7f4;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v5" vertex="1">
           <mxGeometry x="30.0" y="269.0" width="180" height="54" as="geometry" />
         </mxCell>
-        <mxCell id="flag" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-08&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Apply correction; flag matches and report outdated Finals" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;rounded=1;arcSize=32;fillColor=#f1f7f4;html=1;whiteSpace=wrap;fontSize=13;spacing=2;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v6" vertex="1">
+        <mxCell id="flag" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-08&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Apply correction; flag matches and report outdated Finals" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;html=1;whiteSpace=wrap;fontSize=13;spacing=2;rounded=1;arcSize=32;fillColor=#f1f7f4;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v6" vertex="1">
           <mxGeometry x="30.0" y="269.0" width="180" height="54" as="geometry" />
         </mxCell>
-        <mxCell id="affected" value="" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=rhombus;perimeter=rhombusPerimeter;rhombus;fillColor=#fff4d9;html=1;whiteSpace=wrap;fontSize=13;spacing=2;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v6" vertex="1">
+        <mxCell id="affected" value="" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=rhombus;perimeter=rhombusPerimeter;html=1;whiteSpace=wrap;fontSize=13;spacing=2;rhombus;fillColor=#fff4d9;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v6" vertex="1">
           <mxGeometry x="104.0" y="368.0" width="32" height="32" as="geometry" />
         </mxCell>
-        <mxCell id="ref" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-06&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Review new Provisional qualification version" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;rounded=1;arcSize=32;fillColor=#f1f7f4;html=1;whiteSpace=wrap;fontSize=13;spacing=2;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v5" vertex="1">
+        <mxCell id="ref" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-06&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Review new Provisional qualification version" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;html=1;whiteSpace=wrap;fontSize=13;spacing=2;rounded=1;arcSize=32;fillColor=#f1f7f4;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v5" vertex="1">
           <mxGeometry x="30.0" y="357.0" width="180" height="54" as="geometry" />
         </mxCell>
-        <mxCell id="finalq" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-06&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Finalize qualification ranking" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;rounded=1;arcSize=32;fillColor=#f1f7f4;html=1;whiteSpace=wrap;fontSize=13;spacing=2;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v5" vertex="1">
+        <mxCell id="finalq" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-06&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Finalize qualification ranking" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;html=1;whiteSpace=wrap;fontSize=13;spacing=2;rounded=1;arcSize=32;fillColor=#f1f7f4;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v5" vertex="1">
           <mxGeometry x="30.0" y="436.20000000000005" width="180" height="54" as="geometry" />
         </mxCell>
-        <mxCell id="ties" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-06&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Resolve any pending cutoff shoot-off" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;rounded=1;arcSize=32;fillColor=#f1f7f4;html=1;whiteSpace=wrap;fontSize=13;spacing=2;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v5" vertex="1">
+        <mxCell id="ties" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-06&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Resolve any pending cutoff shoot-off" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;html=1;whiteSpace=wrap;fontSize=13;spacing=2;rounded=1;arcSize=32;fillColor=#f1f7f4;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v5" vertex="1">
           <mxGeometry x="30.0" y="515.4" width="180" height="54" as="geometry" />
         </mxCell>
-        <mxCell id="rankReady" value="" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=rhombus;perimeter=rhombusPerimeter;rhombus;fillColor=#fff4d9;html=1;whiteSpace=wrap;fontSize=13;spacing=2;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v5" vertex="1">
+        <mxCell id="rankReady" value="" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=rhombus;perimeter=rhombusPerimeter;html=1;whiteSpace=wrap;fontSize=13;spacing=2;rhombus;fillColor=#fff4d9;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v5" vertex="1">
           <mxGeometry x="104.0" y="605.6" width="32" height="32" as="geometry" />
         </mxCell>
-        <mxCell id="merge" value="" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=rhombus;perimeter=rhombusPerimeter;rhombus;fillColor=#fff4d9;html=1;whiteSpace=wrap;fontSize=13;spacing=2;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v2" vertex="1">
+        <mxCell id="merge" value="" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=rhombus;perimeter=rhombusPerimeter;html=1;whiteSpace=wrap;fontSize=13;spacing=2;rhombus;fillColor=#fff4d9;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v2" vertex="1">
           <mxGeometry x="104.0" y="605.6" width="32" height="32" as="geometry" />
         </mxCell>
-        <mxCell id="scope" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-09&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Select event and ranking kind" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;rounded=1;arcSize=32;fillColor=#f1f7f4;html=1;whiteSpace=wrap;fontSize=13;spacing=2;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v2" vertex="1">
+        <mxCell id="scope" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-09&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Select event and ranking kind" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;html=1;whiteSpace=wrap;fontSize=13;spacing=2;rounded=1;arcSize=32;fillColor=#f1f7f4;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v2" vertex="1">
           <mxGeometry x="30.0" y="673.8" width="180" height="54" as="geometry" />
         </mxCell>
-        <mxCell id="gate" value="" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=rhombus;perimeter=rhombusPerimeter;rhombus;fillColor=#fff4d9;html=1;whiteSpace=wrap;fontSize=13;spacing=2;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v6" vertex="1">
+        <mxCell id="gate" value="" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=rhombus;perimeter=rhombusPerimeter;html=1;whiteSpace=wrap;fontSize=13;spacing=2;rhombus;fillColor=#fff4d9;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v6" vertex="1">
           <mxGeometry x="104.0" y="684.8" width="32" height="32" as="geometry" />
         </mxCell>
-        <mxCell id="blocked" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-09&lt;/b&gt;&lt;/font&gt;&lt;br&gt;List blockers; do not publish" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;rounded=1;arcSize=32;fillColor=#f1f7f4;html=1;whiteSpace=wrap;fontSize=13;spacing=2;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v6" vertex="1">
+        <mxCell id="blocked" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-09&lt;/b&gt;&lt;/font&gt;&lt;br&gt;List blockers; do not publish" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;html=1;whiteSpace=wrap;fontSize=13;spacing=2;rounded=1;arcSize=32;fillColor=#f1f7f4;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v6" vertex="1">
           <mxGeometry x="30.0" y="753.0" width="180" height="54" as="geometry" />
         </mxCell>
-        <mxCell id="stop" value="" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=endState;aspect=fixed;fillColor=#253d38;shape=endState;fillColor=#253d38;html=1;whiteSpace=wrap;fontSize=13;spacing=2;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v6" vertex="1">
+        <mxCell id="stop" value="" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=endState;aspect=fixed;fillColor=#253d38;html=1;whiteSpace=wrap;fontSize=13;spacing=2;shape=endState;fillColor=#253d38;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v6" vertex="1">
           <mxGeometry x="108.0" y="838.4000000000001" width="24" height="24" as="geometry" />
         </mxCell>
-        <mxCell id="compile" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-09&lt;/b&gt;&lt;/font&gt;&lt;br&gt;For Final, compile preview rows in memory (F-14)" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;rounded=1;arcSize=32;fillColor=#f1f7f4;html=1;whiteSpace=wrap;fontSize=13;spacing=2;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v6" vertex="1">
+        <mxCell id="compile" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-09&lt;/b&gt;&lt;/font&gt;&lt;br&gt;For Final, compile preview rows in memory (F-14)" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;html=1;whiteSpace=wrap;fontSize=13;spacing=2;rounded=1;arcSize=32;fillColor=#f1f7f4;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v6" vertex="1">
           <mxGeometry x="30.0" y="867.4000000000001" width="180" height="54" as="geometry" />
         </mxCell>
-        <mxCell id="preview" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-09&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Preview rows and match review flags" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;rounded=1;arcSize=32;fillColor=#f1f7f4;html=1;whiteSpace=wrap;fontSize=13;spacing=2;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v2" vertex="1">
+        <mxCell id="preview" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-09&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Preview rows and match review flags" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;html=1;whiteSpace=wrap;fontSize=13;spacing=2;rounded=1;arcSize=32;fillColor=#f1f7f4;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v2" vertex="1">
           <mxGeometry x="30.0" y="867.4000000000001" width="180" height="54" as="geometry" />
         </mxCell>
-        <mxCell id="publish" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-09&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Publish selected results" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;rounded=1;arcSize=32;fillColor=#f1f7f4;html=1;whiteSpace=wrap;fontSize=13;spacing=2;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v2" vertex="1">
+        <mxCell id="publish" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-09&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Publish selected results" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;html=1;whiteSpace=wrap;fontSize=13;spacing=2;rounded=1;arcSize=32;fillColor=#f1f7f4;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v2" vertex="1">
           <mxGeometry x="30.0" y="946.5999999999999" width="180" height="54" as="geometry" />
         </mxCell>
-        <mxCell id="lock" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-09&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Lock event; recheck source versions" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;rounded=1;arcSize=32;fillColor=#f1f7f4;html=1;whiteSpace=wrap;fontSize=13;spacing=2;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v6" vertex="1">
+        <mxCell id="lock" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-09&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Lock event; recheck source versions" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;html=1;whiteSpace=wrap;fontSize=13;spacing=2;rounded=1;arcSize=32;fillColor=#f1f7f4;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v6" vertex="1">
           <mxGeometry x="30.0" y="946.5999999999999" width="180" height="54" as="geometry" />
         </mxCell>
-        <mxCell id="current" value="" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=rhombus;perimeter=rhombusPerimeter;rhombus;fillColor=#fff4d9;html=1;whiteSpace=wrap;fontSize=13;spacing=2;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v6" vertex="1">
+        <mxCell id="current" value="" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=rhombus;perimeter=rhombusPerimeter;html=1;whiteSpace=wrap;fontSize=13;spacing=2;rhombus;fillColor=#fff4d9;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v6" vertex="1">
           <mxGeometry x="104.0" y="1028.0" width="32" height="32" as="geometry" />
         </mxCell>
-        <mxCell id="issue" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-09&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Save Official version and publishedAt atomically" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;rounded=1;arcSize=32;fillColor=#f1f7f4;html=1;whiteSpace=wrap;fontSize=13;spacing=2;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v6" vertex="1">
+        <mxCell id="issue" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-09&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Save Official version and publishedAt atomically" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;html=1;whiteSpace=wrap;fontSize=13;spacing=2;rounded=1;arcSize=32;fillColor=#f1f7f4;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v6" vertex="1">
           <mxGeometry x="30.0" y="1096.2" width="180" height="54" as="geometry" />
         </mxCell>
-        <mxCell id="result" value="Ranking&lt;br&gt;[published]" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=0;rounded=0;fillColor=#fff4d9;html=1;whiteSpace=wrap;fontSize=13;spacing=2;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v6" vertex="1">
+        <mxCell id="result" value="Ranking&lt;br&gt;[published]" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=0;html=1;whiteSpace=wrap;fontSize=13;spacing=2;rounded=0;fillColor=#fff4d9;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v6" vertex="1">
           <mxGeometry x="35.0" y="1170.6" width="170" height="46" as="geometry" />
         </mxCell>
-        <mxCell id="lookup" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-10&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Select published ranking version" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;rounded=1;arcSize=32;fillColor=#f1f7f4;html=1;whiteSpace=wrap;fontSize=13;spacing=2;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v2" vertex="1">
+        <mxCell id="lookup" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-10&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Select published ranking version" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;html=1;whiteSpace=wrap;fontSize=13;spacing=2;rounded=1;arcSize=32;fillColor=#f1f7f4;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v2" vertex="1">
           <mxGeometry x="30.0" y="1166.6" width="180" height="54" as="geometry" />
         </mxCell>
-        <mxCell id="want" value="" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=rhombus;perimeter=rhombusPerimeter;rhombus;fillColor=#fff4d9;html=1;whiteSpace=wrap;fontSize=13;spacing=2;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v2" vertex="1">
+        <mxCell id="want" value="" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=rhombus;perimeter=rhombusPerimeter;html=1;whiteSpace=wrap;fontSize=13;spacing=2;rhombus;fillColor=#fff4d9;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v2" vertex="1">
           <mxGeometry x="104.0" y="1248.0" width="32" height="32" as="geometry" />
         </mxCell>
-        <mxCell id="export" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-10&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Download selected version as PDF or CSV" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;rounded=1;arcSize=32;fillColor=#f1f7f4;html=1;whiteSpace=wrap;fontSize=13;spacing=2;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v2" vertex="1">
+        <mxCell id="export" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-10&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Download selected version as PDF or CSV" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;html=1;whiteSpace=wrap;fontSize=13;spacing=2;rounded=1;arcSize=32;fillColor=#f1f7f4;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v2" vertex="1">
           <mxGeometry x="30.0" y="1316.2" width="180" height="54" as="geometry" />
         </mxCell>
-        <mxCell id="done" value="" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=rhombus;perimeter=rhombusPerimeter;rhombus;fillColor=#fff4d9;html=1;whiteSpace=wrap;fontSize=13;spacing=2;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v2" vertex="1">
+        <mxCell id="done" value="" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=rhombus;perimeter=rhombusPerimeter;html=1;whiteSpace=wrap;fontSize=13;spacing=2;rhombus;fillColor=#fff4d9;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v2" vertex="1">
           <mxGeometry x="104.0" y="1406.4" width="32" height="32" as="geometry" />
         </mxCell>
-        <mxCell id="end" value="" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=endState;aspect=fixed;fillColor=#253d38;shape=endState;fillColor=#253d38;html=1;whiteSpace=wrap;fontSize=13;spacing=2;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v2" vertex="1">
+        <mxCell id="end" value="" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=endState;aspect=fixed;fillColor=#253d38;html=1;whiteSpace=wrap;fontSize=13;spacing=2;shape=endState;fillColor=#253d38;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v2" vertex="1">
           <mxGeometry x="108.0" y="1472.0" width="24" height="24" as="geometry" />
         </mxCell>
-        <mxCell id="v38" value="&lt;b&gt;Alternate activity · Two paper scorecards at one target butt&lt;/b&gt;" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=text;strokeColor=none;fillColor=none;align=left;spacing=0;html=1;align=left;spacingLeft=12;fillColor=#dcebe5;strokeColor=#9eb4ab;fontSize=15;fontFamily=Segoe UI;" parent="1" vertex="1">
-          <mxGeometry x="20" y="1592" width="1200" height="32" as="geometry" />
+        <mxCell id="v39" value="&lt;b&gt;Separate activities · Two paper scorecards at one target butt (Field to A3) · Viewer lookup (A4)&lt;/b&gt;" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=text;strokeColor=none;fillColor=none;align=left;spacing=0;html=1;align=left;spacingLeft=12;fillColor=#dcebe5;strokeColor=#9eb4ab;fontSize=15;fontFamily=Segoe UI;" parent="1" vertex="1">
+          <mxGeometry x="20" y="1592" width="1440" height="32" as="geometry" />
         </mxCell>
-        <mxCell id="out" value="" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=ellipse;perimeter=ellipsePerimeter;aspect=fixed;fillColor=#253d38;ellipse;fillColor=#253d38;html=1;whiteSpace=wrap;fontSize=13;spacing=2;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v3" vertex="1">
+        <mxCell id="out" value="" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=ellipse;perimeter=ellipsePerimeter;aspect=fixed;fillColor=#253d38;html=1;whiteSpace=wrap;fontSize=13;spacing=2;ellipse;fillColor=#253d38;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v3" vertex="1">
           <mxGeometry x="111.0" y="1571.8000000000002" width="18" height="18" as="geometry" />
         </mxCell>
-        <mxCell id="fork" value="" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;fillColor=#253d38;fillColor=#253d38;html=1;whiteSpace=wrap;fontSize=13;spacing=2;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v3" vertex="1">
+        <mxCell id="fork" value="" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;fillColor=#253d38;html=1;whiteSpace=wrap;fontSize=13;spacing=2;fillColor=#253d38;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v3" vertex="1">
           <mxGeometry x="30.0" y="1638.9" width="180" height="7" as="geometry" />
         </mxCell>
-        <mxCell id="a" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;Field · UC-04&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Keep signed paper card A" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;rounded=1;arcSize=32;fillColor=#f1f7f4;html=1;whiteSpace=wrap;fontSize=13;spacing=2;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v3" vertex="1">
+        <mxCell id="a" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;Field · UC-04&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Keep signed paper card A" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;html=1;whiteSpace=wrap;fontSize=13;spacing=2;rounded=1;arcSize=32;fillColor=#f1f7f4;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v3" vertex="1">
           <mxGeometry x="10.0" y="1703.4" width="106" height="54" as="geometry" />
         </mxCell>
-        <mxCell id="b" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;Field · UC-04&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Keep signed paper card B" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;rounded=1;arcSize=32;fillColor=#f1f7f4;html=1;whiteSpace=wrap;fontSize=13;spacing=2;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v3" vertex="1">
+        <mxCell id="b" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;Field · UC-04&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Keep signed paper card B" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;html=1;whiteSpace=wrap;fontSize=13;spacing=2;rounded=1;arcSize=32;fillColor=#f1f7f4;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v3" vertex="1">
           <mxGeometry x="124.0" y="1703.4" width="106" height="54" as="geometry" />
         </mxCell>
-        <mxCell id="join" value="" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;fillColor=#253d38;fillColor=#253d38;html=1;whiteSpace=wrap;fontSize=13;spacing=2;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v3" vertex="1">
+        <mxCell id="join" value="" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;fillColor=#253d38;html=1;whiteSpace=wrap;fontSize=13;spacing=2;fillColor=#253d38;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v3" vertex="1">
           <mxGeometry x="30.0" y="1814.9" width="180" height="7" as="geometry" />
         </mxCell>
-        <mxCell id="pair" value="Paper scorecards&lt;br&gt;[signed pair]" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=0;rounded=0;fillColor=#fff4d9;html=1;whiteSpace=wrap;fontSize=13;spacing=2;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v3" vertex="1">
+        <mxCell id="pair" value="Paper scorecards&lt;br&gt;[signed pair]" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=0;html=1;whiteSpace=wrap;fontSize=13;spacing=2;rounded=0;fillColor=#fff4d9;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v3" vertex="1">
           <mxGeometry x="35.0" y="1874.6" width="170" height="46" as="geometry" />
         </mxCell>
-        <mxCell id="later" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-04&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Enter both signed records" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;rounded=1;arcSize=32;fillColor=#f1f7f4;html=1;whiteSpace=wrap;fontSize=13;spacing=2;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v4" vertex="1">
+        <mxCell id="later" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-04&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Enter both signed records" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;html=1;whiteSpace=wrap;fontSize=13;spacing=2;rounded=1;arcSize=32;fillColor=#f1f7f4;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v4" vertex="1">
           <mxGeometry x="30.0" y="1870.6" width="180" height="54" as="geometry" />
         </mxCell>
-        <mxCell id="sum" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-05 · F-06&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Use lower disputed arrows; cap sum at lower written total" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;rounded=1;arcSize=32;fillColor=#f1f7f4;html=1;whiteSpace=wrap;fontSize=13;spacing=2;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v6" vertex="1">
+        <mxCell id="sum" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-05 · F-06&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Use lower disputed arrows; cap sum at lower written total" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;html=1;whiteSpace=wrap;fontSize=13;spacing=2;rounded=1;arcSize=32;fillColor=#f1f7f4;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v6" vertex="1">
           <mxGeometry x="30.0" y="1949.8000000000002" width="180" height="54" as="geometry" />
         </mxCell>
-        <mxCell id="judge" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-05&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Verify against both signed originals" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;rounded=1;arcSize=32;fillColor=#f1f7f4;html=1;whiteSpace=wrap;fontSize=13;spacing=2;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v5" vertex="1">
+        <mxCell id="judge" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-05&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Verify against both signed originals" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;html=1;whiteSpace=wrap;fontSize=13;spacing=2;rounded=1;arcSize=32;fillColor=#f1f7f4;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v5" vertex="1">
           <mxGeometry x="30.0" y="2020.1999999999998" width="180" height="54" as="geometry" />
         </mxCell>
-        <mxCell id="closed" value="" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=endState;aspect=fixed;fillColor=#253d38;shape=endState;fillColor=#253d38;html=1;whiteSpace=wrap;fontSize=13;spacing=2;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v4" vertex="1">
+        <mxCell id="closed" value="" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=endState;aspect=fixed;fillColor=#253d38;html=1;whiteSpace=wrap;fontSize=13;spacing=2;shape=endState;fillColor=#253d38;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v4" vertex="1">
           <mxGeometry x="108.0" y="2035.1999999999998" width="24" height="24" as="geometry" />
         </mxCell>
-        <mxCell id="e7" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="start" target="change">
+        <mxCell id="vstart" value="" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=ellipse;perimeter=ellipsePerimeter;aspect=fixed;fillColor=#253d38;html=1;whiteSpace=wrap;fontSize=13;spacing=2;ellipse;fillColor=#253d38;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v7" vertex="1">
+          <mxGeometry x="111.0" y="1571.8000000000002" width="18" height="18" as="geometry" />
+        </mxCell>
+        <mxCell id="vlookup" value="&lt;font color=&quot;#116958&quot; style=&quot;font-size:10px&quot;&gt;&lt;b&gt;UC-10&lt;/b&gt;&lt;/font&gt;&lt;br&gt;Look up a stored published ranking version; no export" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=30;html=1;whiteSpace=wrap;fontSize=13;spacing=2;rounded=1;arcSize=32;fillColor=#f1f7f4;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v7" vertex="1">
+          <mxGeometry x="30.0" y="1633.0" width="180" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="vend" value="" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=endState;aspect=fixed;fillColor=#253d38;html=1;whiteSpace=wrap;fontSize=13;spacing=2;shape=endState;fillColor=#253d38;strokeColor=#253d38;fontFamily=Segoe UI;" parent="v7" vertex="1">
+          <mxGeometry x="108.0" y="1727.1999999999998" width="24" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="start" target="change">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e8" parent="1" edge="1" value="[verified arrow needs correction]" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="change" target="propose">
+        <mxCell id="e9" parent="1" edge="1" value="[verified arrow needs correction]" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="change" target="propose">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e9" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="propose" target="impact">
+        <mxCell id="e10" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="propose" target="impact">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e10" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="impact" target="approve">
+        <mxCell id="e11" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="impact" target="approve">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="1100.0" y="334.4" />
@@ -467,54 +503,54 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e11" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="approve" target="flag">
+        <mxCell id="e12" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="approve" target="flag">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e12" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="flag" target="affected">
+        <mxCell id="e13" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="flag" target="affected">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e13" parent="1" edge="1" value="[qualification ranking affected]" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="affected" target="ref">
+        <mxCell id="e14" parent="1" edge="1" value="[qualification ranking affected]" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="affected" target="ref">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e14" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="ref" target="finalq">
+        <mxCell id="e15" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="ref" target="finalq">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e15" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="finalq" target="ties">
+        <mxCell id="e16" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="finalq" target="ties">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e16" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="ties" target="rankReady">
+        <mxCell id="e17" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="ties" target="rankReady">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e17" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="rankReady" target="merge">
+        <mxCell id="e18" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="rankReady" target="merge">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e18" parent="1" edge="1" value="[qualification unaffected]" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="affected" target="rankReady">
+        <mxCell id="e19" parent="1" edge="1" value="[qualification unaffected]" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="affected" target="rankReady">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="1100.0" y="699.6" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e19" parent="1" edge="1" value="[no correction]" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="change" target="merge">
+        <mxCell id="e20" parent="1" edge="1" value="[no correction]" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="change" target="merge">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="140" y="215.6" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e20" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="merge" target="scope">
+        <mxCell id="e21" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="merge" target="scope">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e21" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="scope" target="gate">
+        <mxCell id="e22" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="scope" target="gate">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e22" parent="1" edge="1" value="[else]" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="gate" target="blocked">
+        <mxCell id="e23" parent="1" edge="1" value="[else]" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="gate" target="blocked">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e23" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="blocked" target="stop">
+        <mxCell id="e24" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="blocked" target="stop">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e24" parent="1" edge="1" value="[qualification Official and cutoff resolved; for Final, all contested matches Finalized and byes recorded]" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="gate" target="compile">
+        <mxCell id="e25" parent="1" edge="1" value="[qualification Official and cutoff resolved; for Final, all contested matches Finalized and byes recorded]" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="gate" target="compile">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="980" y="813.8" />
@@ -522,19 +558,19 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e25" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="compile" target="preview">
+        <mxCell id="e26" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="compile" target="preview">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e26" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="preview" target="publish">
+        <mxCell id="e27" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="preview" target="publish">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e27" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="publish" target="lock">
+        <mxCell id="e28" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="publish" target="lock">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e28" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="lock" target="current">
+        <mxCell id="e29" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="lock" target="current">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e29" parent="1" edge="1" value="[sources changed: preview again]" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="current" target="scope">
+        <mxCell id="e30" parent="1" edge="1" value="[sources changed: preview again]" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="current" target="scope">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="950" y="1122" />
@@ -543,25 +579,25 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e30" parent="1" edge="1" value="[sources current]" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="current" target="issue">
+        <mxCell id="e31" parent="1" edge="1" value="[sources current]" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="current" target="issue">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e31" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="issue" target="result">
+        <mxCell id="e32" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="issue" target="result">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e32" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="result" target="lookup">
+        <mxCell id="e33" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="result" target="lookup">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e33" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="lookup" target="want">
+        <mxCell id="e34" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="lookup" target="want">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e34" parent="1" edge="1" value="[export requested]" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="want" target="export">
+        <mxCell id="e35" parent="1" edge="1" value="[export requested]" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="want" target="export">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e35" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="export" target="done">
+        <mxCell id="e36" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="export" target="done">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e36" parent="1" edge="1" value="[otherwise]" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="want" target="done">
+        <mxCell id="e37" parent="1" edge="1" value="[otherwise]" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="want" target="done">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="30" y="1342.0" />
@@ -569,47 +605,53 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e37" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="done" target="end">
+        <mxCell id="e38" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="done" target="end">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e39" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="out" target="fork">
+        <mxCell id="e40" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="vstart" target="vlookup">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e40" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="fork" target="a">
+        <mxCell id="e41" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="vlookup" target="vend">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e42" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="out" target="fork">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e43" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="fork" target="a">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="323.0" y="1725.4" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e41" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="a" target="join">
+        <mxCell id="e44" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="a" target="join">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="323.0" y="1891.4" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e42" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="fork" target="b">
+        <mxCell id="e45" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="fork" target="b">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="437.0" y="1725.4" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e43" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="b" target="join">
+        <mxCell id="e46" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="b" target="join">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="437.0" y="1891.4" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e44" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="join" target="pair">
+        <mxCell id="e47" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="join" target="pair">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e45" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="pair" target="later">
+        <mxCell id="e48" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="pair" target="later">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e46" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="later" target="sum">
+        <mxCell id="e49" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="later" target="sum">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="620.0" y="2015.2" />
@@ -617,7 +659,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e47" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="sum" target="judge">
+        <mxCell id="e50" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="sum" target="judge">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="1100.0" y="2090.0" />
@@ -625,7 +667,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e48" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="judge" target="closed">
+        <mxCell id="e51" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;html=1;rounded=0;endArrow=open;endFill=0;fontSize=12;labelBackgroundColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" source="judge" target="closed">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
       </root>
