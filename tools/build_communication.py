@@ -34,15 +34,17 @@ STATE = {
         '18': 'unpublished Official: update cutoff places only', '18.1': 'derive /cutoffResolved',
         '22': 'stale inputs block approval'}),
     'UC-07': ('MatchControl', {
-        '4': 'Bye stands without scores', '7': 'forfeit → Finalized',
-        '19': 'verified scores and a determined winner → Finalized'}),
+        '4': 'Bye is read-only',
+        '6': 'Ready or Scoring → ReadyToFinalize on confirmed forfeit',
+        '7': 'ReadyToFinalize → Finalized with the confirmed winner',
+        '19': 'ReadyToFinalize → Finalized after score or shoot-off decision'}),
     'UC-08': ('RankingControl · MatchControl', {
         '6': 'preview only: informational flags; no state change',
         '11': 'affected Official Qualification → next Provisional; published Final retained until republished',
         '11.1': 'Finalized match: set review flag; outcome unchanged'}),
     'UC-09': ('Ranking publication', {
-        '12': 'create Official Final and publish atomically; no Provisional Final',
-        '12.1': 'publish existing Official cutoff-resolved Qualification version'}),
+        '12': 'publish the Official Final snapshot with its placing basis',
+        '12.1': 'freeze the snapshot on the existing Official cutoff-resolved Qualification version'}),
     'UC-10': ('Ranking publication', {
         '3': 'read only: Official versions with a publication time'}),
     'UC-11': ('ScorecardControl', {
@@ -79,7 +81,7 @@ def project(rows):
             stack[-1] = len(guards)
         elif kind == 'end':
             stack.pop()
-        else:
+        elif kind != 'note':
             src, dst, message = args
             key = (dst, src) if (dst, src) in links else (src, dst)
             links.setdefault(key, []).append((src, kind, message, tuple(stack)))
@@ -175,7 +177,7 @@ def communication_layout(uc, parts, links, captions):
     leaves = [k for k in rank if rank[k] == hub_rank + 1]
     # A note attached below a leaf needs an unobstructed route to the footer.
     footer_owner = {'UC-03': 'sctl', 'UC-09': 'rt', 'UC-10': 'rt', 'UC-11': 'sctl'}.get(uc)
-    if footer_owner:
+    if footer_owner in leaves:
         leaves = [k for k in leaves if k != footer_owner] + [footer_owner]
     centers = band(leaves)
     mid = (centers[leaves[0]] + centers[leaves[-1]]) / 2
@@ -209,8 +211,11 @@ def communication(uc, title, parts, rows):
     captions, legend = guard_key(guards)
     ctl, coords, bottom, lanes, stacks = communication_layout(uc, parts, links, captions)
     p = Page(uc + ' communication', max(x for x, _ in coords.values()) + NODE_W + 32, 1000)
-    add_header(p, f'{uc}  {title}', 'DYNAMIC ANALYSIS   /   COMMUNICATION',
-               'Read by sequence number. Arrows point to receivers. The guard key includes enclosing conditions.')
+    info = 'Read by sequence number. Arrows point to receivers. The guard key includes enclosing conditions.'
+    for row in rows:
+        if row[0] == 'note':
+            info += ' ' + escape(row[2])
+    add_header(p, f'{uc}  {title}', 'DYNAMIC ANALYSIS   /   COMMUNICATION', info)
     for k, name, role in parts:
         x, y = coords[k]
         participant(p, k, name, role, x, y - NODE_H / 2, NODE_W, NODE_H)

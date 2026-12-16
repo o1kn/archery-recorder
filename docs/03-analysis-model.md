@@ -60,7 +60,7 @@ Read each association name from source to target: the triangle points along the 
 | MemberAssociation | Identifies the association that registers an athlete. | code, name |
 | Athlete | Identifies a competitor on the roster. | athleteNo, name, gender |
 | Entry | Registers one athlete, two Mixed Team members or three team members in an event. | entryNo, status, statusNote |
-| Match | Identifies the contestants and, once resolved, the winner. | matchNo, status, outcome |
+| Match | Identifies the contestants and, once resolved, the winner. | matchNo, status, outcome, byeNotice |
 | Scorecard | Records one entry’s arrows for a round and, in match play, a match. | cardNo, targetButt, position, detail, cardPair, status, writtenTotal, written10s, writtenXs, written9s, athleteSigned, scorerSigned, /total, /tens, /xs, /nines |
 | End | Groups regular or shoot-off arrows; a regular end in the set system earns set points. | endNo, kind, /endTotal, /setPoints |
 | Arrow | Keeps the recorded value even if its score is lost. | seq, value, forfeited, closestRank |
@@ -262,7 +262,7 @@ Figure 24. UC-06 communication: Finalize Qualification Ranking. [Open image](../
 
 ### UC-07 Finalize match result
 
-The Judge confirms the outcome and winning entry. A scored match requires two verified cards and, if tied, shoot-off arrows and the relevant proximity order, which ShootOffComparator compares. A forfeit or bye advances the winner without requiring two verified cards.
+The Judge can declare a forfeit in Ready or Scoring. For a scored result, MatchControl requires ReadyToFinalize and two verified cards. If the scores tie, ShootOffComparator uses the shoot-off evidence, including any absence at the announcement. A Bye only displays the advancing entry. No other state permits a result.
 
 ![UC-07 sequence: Finalize match result](../diagrams/analysis/sequence/UC-07-finalize-match-result.png)
 
@@ -286,7 +286,7 @@ Figure 28. UC-08 communication: Correct Verified Score. [Open image](../diagrams
 
 ### UC-09 Publish official results
 
-The Results Manager selects a ranking kind. A Qualification ranking must be Official with its cutoff resolved. A Final ranking is compiled with F-14 from those sources, finalized matches and recorded byes; the preview also lists matches flagged for review. At publication the server rechecks, under the event lock, the source versions and the publication state the preview saw, so a repeated confirmation is rejected. It then sets publishedAt on the Qualification version, or saves the Final rows as the next Official version with publishedAt, in one transaction. A previous publication is never overwritten.
+The Results Manager previews the rows, the basis for each place and any match flagged for review. Qualification must be Official with its cutoff resolved. Final also requires finalized contests and recorded byes (F-14). Under the event lock the server rechecks source versions and publication state, rejecting stale or repeated confirmations. It freezes the reviewed snapshot and publication time on the existing Qualification version or the next Official Final version. Earlier versions remain unchanged.
 
 ![UC-09 sequence: Publish official results](../diagrams/analysis/sequence/UC-09-publish-official-results.png)
 
@@ -298,7 +298,7 @@ Figure 30. UC-09 communication: Publish official results. [Open image](../diagra
 
 ### UC-10 Look up published results
 
-The Results Manager or a Viewer selects a published ranking version to view; only the Results Manager downloads it as PDF or CSV. Lookup reads that version without recalculating results. The diagrams show the Results Manager; a Viewer sends the same messages up to the detail view.
+The Results Manager and Viewer select an event, ranking kind and published version. Both see the saved rows and placing basis, even after a correction changes a later version. The Viewer stops at message 9. Only the Results Manager may request a PDF or CSV of that version.
 
 ![UC-10 sequence: Look up published results](../diagrams/analysis/sequence/UC-10-look-up-published-results.png)
 
@@ -322,7 +322,7 @@ Figure 34. UC-11 communication: View live scores. [Open image](../diagrams/analy
 
 ## 4. State-dependent control
 
-A failed guard leaves the state unchanged. The Message column gives the use case and message number where the transition appears in the communication diagrams of section 3; the sequence diagrams use the same numbers.
+A failed guard leaves the state unchanged. The Message column identifies the use case and the numbered message in the communication diagrams in [section 3](#3-dynamic-model). The sequence diagrams use the same numbers.
 
 ### ScorecardControl
 
@@ -356,7 +356,7 @@ Figure 36. MatchControl lifecycle. [Open image](../diagrams/analysis/state/match
 | Ready | First card submitted | Scoring. | UC-04: 17 |
 | Scoring | Both cards verified | ReadyToFinalize; compare their scores. | UC-05: 16 |
 | Ready or Scoring | Judge records a forfeit | ReadyToFinalize; identify the winning entry without requiring two verified cards. | UC-07: 5–6 |
-| ReadyToFinalize | Regular scores tie | ReadyToFinalize; record shoot-off ends until the tie is resolved, or the Judge records a forfeit. | UC-07: 11–16 |
+| ReadyToFinalize | Regular scores tie | ReadyToFinalize; repeat tied shoot-offs. Absence at the announcement counts as a forfeit under F-13, without an invented end. | UC-07: 11–16 |
 | ReadyToFinalize | Judge confirms the resolved outcome | Finalized; record outcome and winner. | UC-07: 7 (forfeit), 18–20 |
 | Finalized | Judge approves a correction affecting this match | Finalized; flag it for review without changing its result. | UC-08: 14 |
 
@@ -413,7 +413,7 @@ The Results Book prints only half totals and counts, not arrow values, so F-04 c
 
 | Step | Use case and messages | State and values | Source |
 |---|---|---|---|
-| 1 | UC-03: 20 `createCards(round, assignments)`, 25 `markReady(match, cardA, cardB)` | Cards NotEntered; MatchControl Ready. Kim on target 1 (seed 1), Ellison on target 2 (seed 7). Line Judge BROWN Hannah, Target Judge KARLE Friedrich. | Targets, seeds and judges: Results Book. States: Inferred. |
+| 1 | [UC-03](#uc-03-prepare-scorecards): `createCards` issues the two cards, then `markReady` moves match 176 to Ready. | Cards NotEntered; MatchControl Ready. Kim on target 1 (seed 1), Ellison on target 2 (seed 7). Line Judge BROWN Hannah, Target Judge KARLE Friedrich. | Targets, seeds and judges: Results Book. States: Inferred. |
 | 2 | UC-04: 12 `saveDraft(card, values, expectedVersion)`, once per set | Cards Draft; MatchControl Ready. Kim 27, 28, 27, 29, 30. Ellison 29, 24, 29, 27, 30. | Set totals: Results Book. Entry: Inferred. |
 | 3 | UC-11: 6 `cardChanged(card, revision)`, 8 `build(cards)`, 9 `push(changedRows)` | After each set: 0–2, 2–2, 2–4, 4–4, 5–5. A match row has no place. | Points: Computed. Board: Inferred. |
 | 4 | UC-04: 15 `submit(card, values, expectedVersion)` with both signatures | Cards Submitted; MatchControl Scoring | Inferred |

@@ -71,6 +71,27 @@ class DocsConsistency(unittest.TestCase):
                 with self.subTest(doc=doc.name, ident=ident):
                     self.assertIn(ident, defined)
 
+    def test_paris_replay_references_the_right_interactions(self):
+        from build_sequences import SEQ
+
+        analysis = text(ROOT / 'docs' / '03-analysis-model.md')
+        replay = analysis.split('### Gold medal match 176:', 1)[1].split('\n### ', 1)[0]
+        cells = re.findall(r'^\| \d+ \| ([^|]+) \|', replay, re.M)
+        self.assertTrue(cells, 'Missing replay interactions for match 176')
+        for cell in cells:
+            uc = re.search(r'UC-\d+', cell)[0]
+            calls = {}
+            for kind, *args in SEQ[uc][2]:
+                if kind in ('m', 'a', 'c'):
+                    number, label = args[-1].split(': ', 1)
+                    calls[number] = label.partition('(')[0]
+            for number, operation in re.findall(r'(?:(\d+) )?`(\w+)[^`]*`', cell):
+                with self.subTest(uc=uc, operation=operation, message=number):
+                    if number:
+                        self.assertEqual(calls.get(number), operation)
+                    else:
+                        self.assertIn(operation, calls.values())
+
     def test_design_figures_are_numbered_in_order(self):
         body = text(ROOT / 'docs' / '04-architecture-design.md')
         numbers = [int(n) for n in re.findall(r'^Figure (\d+)[a-z]?\. ', body, re.M)]

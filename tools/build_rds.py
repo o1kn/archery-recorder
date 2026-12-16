@@ -5,12 +5,11 @@ Use --render-dir DIR to render the exported PDF with PyMuPDF for inspection.
 """
 import argparse
 from pathlib import Path
-import re
 
 from build_design import SCHEMA_TABLES
 from domain_model import ENTITIES
-from rds_data import TITLE, SYSTEM, DESCRIPTIONS, ENTITY_NOTES
-from rds_markdown import ROOT, DOCS, LINK, FIG, Source, table_rows, use_case, figures_in, wide_image, assign_labels
+from rds_data import DESCRIPTIONS, ENTITY_NOTES
+from rds_markdown import ROOT, FIG, Source, table_rows, use_case, figures_in, wide_image, assign_labels
 from rds_word import Book, export_word
 OUTPUT = ROOT / 'rds' / ('private' if __import__('os').environ.get('ARS_PRIVATE') else '') / 'G4-Archery-Recorder-RDS.docx'
 ORG = ('Results Manager', 'Scorer', 'Judge', 'Viewer')
@@ -87,6 +86,17 @@ def build():
                     '7. PIM and PSM grouping']
     assign_labels(ordered(design,[design.get(n) for n in design_first])+[package,component]+class_f+
                   figures_in(design,design.get('6. Database design')), 'III')
+    analysis.link_labels = {'#3-dynamic-model': 'section II.1',
+                            '01-business-requirements.md#scope': 'section I.1',
+                            '02-software-requirements.md#22-user-classes-and-permissions': 'section I.3'}
+    uc09 = next(f for f in analysis.figures.values() if f.path.name.startswith('UC-09') and f.path.parent.name == 'sequence')
+    design.link_labels = {'03-analysis-model.md#uc-09-publish-official-results': f'UC-09 sequence (Figure {uc09.label})',
+                          '02-software-requirements.md#24-assumptions-and-limitations': 'section I.3'}
+    # The classification table links to the first and last drawing of each range.
+    for source in (business, srs, analysis, design):
+        for fig in source.figures.values():
+            design.link_labels['../' + fig.path.relative_to(ROOT).as_posix()] = fig.label
+            fig.caption = source.refs(fig.caption)
     b.cover()
     brief_sections = {'1.':'I.1 Problem description', '2.':'I.5.3 Activity diagrams', '3.':'I.5.1 Use case diagrams',
                       '4.':'I.5.2 Use case descriptions', '5.':'I.4 Nonfunction Requirements (External interfaces)',
@@ -117,6 +127,7 @@ def build():
     h('I.3 System context',2); sec(srs,'2.1 Product perspective'); sec(analysis,context.title)
     h('External Users',4)
     b.num_list([f'**{actor}:** {work} {restriction}' for actor,work,restriction in table_rows(srs.get('2.2 User classes and permissions').lines)[1:]])
+    sec(srs,'Tournament roles and ARS actors')
     h('External Systems',4)
     b.para('None. ARS has no direct connection to another results system. The Results Manager uploads approved entry files and downloads published rankings as PDF or CSV (IF-13, IF-14).')
     h('Stakeholders and operating constraints',4); sec(business,'Stakeholders'); sec(srs,'2.3 Operating environment and constraints'); sec(srs,'2.4 Assumptions and limitations')
@@ -185,12 +196,7 @@ def build():
     for name in ('Dynamic view','Deployment view'):
         view_figures = figures_in(design,design.get(name))
         layout_section(name,5,wide=bool(view_figures) and name=='Dynamic view' and wide_image(view_figures[0]))
-        if name == 'Dynamic view':  # the UC-09 interaction lives in 03; cite its generated label instead of a link
-            uc09 = next(f for f in analysis.figures.values() if f.path.name.startswith('UC-09') and f.path.parent.name == 'sequence')
-            lines = [re.sub(r'\[UC-09 publication interaction\]\([^)]*\)', f'UC-09 sequence (Figure {uc09.label})', l)
-                     for l in design.get(name).lines]
-            b.markdown(design, lines)
-        else: sec(design,name)
+        sec(design,name)
     b.layout(False); h('PIM and PSM grouping',4)
     sec(design,'7. PIM and PSM grouping','PIM and PSM grouping')
     b.layout(False, fresh=True)

@@ -67,7 +67,7 @@ class CommunicationTests(unittest.TestCase):
             ('UC-07', 'compare(sides:', 'Confirm winner'),
             ('UC-09', 'compile(qualification, matches)', 'write(snapshot, PDF)'),
             ('UC-09', 'recheck(matchVersions)', 'saveOfficialFinal('),
-            ('UC-09', 'recheck(sourceVersions', 'setPublishedAt(now)'),
+            ('UC-09', 'recheck(sourceVersions', 'setPublishedAt('),
         ):
             with self.subTest(uc=uc):
                 labels = [(int(n), rest) for _, n, _, rest in messages(uc)]

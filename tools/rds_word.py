@@ -401,7 +401,7 @@ class Book:
                 while end < len(lines) and lines[end].startswith('|'):
                     end += 1
                 if tables:
-                    rows = table_rows(lines[i-1:end])
+                    rows = table_rows(source.refs(row) for row in lines[i-1:end])
                     self.grid(rows, table_title or ' / '.join(rows[0][:2]))
                 i = end
             elif m := re.match(r'^(\d+\.|-)\s+(.*)', line):
@@ -502,7 +502,8 @@ COL_WIDTHS = {
     ('From','Trigger and guard','Destination and effect','Message'): (1.8,3.2,3.8,1.3),
     ('View','Stakeholders','Questions answered','Model kind','Decisions'): (1.5,1.9,3.5,2.0,1.4),
     ('Tables','Keys and integrity boundary'): (2.2,6.4),
-    ('Group','Contents'): (1.4,7.2),
+    ('Role or group','ARS actor','Reason'): (2.1,2.1,4.4),
+    ('Group','Figures','Classification basis'): (1,2,5.6),
     ('Quality attribute','Refinement','Scenario','Importance, difficulty'): (2,3.6,1.2,1.8),
     ('Point','Kind','Attributes and scenarios','Effect'): (2.4,1.3,2.2,4.1),
     ('Style','Consistency (S1, S3)','Availability (S5, S6)','Modifiability (S8, S9)','Operations and team cost','Verdict'): (1.9,1.8,1.5,1.5,1.7,1.6),

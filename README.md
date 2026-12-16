@@ -23,7 +23,6 @@ diagrams/
   analysis/               context, classes, sequence/, communication/, state/
   design/                 architecture, design classes, design sequences, components, deployment, database schema
 tools/                    Python diagram generators, draw.io exporter, RDS builder (build_rds, rds_markdown, rds_word), tests
-.github/workflows/        CI: runs the unit and document consistency tests
 ```
 
 ## Diagrams

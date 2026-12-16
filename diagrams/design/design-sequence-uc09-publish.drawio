@@ -68,7 +68,7 @@
         <mxCell id="v3" value="alt" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=umlFrame;width=48;height=20;fontStyle=1;fillColor=none;strokeColor=#116958;fontColor=#116958;" parent="1" vertex="1">
           <mxGeometry x="458.0" y="685" width="1920.0" height="574" as="geometry" />
         </mxCell>
-        <mxCell id="v3.guard0" value="[versions = approved.sourceVersions and not already published (DD-06)]" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=text;strokeColor=none;fillColor=none;align=left;spacing=0;fontStyle=2;fontSize=10;labelBackgroundColor=#ffffff;" parent="1" vertex="1">
+        <mxCell id="v3.guard0" value="[sources and publication state still match the approved preview (DD-06)]" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=text;strokeColor=none;fillColor=none;align=left;spacing=0;fontStyle=2;fontSize=10;labelBackgroundColor=#ffffff;" parent="1" vertex="1">
           <mxGeometry x="513.0" y="686" width="1860.0" height="18" as="geometry" />
         </mxCell>
         <mxCell id="v3.divider1" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;dashed=1;endArrow=none;strokeColor=#116958;">
@@ -156,7 +156,7 @@
             <mxPoint x="2282.0" y="519" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e15" parent="1" edge="1" value="10: findCurrent(event, kind): RankingRef, publishedAt" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=block;endFill=1;verticalAlign=bottom;edgeStyle=none;exitX=0.5;exitY=0.36427076064200975;exitPerimeter=0;entryX=0.5;entryY=0.36427076064200975;entryPerimeter=0;" source="ll_co" target="ll_rrepo">
+        <mxCell id="e15" parent="1" edge="1" value="10: findCurrent(event, kind): Qualification version, publication state" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=block;endFill=1;verticalAlign=bottom;edgeStyle=none;exitX=0.5;exitY=0.36427076064200975;exitPerimeter=0;entryX=0.5;entryY=0.36427076064200975;entryPerimeter=0;" source="ll_co" target="ll_rrepo">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="770.0" y="562" as="sourcePoint" />
             <mxPoint x="1634.0" y="562" as="targetPoint" />
@@ -168,25 +168,25 @@
             <mxPoint x="1850.0" y="638" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e17" parent="1" edge="1" value="12: save(Ranking{Final, Official, publishedAt, rows, file})" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=block;endFill=1;verticalAlign=bottom;edgeStyle=none;exitX=0.5;exitY=0.5017445917655269;exitPerimeter=0;entryX=0.5;entryY=0.5017445917655269;entryPerimeter=0;" source="ll_co" target="ll_rrepo">
+        <mxCell id="e17" parent="1" edge="1" value="12: save(Ranking{Final, Official, publishedAt, rows, snapshot, file})" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=block;endFill=1;verticalAlign=bottom;edgeStyle=none;exitX=0.5;exitY=0.5017445917655269;exitPerimeter=0;entryX=0.5;entryY=0.5017445917655269;entryPerimeter=0;" source="ll_co" target="ll_rrepo">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="770.0" y="759" as="sourcePoint" />
             <mxPoint x="1634.0" y="759" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e18" parent="1" edge="1" value="13: INSERT INTO ranking, ranking_entry …" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=block;endFill=1;verticalAlign=bottom;edgeStyle=none;exitX=0.5;exitY=0.531751570132589;exitPerimeter=0;entryX=0.5;entryY=0.531751570132589;entryPerimeter=0;" source="ll_rrepo" target="ll_db">
+        <mxCell id="e18" parent="1" edge="1" value="13: INSERT INTO ranking (…, snapshot, pdf) …; INSERT INTO ranking_entry …" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=block;endFill=1;verticalAlign=bottom;edgeStyle=none;exitX=0.5;exitY=0.531751570132589;exitPerimeter=0;entryX=0.5;entryY=0.531751570132589;entryPerimeter=0;" source="ll_rrepo" target="ll_db">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="1634.0" y="802" as="sourcePoint" />
             <mxPoint x="2282.0" y="802" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e19" parent="1" edge="1" value="14: setPublishedAt(version, now, file)" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=block;endFill=1;verticalAlign=bottom;edgeStyle=none;exitX=0.5;exitY=0.5847871598046057;exitPerimeter=0;entryX=0.5;entryY=0.5847871598046057;entryPerimeter=0;" source="ll_co" target="ll_rrepo">
+        <mxCell id="e19" parent="1" edge="1" value="14: setPublishedAt(version, now, approved.snapshot, file)" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=block;endFill=1;verticalAlign=bottom;edgeStyle=none;exitX=0.5;exitY=0.5847871598046057;exitPerimeter=0;entryX=0.5;entryY=0.5847871598046057;entryPerimeter=0;" source="ll_co" target="ll_rrepo">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="770.0" y="878" as="sourcePoint" />
             <mxPoint x="1634.0" y="878" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e20" parent="1" edge="1" value="15: UPDATE ranking SET published_at = ? WHERE id = ? AND published_at IS NULL" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=block;endFill=1;verticalAlign=bottom;edgeStyle=none;exitX=0.5;exitY=0.6147941381716678;exitPerimeter=0;entryX=0.5;entryY=0.6147941381716678;entryPerimeter=0;" source="ll_rrepo" target="ll_db">
+        <mxCell id="e20" parent="1" edge="1" value="15: UPDATE ranking SET published_at = ?, snapshot = ?, pdf = ? WHERE id = ? AND published_at IS NULL" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=block;endFill=1;verticalAlign=bottom;edgeStyle=none;exitX=0.5;exitY=0.6147941381716678;exitPerimeter=0;entryX=0.5;entryY=0.6147941381716678;entryPerimeter=0;" source="ll_rrepo" target="ll_db">
           <mxGeometry relative="1" as="geometry">
             <mxPoint x="1634.0" y="921" as="sourcePoint" />
             <mxPoint x="2282.0" y="921" as="targetPoint" />

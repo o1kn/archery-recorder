@@ -51,7 +51,9 @@ Each row links a use case to the business requirements it serves, the business r
 
 ## Use case ownership
 
-Each member owns the use case specification, the sequence diagram, and the communication diagram of the use cases below. Members write their names in the M1–M5 slots.
+Khắc Trung (M1) maintains UC-01 to UC-03. Quân (M3) maintains UC-04 to UC-11 and integrates the shared models and RDS. Each use case includes its specification, sequence diagram and communication diagram.
+
+The table shows the original allocation, not individual contributions.
 
 | Slot | Member | Use cases |
 |---|---|---|

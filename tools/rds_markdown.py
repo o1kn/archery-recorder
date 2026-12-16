@@ -9,7 +9,8 @@ ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / 'docs'
 HEADING = re.compile(r'^(#{1,6}) (.+)$')
 IMAGE = re.compile(r'^!\[([^]]*)\]\(([^)]+)\)$')
-LINK = re.compile(r'\[([^\]]+)\]\([^)]+\)')
+LINK = re.compile(r'\[([^\]]+)\]\(([^)]+)\)')
+FIG_REF = re.compile(r'\b(Figures? )(\d+[a-z]?)\b(?:(–| and )(\d+[a-z]?)\b)?')
 FIG = re.compile(r'^Figure\s+([\d]+[a-zA-Z]?(?:[.\-][\da-zA-Z]+)*)\.\s+(.*)')
 UC_FIELDS = ('Owner', 'Primary actor', 'Secondary actors', 'Description', 'Trigger', 'Preconditions',
              'Postconditions', 'Normal flow', 'Alternative flows', 'Exceptions', 'Priority', 'Business rules')
@@ -36,6 +37,7 @@ class Source:
         self.path, = DOCS.glob(prefix + '-*.md')
         self.sections = []
         self.figures = {}
+        self.link_labels = {}
         lines = self.path.read_text(encoding='utf-8-sig').splitlines()
         for i, raw in enumerate(lines):
             line = raw.strip()
@@ -67,8 +69,17 @@ class Source:
         return result
 
     def refs(self, text):
-        mapping = {f.source_number: f.label for f in self.figures.values() if f.label}
-        return re.sub(r'\bFigure (\d+[a-z]?)(?!\w)', lambda m: f'Figure {mapping[m[1]]}' if m[1] in mapping else m[0], text)
+        if self.link_labels and '](' in text:
+            text = LINK.sub(lambda m: self.link_labels.get(m[2], m[0]), text)
+        if 'Figure' not in text:
+            return text
+        labels = {f.source_number: f.label for f in self.figures.values()}
+
+        def renumber(match):
+            prefix, first, separator, last = match.groups()
+            return prefix + labels[first] + (separator + labels[last] if last else '')
+
+        return FIG_REF.sub(renumber, text)
 
 
 def table_rows(lines):
