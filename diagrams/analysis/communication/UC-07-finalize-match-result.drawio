@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <mxfile host="app.diagrams.net" agent="Archery Recorder" compressed="false">
   <diagram id="page-1" name="UC-07 communication">
-    <mxGraphModel grid="0" gridSize="10" guides="1" connect="1" page="1" pageScale="1" pageWidth="2022" pageHeight="944.0" background="#ffffff" shadow="0">
+    <mxGraphModel grid="0" gridSize="10" guides="1" connect="1" page="1" pageScale="1" pageWidth="2022" pageHeight="962.0" background="#ffffff" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -41,11 +41,11 @@
         <mxCell id="mt" value="&lt;small&gt;«entity»&lt;/small&gt;&lt;br&gt;&lt;b&gt;&lt;u&gt;:Match&lt;/u&gt;&lt;/b&gt;" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=0;rounded=0;html=1;whiteSpace=wrap;fontSize=13;fontColor=#253d38;strokeWidth=1;spacing=2;fontFamily=Segoe UI;fillColor=#fff4d8;strokeColor=#74978a;" parent="1" vertex="1">
           <mxGeometry x="1790" y="674.0" width="200" height="46" as="geometry" />
         </mxCell>
-        <mxCell id="v12" value="&lt;b&gt;Guard key&lt;/b&gt;&lt;br&gt;[G1]  bye&lt;br&gt;[G2]  forfeited match&lt;br&gt;[G3]  scored match&lt;br&gt;[G4]  within [G3]: both cards verified&lt;br&gt;[G5]  within [G4]: repeat: match remains tied&lt;br&gt;[G6]  within [G5]: arrows were shot&lt;br&gt;[G7]  within [G3]: card missing or not verified" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=note;size=12;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;spacingRight=10;fillColor=#fff8e6;strokeColor=#b08a3e;fontSize=10;fontSize=13;spacingLeft=10;spacingTop=6;whiteSpace=nowrap;" parent="1" vertex="1">
-          <mxGeometry x="32" y="756.0" width="680" height="164" as="geometry" />
+        <mxCell id="v12" value="&lt;b&gt;Guard key&lt;/b&gt;&lt;br&gt;[G1]  Bye: read only&lt;br&gt;[G2]  Ready or Scoring; Judge declares a forfeit&lt;br&gt;[G3]  ReadyToFinalize; scored match&lt;br&gt;[G4]  within [G3]: both cards verified&lt;br&gt;[G5]  within [G4]: repeat: match remains tied&lt;br&gt;[G6]  within [G5]: arrows were shot&lt;br&gt;[G7]  within [G3]: card missing or not verified&lt;br&gt;[G8]  otherwise" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=note;size=12;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;spacingRight=10;fillColor=#fff8e6;strokeColor=#b08a3e;fontSize=10;fontSize=13;spacingLeft=10;spacingTop=6;whiteSpace=nowrap;" parent="1" vertex="1">
+          <mxGeometry x="32" y="756.0" width="680" height="182" as="geometry" />
         </mxCell>
-        <mxCell id="v13" value="&lt;b&gt;Lifecycle conditions  |  MatchControl&lt;/b&gt;&lt;br&gt;4: Bye stands without scores&lt;br&gt;7: forfeit → Finalized&lt;br&gt;20: verified scores and a determined winner → Finalized" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=note;size=12;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;spacingRight=10;fillColor=#fff8e6;strokeColor=#b08a3e;fontSize=10;fontSize=13;spacingLeft=10;spacingTop=6;whiteSpace=nowrap;" parent="1" vertex="1">
-          <mxGeometry x="969.0" y="756.0" width="670" height="92" as="geometry" />
+        <mxCell id="v13" value="&lt;b&gt;Lifecycle conditions  |  MatchControl&lt;/b&gt;&lt;br&gt;4: Bye is read-only&lt;br&gt;6: Ready or Scoring → ReadyToFinalize on confirmed forfeit&lt;br&gt;7: ReadyToFinalize → Finalized with the confirmed winner&lt;br&gt;20: ReadyToFinalize → Finalized after score or shoot-off decision" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=note;size=12;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;spacingRight=10;fillColor=#fff8e6;strokeColor=#b08a3e;fontSize=10;fontSize=13;spacingLeft=10;spacingTop=6;whiteSpace=nowrap;" parent="1" vertex="1">
+          <mxGeometry x="969.0" y="756.0" width="670" height="110" as="geometry" />
         </mxCell>
         <mxCell id="e4" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=none;html=1;rounded=0;endArrow=none;startArrow=none;fontSize=12;fontStyle=1;fontColor=#116958;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;edgeStyle=none;strokeColor=#69877d;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;" source="a3" target="ui">
           <mxGeometry relative="1" as="geometry" />
@@ -75,32 +75,37 @@
         </mxCell>
         <mxCell id="e5.2" parent="e5" vertex="1" connectable="0" value="&lt;b&gt;→ 2&lt;/b&gt;: open(match)" style="edgeLabel;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontSize=13;fontFamily=Segoe UI;fontColor=#253d38;">
           <mxGeometry x="0.0" relative="1" width="310" height="20" as="geometry">
-            <mxPoint x="-155.0" y="-85" as="offset" />
+            <mxPoint x="-155.0" y="-105" as="offset" />
           </mxGeometry>
         </mxCell>
         <mxCell id="e5.6" parent="e5" vertex="1" connectable="0" value="&lt;b&gt;→ 6&lt;/b&gt; [G2]: recordForfeit(match, winner)" style="edgeLabel;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontSize=13;fontFamily=Segoe UI;fontColor=#253d38;">
           <mxGeometry x="0.0" relative="1" width="310" height="20" as="geometry">
-            <mxPoint x="-155.0" y="-65" as="offset" />
+            <mxPoint x="-155.0" y="-85" as="offset" />
           </mxGeometry>
         </mxCell>
         <mxCell id="e5.12" parent="e5" vertex="1" connectable="0" value="&lt;b&gt;→ 12&lt;/b&gt; [G5]: recordTieEnds(match, sides)" style="edgeLabel;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontSize=13;fontFamily=Segoe UI;fontColor=#253d38;">
           <mxGeometry x="0.0" relative="1" width="310" height="20" as="geometry">
-            <mxPoint x="-155.0" y="-45" as="offset" />
+            <mxPoint x="-155.0" y="-65" as="offset" />
           </mxGeometry>
         </mxCell>
         <mxCell id="e5.17" parent="e5" vertex="1" connectable="0" value="&lt;b&gt;← 17&lt;/b&gt; [G4]: return winner and basis" style="edgeLabel;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontSize=13;fontFamily=Segoe UI;fontColor=#253d38;">
           <mxGeometry x="0.0" relative="1" width="310" height="20" as="geometry">
-            <mxPoint x="-155.0" y="-25" as="offset" />
+            <mxPoint x="-155.0" y="-45" as="offset" />
           </mxGeometry>
         </mxCell>
         <mxCell id="e5.19" parent="e5" vertex="1" connectable="0" value="&lt;b&gt;→ 19&lt;/b&gt; [G4]: finalize(match)" style="edgeLabel;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontSize=13;fontFamily=Segoe UI;fontColor=#253d38;">
           <mxGeometry x="0.0" relative="1" width="310" height="20" as="geometry">
-            <mxPoint x="-155.0" y="5" as="offset" />
+            <mxPoint x="-155.0" y="-25" as="offset" />
           </mxGeometry>
         </mxCell>
         <mxCell id="e5.21" parent="e5" vertex="1" connectable="0" value="&lt;b&gt;← 21&lt;/b&gt; [G7]: return blocked: card missing or&lt;br&gt;unverified" style="edgeLabel;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontSize=13;fontFamily=Segoe UI;fontColor=#253d38;">
           <mxGeometry x="0.0" relative="1" width="310" height="37" as="geometry">
-            <mxPoint x="-155.0" y="25" as="offset" />
+            <mxPoint x="-155.0" y="5" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e5.22" parent="e5" vertex="1" connectable="0" value="&lt;b&gt;← 22&lt;/b&gt; [G8]: return blocked: action not&lt;br&gt;allowed in this state" style="edgeLabel;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;fontSize=13;fontFamily=Segoe UI;fontColor=#253d38;">
+          <mxGeometry x="0.0" relative="1" width="310" height="37" as="geometry">
+            <mxPoint x="-155.0" y="42" as="offset" />
           </mxGeometry>
         </mxCell>
         <mxCell id="e6" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=none;html=1;rounded=0;endArrow=none;startArrow=none;fontSize=12;fontStyle=1;fontColor=#116958;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;edgeStyle=none;strokeColor=#69877d;exitX=1;exitY=0.5;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;" source="ctl" target="mt">

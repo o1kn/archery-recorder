@@ -84,7 +84,7 @@ Figure 1. Actor participation in Archery Recorder. [Open image](../diagrams/requ
 
 Each arrow points from the primary actor that starts the use case; no use case starts an interaction with an actor.
 
-The owner is the coursework member responsible for the specification, not a software permission.
+Owner codes identify the original coursework assignments, not software permissions. M1 maintains UC-01 to UC-03 and M3 maintains UC-04 to UC-11.
 
 The diagram has no «include» or «extend» relationships. The main optional behaviour, substitution, is alternative flow A2.1 of UC-02 because it has the same actor, the same entry checks and no goal of its own. Shoot-off recording occurs in UC-06 and UC-07, but on different records and in different states, so the shared part is the ShootOffComparator class (DD-11), not an included use case.
 
@@ -217,11 +217,11 @@ A1, A2 and A3 are signed in; a Scorer acts on assigned cards only. A4 only reads
 | **Secondary actors** | None |
 | **Description** | A3 confirms the match winner and how the match was decided. |
 | **Trigger** | The match ends or the Judge declares a forfeit. |
-| **Preconditions** | The match exists and is not Finalized. |
+| **Preconditions** | A scored result requires ReadyToFinalize and two verified cards. A3 may declare a forfeit only in Ready or Scoring. A recorded Bye is read-only. |
 | **Postconditions** | A finalized contested match identifies its winner and outcome. An official bye identifies the advancing entry without scores. |
 | **Normal flow** | 1. A3 selects the match and reviews both verified cards.<br>2. The system applies set points or cumulative scoring under [F-11](03-analysis-model.md#algorithm-specifications)–[F-12](03-analysis-model.md#algorithm-specifications). If tied, A3 records shoot-off ends and closest ranks; [F-13](03-analysis-model.md#algorithm-specifications) compares scores, then closeness, repeating if needed.<br>3. A3 confirms. The system records the winner and outcome (score or shoot-off) and marks the match Finalized. |
-| **Alternative flows** | For a judge-declared forfeit, A3 records the winner and Forfeit outcome without invented arrow values. A bye recorded in UC-03 already identifies the advancing entry and Bye outcome; no scoring or second finalization is required. |
-| **Exceptions** | A missing verified card, incomplete played end or unresolved tie prevents a scored result. |
+| **Alternative flows** | A3 confirms a forfeit and the winning entry without supplying scores for unplayed ends. Absence at a shoot-off is decided under F-13. For a Bye, the system shows the entry advanced in UC-03 without finalizing again. |
+| **Exceptions** | Reject a result before both cards are issued or after finalization. An incomplete played end or unresolved tie blocks a scored result. |
 | **Priority** | High |
 | **Business rules** | BR-00, BR-01, BR-06, BR-10, BR-12, BR-17, BR-18, BR-19. |
 
@@ -252,7 +252,7 @@ A1, A2 and A3 are signed in; a Scorer acts on assigned cards only. A4 only reads
 | **Description** | A1 publishes the Official Qualification ranking or compiles and publishes the Final ranking for an event. |
 | **Trigger** | The committee requests publication or republication after a correction. |
 | **Preconditions** | The Qualification ranking is Official and its cutoff order is resolved. For final results all contested matches are finalized and official byes recorded. |
-| **Postconditions** | The published Official ranking has a version number and publication time. Earlier published versions remain available. |
+| **Postconditions** | The published version preserves its rows, placing basis and publication time. Earlier versions remain available unchanged. |
 | **Normal flow** | 1. A1 chooses the event and ranking kind. For a Final ranking, the system compiles placings from the Official Qualification ranking and the finalized matches using [F-14](03-analysis-model.md#algorithm-specifications).<br>2. The system checks the sources and shows the ranking, including status-only entries, the placing basis and any match flagged for review. A1 reviews the preview.<br>3. A1 confirms. The system checks that the sources and the publication state are still those the preview showed: the Qualification version is still unpublished, or the latest Final version is unchanged. It then publishes the Qualification version, or saves the Final rows as the next Official version, with the publication time. Either the whole publication is recorded or nothing changes. PDF and CSV use that version's saved rows. |
 | **Alternative flows** | After a correction and renewed Official status, A1 publishes the next version. The published version number increases once; the earlier version is unchanged. Cancelling the preview saves nothing. |
 | **Exceptions** | A Provisional Qualification ranking, an unresolved cutoff tie, open matches in scope, a stale preview or a repeated confirmation of the same preview block publication. If delivery fails after publication, use UC-10 rather than publishing again. |
@@ -272,7 +272,7 @@ A1, A2 and A3 are signed in; a Scorer acts on assigned cards only. A4 only reads
 | **Postconditions** | Lookup and download leave all versions unchanged. |
 | **Normal flow** | 1. The actor selects the event and ranking kind. The system lists published versions and their publication times.<br>2. The actor selects a version and reviews its saved rows, status-only entries and placing basis.<br>3. A1 downloads the same version as PDF or CSV. |
 | **Alternative flows** | Selecting an older version returns that version even when a newer one has been published. A4 has no download, so the flow ends at step 2. |
-| **Exceptions** | If no published version matches, the system reports that no result is available. It never substitutes a Provisional ranking. |
+| **Exceptions** | If no publication matches the event and kind, show an empty list. Unknown and unpublished versions are unavailable. The server rejects downloads without an A1 session. |
 | **Priority** | Medium |
 | **Business rules** | BR-11, BR-12, BR-20, BR-22. |
 
@@ -332,10 +332,10 @@ A1, A2 and A3 are signed in; a Scorer acts on assigned cards only. A4 only reads
 | IF-05 | ScoreEntryUI: A2 | Identify an assigned card; enter arrows, forfeiture flags, signatures and written figures. Save or submit and display the outcome. |
 | IF-06 | VerificationUI: A3 | Compare both records and calculated figures; re-enter a final value, verify, hold or return with a reason. |
 | IF-07 | RankingUI: A3 | Show verified totals, contributors and entry statuses; confirm the ranking; then show cutoff ties and record their shoot-off ends. |
-| IF-08 | MatchResultUI: A3 | Show entries and scoring basis; record shoot-off values and closest ranks or a forfeit; confirm the outcome and winner. |
+| IF-08 | MatchResultUI: A3 | Show the match state. Offer a forfeit in Ready or Scoring, and score comparison, shoot-off and confirmation in ReadyToFinalize. Show a Bye without editing it. |
 | IF-09 | CorrectionUI: A3 | Accept the proposed arrow value and reason; preview affected results and allow approval or cancellation. |
-| IF-10 | PublicationUI: A1 | Select event and ranking kind, preview or show blockers, confirm publication and return version and time. |
-| IF-11 | LookupUI: A1, A4 | Select a published ranking version and inspect its rows. A1 can also download PDF or CSV. |
+| IF-10 | PublicationUI: A1 | Select event and ranking kind. Show blockers or preview the rows and placing basis. On publication, return the version and time. |
+| IF-11 | LookupUI: A1, A4 | Choose an event and ranking kind (Qualification or Final), then a published version. Show the saved rows and placing basis. Only A1 can download PDF or CSV. |
 | IF-13 | EntryFileReader: entry file | Read athlete number, name, gender, Member Association and event entry from an approved file; preview errors before saving. |
 | IF-14 | ResultExportWriter: result files | Render the selected published version as PDF or CSV with its event, ranking kind, version and publication time. No external results API is required. |
 | IF-15 | Hardware | Standard browser device with display, keyboard or touch and ordinary upload and download. |
@@ -371,7 +371,7 @@ NFR-04 through NFR-06 and NFR-10 are retired identifiers and have not been reass
 | Match | The round schedules matches. Identify the entries, winner and outcome; a bye has one entry and no card. |
 | Scorecard, End, Arrow | A numbered card belongs to one entry and round and optionally a match. Keep position, card pair, written figures and signatures apart from derived totals. Ends contain arrows; shoot-off arrows can carry closest ranks. |
 | Correction, User | Identify the Scorer assigned to a card, its verifier and the Judge who approved each arrow correction, including reason, old and new values and time. |
-| Ranking, RankingEntry | Each qualification or final ranking has a version, status and optional publication time. Rows place entries and identify counted cards; a status-only row has no rank. |
+| Ranking, RankingEntry | Each ranking has an event, kind, version, status and optional publication time. Preserve counted card revisions and the published basis for each place. Status-only rows have neither rank nor countable total. |
 
 The [entity class diagram](../diagrams/analysis/entity-classes.png) shows all 14 entities. Audit history is specified in the design (BR-00, NFR-08).
 
