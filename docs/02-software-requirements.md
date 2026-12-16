@@ -84,7 +84,7 @@ Figure 1. Actor participation in Archery Recorder. [Open image](../diagrams/requ
 
 Only primary actors initiate interactions. Arrows point from each actor to the use case.
 
-Owner identifies the responsible member or original allocation slot and grants no permissions. M1 (Khắc Trung) maintains UC-01 to UC-03; M3 (Quân) maintains UC-04 to UC-11.
+Owner identifies the team member [assigned to review the use case](00-brief-traceability.md#use-case-ownership). The actor's role determines system permissions.
 
 The diagram uses neither «include» nor «extend». Substitution shares UC-02's actor and entry checks without a separate goal, so it remains alternative flow A2.1. UC-06 and UC-07 record shoot-offs on different records in different states. They share the ShootOffComparator class (DD-11).
 
@@ -93,11 +93,11 @@ The diagram uses neither «include» nor «extend». Substitution shares UC-02's
 | UC-01 | Configure Event | A1 | Khắc Trung |
 | UC-02 | Record Entries | A1 | Khắc Trung |
 | UC-03 | Prepare Scorecards | A1 | Khắc Trung |
-| UC-04 | Enter Scorecard | A2 | M2 |
-| UC-05 | Verify Scorecard | A3 | M2 |
+| UC-04 | Enter Scorecard | A2 | Văn Hiến |
+| UC-05 | Verify Scorecard | A3 | Văn Hiến |
 | UC-06 | Finalize Qualification Ranking | A3 | Quân |
-| UC-07 | Finalize Match Result | A3 | M4 |
-| UC-08 | Correct Verified Score | A3 | M4 |
+| UC-07 | Finalize Match Result | A3 | Đình Phong |
+| UC-08 | Correct Verified Score | A3 | Đình Phong |
 | UC-09 | Publish Official Results | A1 | Tuấn |
 | UC-10 | Look Up Published Results | A1, A4 | Tuấn |
 | UC-11 | View Live Scores | A4 | Quân |
@@ -161,7 +161,7 @@ A1, A2 and A3 sign in. Scorers use only assigned cards. A4 has read-only access 
 
 | Field | Specification |
 |---|---|
-| **Owner** | M2 |
+| **Owner** | Văn Hiến |
 | **Primary actor** | A2 Scorer |
 | **Secondary actors** | None |
 | **Description** | A2 records final arrow values and signed paper figures on an assigned card. |
@@ -178,7 +178,7 @@ A1, A2 and A3 sign in. Scorers use only assigned cards. A4 has read-only access 
 
 | Field | Specification |
 |---|---|
-| **Owner** | M2 |
+| **Owner** | Văn Hiến |
 | **Primary actor** | A3 Judge |
 | **Secondary actors** | None |
 | **Description** | A3 reconciles both records, then verifies, returns or holds the submitted card. |
@@ -212,7 +212,7 @@ A1, A2 and A3 sign in. Scorers use only assigned cards. A4 has read-only access 
 
 | Field | Specification |
 |---|---|
-| **Owner** | M4 |
+| **Owner** | Đình Phong |
 | **Primary actor** | A3 Judge |
 | **Secondary actors** | None |
 | **Description** | A3 confirms the winner and the basis for the decision. |
@@ -229,7 +229,7 @@ A1, A2 and A3 sign in. Scorers use only assigned cards. A4 has read-only access 
 
 | Field | Specification |
 |---|---|
-| **Owner** | M4 |
+| **Owner** | Đình Phong |
 | **Primary actor** | A3 Judge |
 | **Secondary actors** | None |
 | **Description** | A3 reviews the evidence and impact before approving a verified arrow correction. |

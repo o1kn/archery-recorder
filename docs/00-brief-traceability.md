@@ -1,5 +1,7 @@
 # Brief Traceability
 
+[Responsibilities by member](#use-case-ownership) · [Brief items](#item-map) · [Use case traceability](#use-case-traceability)
+
 This page maps each item of the [project brief](brief/project-brief.md) to the section that answers it. The documents follow industry structures:
 
 | Document | Structure | Brief items |
@@ -51,14 +53,91 @@ Each row links a use case to the business requirements it serves, the business r
 
 ## Use case ownership
 
-Khắc Trung (M1) maintains UC-01 to UC-03. Quân (M3) maintains UC-04 to UC-11 and integrates the shared models and RDS. Each use case includes its specification, sequence diagram and communication diagram.
+Select a **member** for their review checklist or a **use case** for its specification. This plan covers the three [project tasks](brief/project-brief.md) and the group defense.
 
-The table shows the original allocation, not individual contributions.
-
-| Slot | Member | Use cases |
+| Member | Assigned use cases | Shared work to lead |
 |---|---|---|
-| M1 | Khắc Trung | UC-01, UC-02, UC-03 |
-| M2 | | UC-04, UC-05 |
-| M3 | Quân | UC-06, UC-11 |
-| M4 | | UC-07, UC-08 |
-| M5 | Tuấn | UC-09, UC-10 |
+| [M1 · Đỗ Khắc Trung](#m1-setup-and-entries) | [UC-01 Configure event](02-software-requirements.md#uc-01-configure-event)<br>[UC-02 Record entries](02-software-requirements.md#uc-02-record-entries)<br>[UC-03 Prepare scorecards](02-software-requirements.md#uc-03-prepare-scorecards) | [BRD](01-business-requirements.md#purpose-and-background), [workflow](01-business-requirements.md#business-process), [actors and use cases](02-software-requirements.md#31-use-case-diagram-and-owners), [system context](03-analysis-model.md#context-and-external-boundaries) |
+| [M2 · Lý Văn Hiến](#m2-score-entry-and-verification) | [UC-04 Enter scorecard](02-software-requirements.md#uc-04-enter-scorecard)<br>[UC-05 Verify scorecard](02-software-requirements.md#uc-05-verify-scorecard) | [External and boundary classes](../diagrams/analysis/external-boundary-classes.png), [data requirements](02-software-requirements.md#36-data-requirements-summary), [entity model](03-analysis-model.md#entity-classes) |
+| [M3 · Đỗ Trí Quân](#m3-qualification-and-live-scores) | [UC-06 Finalize qualification ranking](02-software-requirements.md#uc-06-finalize-qualification-ranking)<br>[UC-11 View live scores](02-software-requirements.md#uc-11-view-live-scores) | [Quality requirements](02-software-requirements.md#35-non-functional-requirements), [integration](04-architecture-design.md#1-from-communication-diagrams-to-architecture), [design decisions](04-architecture-design.md#2-design-decisions-and-transformations), [evaluation](04-architecture-design.md#3-design-evaluation-and-improved-architecture), [RDS build](../README.md#rds-document) |
+| [M4 · Nguyễn Đình Phong](#m4-match-results-and-corrections) | [UC-07 Finalize match result](02-software-requirements.md#uc-07-finalize-match-result)<br>[UC-08 Correct verified score](02-software-requirements.md#uc-08-correct-verified-score) | [Control hierarchy](03-analysis-model.md#control-hierarchy), [components and packages](04-architecture-design.md#logical-and-structural-view), [scoring policies](04-architecture-design.md#validators-and-calculation-policies) |
+| [M5 · Nông Tuấn Anh](#m5-publication-and-lookup) | [UC-09 Publish official results](02-software-requirements.md#uc-09-publish-official-results)<br>[UC-10 Look up published results](02-software-requirements.md#uc-10-look-up-published-results) | [Deployment](04-architecture-design.md#deployment-view), [database schema](04-architecture-design.md#6-database-design), [PIM and PSM](04-architecture-design.md#7-pim-and-psm-grouping) |
+
+**Current maintenance:** Khắc Trung maintains UC-01 to UC-03. Quân maintains UC-04 to UC-11 and integrates the shared models and RDS. See the Record of Changes in the [RDS](../rds/G4-Archery-Recorder-RDS.pdf) for completed work.
+
+The checklists use RDS section numbers. Each ID group links to its source table. The lead checks the listed rules and decisions across all affected use cases. Other members use the [traceability table](#use-case-traceability) to find the rules their flows depend on.
+
+### M1 Setup and entries
+
+| RDS | What to review |
+|---|---|
+| I.1–I.3 · Scope | [Purpose](01-business-requirements.md#purpose-and-background), [stakeholders](01-business-requirements.md#stakeholders), [objectives](01-business-requirements.md#business-objectives), [scope](01-business-requirements.md#scope), [terms](02-software-requirements.md#12-definitions-and-acronyms), [actor responsibilities](02-software-requirements.md#tournament-roles-and-ars-actors) and [assumptions](02-software-requirements.md#24-assumptions-and-limitations). |
+| I.1–I.5 · Requirements | [BRQ-01–03, 07](01-business-requirements.md#business-requirements) · [BR-01–03, 08](02-software-requirements.md#33-business-rules) · [IF-02–04, 13](02-software-requirements.md#34-external-interfaces) · [NFR-12](02-software-requirements.md#35-non-functional-requirements). |
+| I.3, I.5 · Diagrams | [Context](../diagrams/analysis/context.png) · [Use cases](../diagrams/requirements/use-case.png) · [Competition day](../diagrams/requirements/business-process-p1.png) · [Corrections, publication and paper fallback](../diagrams/requirements/business-process-p2.png). |
+| II.1 · Interactions | [UC-01](03-analysis-model.md#uc-01-configure-event): [sequence](../diagrams/analysis/sequence/UC-01-configure-event.png), [communication](../diagrams/analysis/communication/UC-01-configure-event.png).<br>[UC-02](03-analysis-model.md#uc-02-record-entries): [sequence](../diagrams/analysis/sequence/UC-02-record-entries.png), [communication](../diagrams/analysis/communication/UC-02-record-entries.png).<br>[UC-03](03-analysis-model.md#uc-03-prepare-scorecards): [sequence](../diagrams/analysis/sequence/UC-03-prepare-scorecards.png), [communication](../diagrams/analysis/communication/UC-03-prepare-scorecards.png). |
+| III.1–III.2 · Setup | [Setup collaborations](../diagrams/design/integrated-communication-p2.png) · [DD-14, 22](04-architecture-design.md#2-design-decisions-and-transformations). Check age class, team size and the substitution deadline. |
+| III.4–III.5 · Classes and data | [EventConfigCoordinator, EntryCoordinator, ScorecardSetupCoordinator](04-architecture-design.md#use-case-coordinators) · [RuleValidator, EntryValidator, AssignmentValidator](04-architecture-design.md#validators-and-calculation-policies) · [IEntryFile](04-architecture-design.md#server-contracts-and-file-boundaries) · [tournament, event, round, member_association, athlete, entry, entry_member](04-architecture-design.md#6-database-design). |
+
+**Defense:** Why does a bye create no card? Show [M2](#m2-score-entry-and-verification) where a contested card starts as [NotEntered](03-analysis-model.md#scorecardcontrol) and [M4](#m4-match-results-and-corrections) how a [Paired match becomes Bye or Ready](03-analysis-model.md#matchcontrol).
+
+[Back to members](#use-case-ownership)
+
+### M2 Score entry and verification
+
+| RDS | What to review |
+|---|---|
+| I.1–I.5 · Requirements | [BRQ-04–05](01-business-requirements.md#business-requirements) · [BR-05–06, 13–16](02-software-requirements.md#33-business-rules) · [IF-05–06](02-software-requirements.md#34-external-interfaces) · [NFR-02–03, 09](02-software-requirements.md#35-non-functional-requirements). |
+| I.3, I.6, II.1 · Static model | [External and boundary classes](../diagrams/analysis/external-boundary-classes.png) · [Object classification](03-analysis-model.md#1-object-structuring) · [Entity diagram](../diagrams/analysis/entity-classes.png) · [Entity attributes](03-analysis-model.md#entity-classes) · [Data dictionary](02-software-requirements.md#36-data-requirements-summary). |
+| II.1 · [UC-04](03-analysis-model.md#uc-04-enter-scorecard) | Sequence: [overview](../diagrams/analysis/sequence/UC-04-enter-scorecard-p1.png), [identify](../diagrams/analysis/sequence/UC-04-enter-scorecard-p2.png), [draft](../diagrams/analysis/sequence/UC-04-enter-scorecard-p3.png), [submit](../diagrams/analysis/sequence/UC-04-enter-scorecard-p4.png).<br>Communication: [identify](../diagrams/analysis/communication/UC-04-enter-scorecard-p1.png), [draft](../diagrams/analysis/communication/UC-04-enter-scorecard-p2.png), [submit](../diagrams/analysis/communication/UC-04-enter-scorecard-p3.png). |
+| II.1 · [UC-05](03-analysis-model.md#uc-05-verify-scorecard) | Sequence: [overview](../diagrams/analysis/sequence/UC-05-verify-scorecard-p1.png), [open](../diagrams/analysis/sequence/UC-05-verify-scorecard-p2.png), [review evidence](../diagrams/analysis/sequence/UC-05-verify-scorecard-p3.png), [record decision](../diagrams/analysis/sequence/UC-05-verify-scorecard-p4.png).<br>[Communication](../diagrams/analysis/communication/UC-05-verify-scorecard.png). |
+| II.1–II.2 · Scoring | [F-01–06: totals and reconciliation](03-analysis-model.md#algorithm-specifications) · [Scorecard states](../diagrams/analysis/state/scorecard.png) · [Transition guards](03-analysis-model.md#scorecardcontrol). |
+| III.1–III.2 · Design | [Scorecard collaborations](../diagrams/design/integrated-communication-p3.png) · [Submission transaction](../diagrams/design/design-sequence-uc04-submit.png) · [DD-02–03, 05, 20](04-architecture-design.md#2-design-decisions-and-transformations). |
+| III.4–III.5 · Classes and data | [Domain classes](../diagrams/design/design-classes-p1.png) · [Boundaries and interfaces](../diagrams/design/design-classes-p3.png) · [ScorecardControl](04-architecture-design.md#scorecardcontrol) · [AuthorizationPolicy, ScoreCalculator](04-architecture-design.md#validators-and-calculation-policies) · [user, scorecard, end, arrow](04-architecture-design.md#6-database-design). |
+
+**Defense:** How does the Judge reconcile two different signed totals? Explain why [M3](#m3-qualification-and-live-scores) can display a draft on the scoreboard but cannot count it in an official ranking.
+
+[Back to members](#use-case-ownership)
+
+### M3 Qualification and live scores
+
+| RDS | What to review |
+|---|---|
+| I.1–I.5 · Requirements | [BRQ-06, 12–13](01-business-requirements.md#business-requirements) · [BR-00, 04, 07, 12, 21](02-software-requirements.md#33-business-rules) · [IF-01, 07, 16–17](02-software-requirements.md#34-external-interfaces) · [NFR-01, 07–08, 13](02-software-requirements.md#35-non-functional-requirements). Check [access by role](02-software-requirements.md#22-user-classes-and-permissions) and consolidate all quality targets. |
+| II.1 · Interactions | [UC-06](03-analysis-model.md#uc-06-finalize-qualification-ranking): [sequence](../diagrams/analysis/sequence/UC-06-finalize-qualification-ranking.png), [communication](../diagrams/analysis/communication/UC-06-finalize-qualification-ranking.png).<br>[UC-11](03-analysis-model.md#uc-11-view-live-scores): [sequence](../diagrams/analysis/sequence/UC-11-view-live-scores.png), [communication](../diagrams/analysis/communication/UC-11-view-live-scores.png). |
+| II.1–II.2 · Ranking | [F-07–10: ranking, cutoff and seeding](03-analysis-model.md#algorithm-specifications) · [Ranking states](../diagrams/analysis/state/ranking.png) · [Transition guards](03-analysis-model.md#rankingcontrol) · [Qualification example](03-analysis-model.md#qualification-uc-06). |
+| III.1 · Integration | Combine all five groups' interactions in the [subsystem view](../diagrams/design/integrated-communication-p1.png). Check [ranking and matches](../diagrams/design/integrated-communication-p4.png), [live scores](../diagrams/design/integrated-communication-p6.png) and the [preliminary architecture](../diagrams/design/preliminary-architecture.png). |
+| III.2 · Architecture | [DD-01, 04, 10, 12–13, 16–17, 21, 23–24](04-architecture-design.md#2-design-decisions-and-transformations) · [Evaluation and tradeoffs](04-architecture-design.md#3-design-evaluation-and-improved-architecture) · [Improved design](../diagrams/design/improved-architecture.png) · [Concurrent tasks](../diagrams/design/task-architecture.png) · [Architecture views](04-architecture-design.md#4-architecture-views). |
+| III.4–III.5 · Classes and data | [RankingControl](04-architecture-design.md#rankingcontrol) · [RankingCalculator, SeedCalculator, LiveScoreboard](04-architecture-design.md#validators-and-calculation-policies) · [LiveScoreCoordinator](04-architecture-design.md#use-case-coordinators) · [ICommand, ISession, IScoreFeed](04-architecture-design.md#server-contracts-and-file-boundaries) · [ranking, ranking_entry, ranking_entry_card, audit_entry](04-architecture-design.md#6-database-design). |
+| III.6 · Integration checks | Check [business sources](01-business-requirements.md#references), [requirements](02-software-requirements.md#references), [analysis](03-analysis-model.md#references) and [design](04-architecture-design.md#references) before the [RDS build](../README.md#rds-document). |
+
+**Defense:** When do equal totals require [M4's shoot-off comparison](#m4-match-results-and-corrections)? Show [M5](#m5-publication-and-lookup) why an Official qualification ranking may still be ineligible for publication. Explain how a reconnect restores the live board.
+
+[Back to members](#use-case-ownership)
+
+### M4 Match results and corrections
+
+| RDS | What to review |
+|---|---|
+| I.1–I.5 · Requirements | [BRQ-08–09](01-business-requirements.md#business-requirements) · [BR-09–10, 17–19](02-software-requirements.md#33-business-rules) · [IF-08–09](02-software-requirements.md#34-external-interfaces). |
+| II.1 · Interactions | [UC-07](03-analysis-model.md#uc-07-finalize-match-result): [sequence](../diagrams/analysis/sequence/UC-07-finalize-match-result.png), [communication](../diagrams/analysis/communication/UC-07-finalize-match-result.png).<br>[UC-08](03-analysis-model.md#uc-08-correct-verified-score): [sequence](../diagrams/analysis/sequence/UC-08-correct-verified-score.png), [communication](../diagrams/analysis/communication/UC-08-correct-verified-score.png). |
+| II.1–II.2 · Match logic | [Control hierarchy](../diagrams/analysis/control-classes.png) · [F-11–13: set scoring, cumulative scoring and shoot-offs](03-analysis-model.md#algorithm-specifications) · [Match states](../diagrams/analysis/state/match.png) · [Transition guards](03-analysis-model.md#matchcontrol) · [Gold medal match example](03-analysis-model.md#gold-medal-match-176-kim-woojin-kor-v-ellison-brady-usa). |
+| III.1–III.3 · Design | Review match outcomes with [M3](#m3-qualification-and-live-scores) and correction effects with [M5](#m5-publication-and-lookup). Cover [DD-09, 11, 18](04-architecture-design.md#2-design-decisions-and-transformations): review flags, shared tie resolution and the Strategy pattern for match scoring. Check the [components](../diagrams/design/components.png) and [packages](../diagrams/design/packages.png). |
+| III.4–III.5 · Classes and data | [Controls and policies](../diagrams/design/design-classes-p2.png) · [MatchControl](04-architecture-design.md#matchcontrol) · [CorrectionCoordinator](04-architecture-design.md#use-case-coordinators) · [MatchScoringPolicy, SetSystemPolicy, CumulativeScorePolicy, ShootOffComparator, ImpactAnalyzer](04-architecture-design.md#validators-and-calculation-policies) · [match, correction](04-architecture-design.md#6-database-design). |
+
+**Defense:** Trace a correction after a match is finalized. Which result stays unchanged, which ranking gets a new version and what does the Results Manager see before publication?
+
+[Back to members](#use-case-ownership)
+
+### M5 Publication and lookup
+
+| RDS | What to review |
+|---|---|
+| I.1–I.5 · Requirements | [BRQ-10–11](01-business-requirements.md#business-requirements) · [BR-11, 20, 22](02-software-requirements.md#33-business-rules) · [IF-10–11, 14–15](02-software-requirements.md#34-external-interfaces) · [NFR-11](02-software-requirements.md#35-non-functional-requirements). |
+| II.1 · Interactions | [UC-09](03-analysis-model.md#uc-09-publish-official-results): [sequence](../diagrams/analysis/sequence/UC-09-publish-official-results.png), [communication](../diagrams/analysis/communication/UC-09-publish-official-results.png).<br>[UC-10](03-analysis-model.md#uc-10-look-up-published-results): [sequence](../diagrams/analysis/sequence/UC-10-look-up-published-results.png), [communication](../diagrams/analysis/communication/UC-10-look-up-published-results.png). |
+| II.1–II.2 · Publication | [F-14: final places](03-analysis-model.md#algorithm-specifications) · [Worked example](03-analysis-model.md#final-ranking-below-the-medals-f-14-constructed) · [Publication on the RankingControl lifecycle](03-analysis-model.md#rankingcontrol). |
+| III.1–III.2 · Design | [Correction, publication and lookup](../diagrams/design/integrated-communication-p5.png) · [Publication transaction](../diagrams/design/design-sequence-uc09-publish.png) · [DD-06–08, 15, 19](04-architecture-design.md#2-design-decisions-and-transformations) · [Deployment](../diagrams/design/deployment.png) · [PIM and PSM classification](04-architecture-design.md#7-pim-and-psm-grouping). |
+| III.4–III.5 · Classes and data | [PublicationCoordinator, LookupCoordinator](04-architecture-design.md#use-case-coordinators) · [FinalRankingCalculator](04-architecture-design.md#validators-and-calculation-policies) · [IRankingRead, IRankingRepository, IExport](04-architecture-design.md#server-contracts-and-file-boundaries) · [Database schema](../diagrams/design/database-schema.png) · [Keys, constraints and frozen ranking fields](04-architecture-design.md#6-database-design). |
+
+**Defense:** After [M4](#m4-match-results-and-corrections) approves a correction, why must a download of an earlier version still show the original rows? Explain who can view a result and who can export it.
+
+[Back to members](#use-case-ownership)

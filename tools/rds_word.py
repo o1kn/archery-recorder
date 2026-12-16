@@ -5,6 +5,7 @@ from io import BytesIO
 from pathlib import Path
 import re
 import subprocess
+from urllib.parse import urljoin
 
 from docx import Document
 from docx.enum.section import WD_ORIENT, WD_SECTION
@@ -32,10 +33,11 @@ def xml(tag, **attrs):
     return el
 
 
-def hyperlink(p, label, url):
+def hyperlink(p, label, url, size=12):
     link = xml('hyperlink')
     link.set(qn('r:id'), p.part.relate_to(url, RT.HYPERLINK, is_external=True))
     run = p.add_run(label.translate(PUNCTUATION))
+    run.font.size = Pt(size)
     run.font.color.rgb = RGBColor.from_string('14558A')
     run.underline = True
     link.append(run._r)
@@ -59,6 +61,16 @@ def inline(p, text, bold=False):
         if ital or code:
             run.italic = True
     return p
+
+
+def _linked_text(p, text, source='', size=12):
+    base = GITHUB + DOCS.relative_to(ROOT).as_posix() + '/' + source
+    pos = 0
+    for match in LINK.finditer(text):
+        inline(p, text[pos:match.start()])
+        hyperlink(p, match[1], urljoin(base, match[2]), size)
+        pos = match.end()
+    inline(p, text[pos:])
 
 
 class Book:
@@ -273,12 +285,15 @@ class Book:
         return t
 
     @staticmethod
-    def cell_text(p, text, *, size=12, bold=False, alignment=WD_ALIGN_PARAGRAPH.LEFT, after=3):
+    def cell_text(p, text, *, size=12, bold=False, alignment=WD_ALIGN_PARAGRAPH.LEFT, after=3, links_from=None):
         pf = p.paragraph_format
         pf.first_line_indent = pf.left_indent = Pt(0)
         pf.alignment = alignment
         pf.space_before, pf.space_after, pf.line_spacing = Pt(0), Pt(after), 1.0
-        inline(p,text,bold)
+        if links_from and not bold:
+            _linked_text(p, text, links_from, size)
+        else:
+            inline(p,text,bold)
         for run in p.runs:
             run.font.size = Pt(size)
 
@@ -295,7 +310,7 @@ class Book:
             for p in cell.iter(qn('w:p')):
                 Paragraph(p, row).paragraph_format.keep_with_next = keep_next
 
-    def grid(self, rows, caption=None, widths=None, bands=(), size=11, after=3, prototype=None):
+    def grid(self, rows, caption=None, widths=None, bands=(), size=11, after=3, prototype=None, links_from=None):
         if caption:
             self.table_caption(caption)
         widths = widths or COL_WIDTHS.get(tuple(rows[0])) or [1] * len(rows[0])
@@ -316,7 +331,7 @@ class Book:
             for j, (c, content) in enumerate(zip(cells, row, strict=True)):
                 c.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.TOP
                 p = c.paragraphs[0]
-                self.cell_text(p,content,size=size,bold=i==0 or (i in bands and j==0),after=after,
+                self.cell_text(p,content,size=size,bold=i==0 or (i in bands and j==0),after=after,links_from=links_from,
                                alignment=WD_ALIGN_PARAGRAPH.CENTER if i == 0 or i in bands and j==0 else WD_ALIGN_PARAGRAPH.LEFT)
             # Keep the first three records with the caption. Word measures
             # whether the whole table fits, since row count alone cannot tell.
@@ -345,22 +360,14 @@ class Book:
             p.paragraph_format.left_indent = Pt(18)
             p.paragraph_format.first_line_indent = Pt(-18)
             p.alignment = WD_ALIGN_PARAGRAPH.LEFT
-            pos = 0
-            for match in LINK.finditer(text):
-                inline(p, text[pos:match.start()])
-                label, url = match.groups()
-                if not url.startswith('https://'):
-                    url = GITHUB + (DOCS / url).relative_to(ROOT).as_posix()
-                hyperlink(p, label, url)
-                pos = match.end()
-            inline(p, text[pos:])
+            _linked_text(p, text)
 
     def use_case_table(self, name, fields):
         self.table_caption('Use case description for '+name[6:])
         table = self.new_table(None,outside=12,prototype='uc')
         rows = [
             [('ID and Name', [name])],
-            [('Created By',fields['Owner']), ('Date Created',[DATE])],
+            [('Owner',fields['Owner']), ('Date Created',[DATE])],
             [('Primary Actor',fields['Primary actor']), ('Secondary Actors',fields['Secondary actors'])],
             *[[(k.title(), fields[k])] for k in UC_FIELDS[3:]],
         ]
@@ -534,7 +541,7 @@ class Book:
 
 
 COL_WIDTHS = {
-    ('ID','Use case','Actor','Owner'): (1.4,5,1,1),
+    ('ID','Use case','Actor','Owner'): (1.4,4.4,1,1.6),
     ('ID','Interface','Input, action and response'): (1,2.8,5.4),
     ('ID','Acceptance criterion','How to measure'): (1.05,3.5,4.4),
     ('Class group','What to look up'): (2.6,5.6),

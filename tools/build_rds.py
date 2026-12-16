@@ -107,7 +107,8 @@ def build():
                       '10.':'III.2 System High-Level Design (Design evaluation and improved architecture)',
                       '11.':'III.2 System High-Level Design (Architecture views); III.3 Component and Package Diagram',
                       '12.':'III.4 Detail Design; III.5 Database Design', '13.':'III.2 System High-Level Design (PIM and PSM grouping)'}
-    items = [row[0] for row in table_rows(Source('00').get('Item map').lines)[1:]]
+    trace = Source('00')
+    items = [row[0] for row in table_rows(trace.get('Item map').lines)[1:]]
     if {i.split()[0] for i in items} != set(brief_sections):
         raise ValueError('Brief item index is out of step with docs/00 Item map')
     b.next_break = True; h('Brief item index',4)
@@ -146,6 +147,9 @@ def build():
     h('External interfaces',4); sec(srs,'3.4 External interfaces','External interfaces')
     h('I.5 Functional requirements',2); h('I.5.1 Use case diagrams',3)
     sec(srs,'3.1 Use case diagram and owners','Use cases and responsible members')
+    b.para('Select a member to open their checklist on GitHub. Each use case and shared task links to its source.').paragraph_format.keep_with_next = True
+    b.grid(table_rows(trace.get('Use case ownership').lines), 'Team responsibilities',
+           widths=(2.4, 3.6, 3.4), links_from=trace.path.name)
     h('I.5.2 Use case descriptions',3); sec(srs,uc_title)
     for name,fields in specs:
         b.use_case_table(name,fields)
