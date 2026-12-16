@@ -55,13 +55,13 @@ Read each association name from source to target: the triangle points along the 
 | Class | Purpose | Key attributes |
 |---|---|---|
 | Tournament | Provides the heading and dates for the competition. | name, venue, startDate, endDate |
-| Event | Groups entries and rounds for one competition category. | division, gender, ageClass, type, status |
+| Event | Groups entries and rounds for one competition category. | division, gender, ageClass, type, status, substitutionDeadline |
 | Round | Specifies what the entrants shoot. | kind, stage, distanceM, endCount, arrowsPerEnd |
 | MemberAssociation | Identifies the association that registers an athlete. | code, name |
 | Athlete | Identifies a competitor on the roster. | athleteNo, name, gender |
 | Entry | Registers one athlete, two Mixed Team members or three team members in an event. | entryNo, status, statusNote |
-| Match | Identifies the contestants and, once resolved, the winner. | matchNo, status, outcome |
-| Scorecard | Records one entry’s arrows for a round and, in match play, a match. | cardNo, targetButt, position, cardPair, status, writtenTotal, written10s, writtenXs, written9s, athleteSigned, scorerSigned, /total, /tens, /xs, /nines |
+| Match | Identifies the contestants and, once resolved, the winner. | matchNo, status, outcome, byeNotice |
+| Scorecard | Records one entry’s arrows for a round and, in match play, a match. | cardNo, targetButt, position, detail, cardPair, status, writtenTotal, written10s, writtenXs, written9s, athleteSigned, scorerSigned, /total, /tens, /xs, /nines |
 | End | Groups regular or shoot-off arrows; a regular end in the set system earns set points. | endNo, kind, /endTotal, /setPoints |
 | Arrow | Keeps the recorded value even if its score is lost. | seq, value, forfeited, closestRank |
 | Correction | Records who approved a change to a verified arrow and why. | reason, oldValue, newValue, correctedAt |
@@ -158,7 +158,7 @@ A message between two software objects is written as an operation with its argum
 
 ### UC-01 Configure event
 
-The Results Manager configures an event and its rounds. RuleValidator checks division, gender, age class, event type, distance, ends and arrows per end before the coordinator saves them.
+The Results Manager configures an event and its rounds, including, for a Team or Mixed Team event, the substitution deadline from the approved schedule. The coordinator asks the Tournament whether the category already has an event, and RuleValidator checks division, gender, age class, event type, distance, ends and arrows per end before the coordinator saves them as a Draft event. Missing settings, a duplicate event or an unsupported combination saves nothing. The Results Manager may revise the Draft: the coordinator asks the Tournament again for another event with the revised category, excluding the Draft itself, and RuleValidator validates the settings again. When the Results Manager confirms the Draft, RuleValidator checks that a Team or Mixed Team event has its substitution deadline, and only then does the coordinator open the event.
 
 ![UC-01 sequence: Configure event](../diagrams/analysis/sequence/UC-01-configure-event.png)
 
@@ -170,7 +170,7 @@ Figure 6. UC-01 communication: Configure event. [Open image](../diagrams/analysi
 
 ### UC-02 Record entries
 
-EntryValidator checks identities, Member Association, duplicates, team eligibility and that each athlete keeps one age class before the Results Manager accepts the entries. In the Substitution flow, the Results Manager records when the Team Manager’s written notice was received. Before the team’s first match-play card exists, the validator permits a replacement who shot the Qualification Round for the same Member Association and division (Art. 11.4.5). The qualification scores used for seeding do not change.
+The coordinator reads the registered Member Associations and the athletes' existing entries and age classes, and EntryValidator checks identities, Member Association, duplicates, team eligibility and that each athlete keeps one age class before the Results Manager accepts the entries, and checks them again when they are saved, so a preview that has become stale saves nothing. In the Substitution flow, the Results Manager names the team, the outgoing member and the replacement and records when the Team Manager’s written notice was received. The coordinator takes the event lock, which card creation also takes, and reads the deadline and the team's cards under it. The validator checks that the outgoing athlete is a member and that the team still meets BR-03 after the swap. Before the team’s first match-play card exists, the validator permits a replacement who shot the Qualification Round for the same Member Association and division, if the notice arrived by the substitution deadline read from the Event (Art. 11.4.5). An accepted substitution returns a receipt; a refused one leaves the members unchanged. The qualification scores used for seeding do not change.
 
 ![UC-02 sequence: Record entries](../diagrams/analysis/sequence/UC-02-record-entries.png)
 
@@ -182,7 +182,7 @@ Figure 8. UC-02 communication: Record entries. [Open image](../diagrams/analysis
 
 ### UC-03 Prepare scorecards
 
-The Results Manager assigns a target butt, position and scorer to each numbered card. Qualification cards name an entry and round; match cards also name the match. A recorded bye advances the sole entry without a card.
+For a match-play round, the Results Manager first records the committee's supplied pairings; MatchControl creates each as a Paired match. The Results Manager then assigns a target butt, position, detail and scorer to each entry; under the event lock, AssignmentValidator compares them with the placements already issued in the round and checks that each position belongs to its detail (A and B in AB, C and D in CD), and ScorecardControl issues each numbered card as NotEntered. Qualification cards name an entry and round; match cards also name the match, and MatchControl moves a match with both cards to Ready. A recorded bye carries the reference of the committee's bye notice and advances the sole entry without a card through MatchControl; AssignmentValidator rejects a bye without that notice, because a pairing with one entry is otherwise incomplete. Every outcome, including a refusal, is returned to the screen.
 
 ![UC-03 sequence: Prepare scorecards](../diagrams/analysis/sequence/UC-03-prepare-scorecards.png)
 
@@ -332,7 +332,7 @@ Figure 35. ScorecardControl lifecycle. [Open image](../diagrams/analysis/state/s
 
 | From | Trigger and guard | Destination and effect | Message |
 |---|---|---|---|
-| Initial | [UC-03](02-software-requirements.md#uc-03-prepare-scorecards) accepts a valid assignment | NotEntered; create a numbered blank. | UC-03: 11 |
+| Initial | [UC-03](02-software-requirements.md#uc-03-prepare-scorecards) accepts a valid assignment | NotEntered; create a numbered blank. | UC-03: 24 |
 | NotEntered or Draft | Assigned Scorer saves partial values | Draft; keep entered values. | UC-04: 13 |
 | Returned | Assigned Scorer saves partial values | Returned; keep the reason visible until resubmission. | UC-04: 13 |
 | NotEntered, Draft or Returned | Scorer submits all played ends with both signatures | Submitted; retain the recorded evidence. | UC-04: 17 |
@@ -350,8 +350,9 @@ Figure 36. MatchControl lifecycle. [Open image](../diagrams/analysis/state/match
 
 | From | Trigger and guard | Destination and effect | Message |
 |---|---|---|---|
-| Supplied pairing | Results Manager records a bye | Bye; record outcome Bye and the advancing entry, without issuing cards. | UC-03: 7 |
-| Supplied pairing | Two eligible entries are assigned cards | Ready; issue both numbered cards. | UC-03: 12 |
+| Initial | Results Manager records a supplied pairing | Paired; the match exists without cards. | UC-03: 9 |
+| Paired | Results Manager records a bye | Bye; record outcome Bye and the advancing entry, without issuing cards. | UC-03: 16 |
+| Paired | Two eligible entries are assigned cards | Ready; issue both numbered cards. | UC-03: 26 |
 | Ready | First card submitted | Scoring. | UC-04: 17 |
 | Scoring | Both cards verified | ReadyToFinalize; compare their scores. | UC-05: 16 |
 | Ready or Scoring | Judge records a forfeit | ReadyToFinalize; identify the winning entry without requiring two verified cards. | UC-07: 5–6 |

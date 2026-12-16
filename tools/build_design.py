@@ -112,8 +112,8 @@ def entities():
     p = sheet('1 · Entity design', 'Design classes  /  Domain and audit',
               'Fourteen domain classes and one design-only audit record. Selected associations are shown; the analysis class diagram gives the complete graph.', 1760, 1370)
     rows = [
-        [('Tournament', 'covers(date: Date): Boolean'), ('Event', 'open(): void'), ('Round', 'isMatchPlay(): Boolean'), ('Match', 'finalize(winner: EntryId, outcome: Outcome): void')],
-        [('MemberAssociation', 'identifies(code: String): Boolean'), ('Athlete', 'matches(number: String): Boolean'), ('Entry', 'replaceMember(old: AthleteId, new: AthleteId): void'), ('Scorecard', 'verify(judge: UserId): void')],
+        [('Tournament', 'covers(date: Date): Boolean'), ('Event', ['revise(details: EventDetails, rounds: RoundSpec[*]): void', 'open(): void']), ('Round', 'isMatchPlay(): Boolean'), ('Match', 'finalize(winner: EntryId, outcome: Outcome): void')],
+        [('MemberAssociation', 'identifies(code: String): Boolean'), ('Athlete', 'matches(number: String): Boolean'), ('Entry', 'replaceMember(outgoing: AthleteId, replacement: AthleteId, noticeTime: DateTime): void'), ('Scorecard', 'verify(judge: UserId): void')],
         [('User', 'hasRole(role: Role): Boolean'), ('Correction', 'apply(arrow: ArrowNo): void'), ('Arrow', 'scoredValue(): Integer'), ('End', 'sumArrows(): Integer')],
         [('AuditEntry', 'changes(): ChangeSet'), ('Ranking', 'makeOfficial(): void'), ('RankingEntry', 'isRanked(): Boolean')],
     ]
@@ -123,7 +123,7 @@ def entities():
             positions[name] = (c, r)
             audit = name == 'AuditEntry'
             attrs = ['actor: UserId', 'recordedAt: DateTime', 'action: Text', 'targetRef: Text', 'oldValue, newValue: Text [0..1]'] if audit else ENTITIES[name].attributes
-            classifier(p, name, 'design record' if audit else 'entity', attrs, [op],
+            classifier(p, name, 'design record' if audit else 'entity', attrs, op if isinstance(op, list) else [op],
                        24 + 442*c, [104, 383, 802, 1036][r], 355, [193, 331, 160, 180][r], GOLD if audit else PALE)
     directions = {(1, 0): ('▶', ('R', 'L')), (-1, 0): ('◀', ('L', 'R')),
                   (0, 1): ('▼', ('B', 'T')), (0, -1): ('▲', ('T', 'B'))}
@@ -148,9 +148,9 @@ def controls():
     xs = [24, 504, 1030, 1540]
     for x, title in zip(xs, ['USE-CASE COORDINATORS', 'COLLABORATORS', 'STATE-DEPENDENT CONTROLS', 'POLICIES / ALGORITHMS']): section(p, title, x, 101, 420)
     rows = [
-        ('EventConfigCoordinator', 'UC-01', ['saveEvent(details: EventDetails, rounds: RoundSpec[*]): EventId'], 'RuleValidator', 'business logic', ['validate(event: EventDetails, rounds: RoundSpec[*]): Issues']),
-        ('EntryCoordinator', 'UC-02', ['checkEntries(rows: Row[*]): EntryCheck', 'saveEntries(rows: ConfirmedRow[*]): EntryId[*]', 'substitute(team, member, replacement, noticeTime): Receipt'], 'EntryValidator', 'business logic', ['validate(rows: Row[*], event: EventId): EntryCheck', 'checkSubstitution(team, replacement, noticeTime): Issues']),
-        ('ScorecardSetupCoordinator', 'UC-03', ['createCards(round: RoundId, assignments: Assignment[*]): CardId[*]'], 'AssignmentValidator', 'business logic', ['check(round: RoundId, proposed: Assignment[*]): Issues']),
+        ('EventConfigCoordinator', 'UC-01', ['saveEvent(details: EventDetails, rounds: RoundSpec[*]): EventId', 'reviseEvent(event: EventId, details: EventDetails, rounds: RoundSpec[*]): EventId', 'openEvent(event: EventId): EventStatus'], 'RuleValidator', 'business logic', ['validate(event: EventDetails, rounds: RoundSpec[*], existing: EventId [0..1]): Issues', 'checkOpen(event: EventDetails): Issues']),
+        ('EntryCoordinator', 'UC-02', ['checkEntries(rows: Row[*]): EntryCheck', 'saveEntries(rows: ConfirmedRow[*]): EntryId[*]', 'substitute(team, outgoing, replacement, noticeTime): Receipt'], 'EntryValidator', 'business logic', ['validate(rows: Row[*], event: EventId, existing: AthleteView[*]): EntryCheck', 'checkSubstitution(team, outgoing, replacement, noticeTime, deadline, cards): Issues']),
+        ('ScorecardSetupCoordinator', 'UC-03', ['loadRound(round: RoundId): RoundSheet', 'recordPairings(round: RoundId, pairings: Pairing[*]): MatchId[*]', 'recordBye(match: MatchId, entry: EntryId, byeNotice: Text): void', 'createCards(round: RoundId, assignments: Assignment[*]): CardId[*]'], 'AssignmentValidator', 'business logic', ['check(round: RoundId, proposed: Assignment[*], issued: Placement[*]): Issues', 'checkPairings(round: RoundId, pairings: Pairing[*]): Issues', 'checkBye(match: MatchId, entry: EntryId, byeNotice: Text): Issues']),
         ('CorrectionCoordinator', 'UC-08', ['preview(change: ArrowChange): Impact', 'apply(change: ArrowChange, impact: Impact): Receipt'], 'ImpactAnalyzer', 'algorithm', ['analyze(change: ArrowChange): Impact', 'recheck(impact: Impact): Boolean']),
         ('PublicationCoordinator', 'UC-09', ['preview(event: EventId, kind: RankingKind): Preview', 'publish(approved: Preview): RankingRef'], 'FinalRankingCalculator', 'algorithm', ['compile(qualification: RankingRef, matches: MatchId[*]): RankingRow[*]']),
         ('LookupCoordinator', 'UC-10', ['find(criteria: LookupCriteria): RankingRef[*]', 'detail(version: RankingRef): RankingView', 'export(version: RankingRef, format: Format): FileRef'], 'IRankingRepository', 'interface', ['findPublished(criteria: LookupCriteria): RankingRef[*]', 'readPublished(version: RankingRef): RankingView']),
@@ -162,13 +162,19 @@ def controls():
                    trace=actor.get(uc, 'A1')+' · '+uc)
         classifier(p, peer, tag, [], other_ops, xs[1], y, 405, 155, BLUE)
         link(p, n, peer, kind='use')
+    # UC-03: the setup coordinator asks the two state-dependent controls to create matches and cards.
+    link(p, 'ScorecardSetupCoordinator', 'ScorecardControl', 'issue', ports=((.88, 0), (0, .93)), kind='use',
+         points=[(376, 533), (958, 533), (958, 415)])
+    link(p, 'ScorecardSetupCoordinator', 'MatchControl', 'recordPairing · recordBye · markReady', ports=((.96, 1), (0, .5)), kind='use',
+         points=[(408, 740), (978, 740), (978, 1041)])
     def c(name, tag, col, y, h, attrs, ops, abstract=False, trace=''):
         classifier(p, name, tag, attrs, ops, xs[col], y, 410, h, PALE if col == 2 else BLUE, abstract, trace=trace)
     c('ScorecardControl', 'state dependent control', 2, 145, 290, ['state: ScorecardState'],
       ['saveDraft(card: CardId, values: CardValues, expectedVersion: Integer): CardRef', 'submit(card: CardId, values: CardValues, expectedVersion: Integer): CardRef',
        'verify(card: CardId, expectedVersion: Integer): CardRef', 'returnCard(card: CardId, reason: Text, expectedVersion: Integer): CardRef',
        'hold(card: CardId, reason: Text, expectedVersion: Integer): CardRef', 'release(card: CardId, expectedVersion: Integer): CardRef',
-       'enterDecidedValue(card, arrow, value, expectedVersion): CardRef'], trace='A2 · UC-04   |   A3 · UC-05')
+       'enterDecidedValue(card, arrow, value, expectedVersion): CardRef',
+       'issue(entry: EntryId, round: RoundId, match: MatchId [0..1], scorer: UserId, placement: Placement): CardId'], trace='A1 · UC-03   |   A2 · UC-04   |   A3 · UC-05')
     c('AuthorizationPolicy', 'business logic', 3, 145, 86, [], ['mayVerify(user: UserId, card: CardRef): Boolean'])
     c('ScoreCalculator', 'algorithm', 3, 250, 110, [], ['calculate(values: CardValues): Totals', 'reconcile(card: CardRef, paper: PaperFigures): Totals'])
     c('RankingControl', 'state dependent control', 2, 500, 235, ['state: RankingState'],
@@ -177,10 +183,12 @@ def controls():
     c('RankingCalculator', 'algorithm', 3, 480, 112, [], ['rank(cards: CardRef[*], entries: EntryId[*], round: RoundId): RankingRow[*]'])
     c('SeedCalculator', 'algorithm', 3, 622, 102, [], ['seed(entries: EntryId[*], cards: CardRef[*]): Seed[*]'])
     c('ShootOffComparator', 'algorithm', 3, 770, 115, [], ['compare(sides: ShootOffSide[2..*]): ShootOffOrder'], trace='F-13 · UC-06, UC-07')
-    c('MatchControl', 'state dependent control', 2, 914, 220, ['state: MatchState'],
+    c('MatchControl', 'state dependent control', 2, 914, 255, ['state: MatchState'],
       ['open(id: MatchId): MatchView', 'recordTieEnds(id: MatchId, sides: ShootOffSide[2]): Outcome',
        'recordForfeit(id: MatchId, winner: EntryId): Outcome', 'finalize(id: MatchId): Outcome',
-       'readOutcomes(matches: MatchId[*]): Outcome[*]', 'flagForReview(id: MatchId): void'], trace='A3 · UC-07, UC-08')
+       'readOutcomes(matches: MatchId[*]): Outcome[*]', 'flagForReview(id: MatchId): void',
+       'recordPairing(round: RoundId, matchNo: String, entries: EntryId[1..2]): MatchId', 'recordBye(id: MatchId, entry: EntryId, byeNotice: Text): Outcome',
+       'markReady(id: MatchId, cards: CardId[2]): void'], trace='A1 · UC-03   |   A3 · UC-07, UC-08')
     decide = ['decide(a: CardRef, b: CardRef): Outcome']
     c('MatchScoringPolicy', 'abstract algorithm', 3, 950, 130, [], decide, True)
     classifier(p, 'SetSystemPolicy', 'algorithm', [], decide, 1445, 1175, 255, 100, BLUE)
@@ -254,7 +262,7 @@ def improved():
     link(p, 'uc', 'docs', 'import / export', ((.1, 1), 'T'), points=[(1086, 326), (184, 326)])
     notes = [
         ('n_card', '{card lock}', 'Lock the scorecard row (SELECT … FOR UPDATE); reject when revision ≠ expectedVersion (DD-03).', 24, 'store', (.2, 1)),
-        ('n_event', '{event lock}', 'Correction, publication and the ranking and match commands lock the event row; publication rechecks the pinned source versions (DD-06, DD-21).', 374, 'store', (.5, 1)),
+        ('n_event', '{event lock}', 'Correction, publication, the ranking and match commands, substitution and card creation lock the event row; publication rechecks the pinned source versions (DD-06, DD-21).', 374, 'store', (.5, 1)),
         ('n_audit', '{audit in same transaction}', 'Insert the AuditEntry before commit; a failed check or write leaves both unchanged (DD-04).', 724, 'store', (.8, 1)),
         ('n_judge', '{verifier ≠ enterer}', 'The server refuses verification by the user who entered the card (DD-02, BR-12).', 1074, 'policy', 'B'),
     ]
@@ -397,12 +405,12 @@ def deployment():
 SCHEMA_TABLES = [
     (0, 0, 'tournament', ['id uuid PK', 'name text · venue text', 'start_date date · end_date date'],
      ['CHECK (start_date <= end_date)']),
-    (0, 1, 'event', ['id uuid PK', 'tournament_id uuid FK → tournament.id', 'division division · gender event_gender', 'age_class age_class · type event_type · status event_status'],
-     ['UQ (tournament_id, division, gender, age_class, type)', 'age_class: Open | U21 | U18 | U15 | 50+.']),
+    (0, 1, 'event', ['id uuid PK', 'tournament_id uuid FK → tournament.id', 'division division · gender event_gender', 'age_class age_class · type event_type · status event_status', 'substitution_deadline timestamptz?'],
+     ['UQ (tournament_id, division, gender, age_class, type)', 'age_class: Open | U21 | U18 | U15 | 50+.', 'Open Team or Mixed Team event needs substitution_deadline.']),
     (0, 2, 'round', ['id uuid PK', 'event_id uuid FK → event.id', 'kind round_kind · stage text?', 'distance_m smallint · end_count smallint · arrows_per_end smallint'],
      ['Positive distance, end count and arrows per end.']),
-    (0, 3, 'match', ['id uuid PK', 'round_id uuid FK → round.id', 'match_no text · status match_status · outcome match_outcome?', 'entry_a uuid FK → entry.id', 'entry_b uuid? FK → entry.id', 'winner_id uuid? FK → entry.id', 'review_required boolean'],
-     ['UQ (round_id, match_no); distinct contestants.', 'Winner must be a contestant. A bye has one entry and no cards.', 'review_required informs UC-08/09 previews only; it does not block publication.']),
+    (0, 3, 'match', ['id uuid PK', 'round_id uuid FK → round.id', 'match_no text · status match_status · outcome match_outcome?', 'entry_a uuid FK → entry.id', 'entry_b uuid? FK → entry.id', 'winner_id uuid? FK → entry.id', 'review_required boolean · bye_notice text?'],
+     ['UQ (round_id, match_no); distinct contestants.', 'Winner must be a contestant. A bye has one entry, a bye_notice and no cards.', 'review_required informs UC-08/09 previews only; it does not block publication.']),
     (1, 0, 'member_association', ['code text PK', 'name text'], []),
     (1, 1, 'athlete', ['id uuid PK', 'association_code text FK → member_association.code', 'athlete_no text · name text · gender athlete_gender'],
      ['UQ (association_code, athlete_no)']),
@@ -412,10 +420,10 @@ SCHEMA_TABLES = [
      ['PK (entry_id, athlete_id)', 'One athlete for Individual, three for Team, two for Mixed Team.', 'UC-02 checks one age class per athlete per tournament across entries and substitutions.', 'Audit the written notice time and both members on substitution.']),
     (2, 0, 'user', ['id uuid PK', 'name text · role user_role'], ['Role: ResultsManager, Scorer or Judge.']),
     (2, 1, 'scorecard', ['card_no text PK', 'round_id uuid FK → round.id', 'entry_id uuid FK → entry.id · match_id uuid? FK → match.id',
-                          'assigned_to uuid FK → user.id · entered_by uuid? FK → user.id', 'verified_by uuid? FK → user.id', 'target_butt integer · position position_code',
+                          'assigned_to uuid FK → user.id · entered_by uuid? FK → user.id', 'verified_by uuid? FK → user.id', 'target_butt integer · position position_code · detail detail_code',
                           'card_pair card_pair · status card_status · revision integer', 'written_total smallint? · written_10s smallint?', 'written_xs smallint? · written_9s smallint?',
                           'athlete_signed boolean · scorer_signed boolean', 'paper_evidence jsonb?'],
-     ['UQ NULLS NOT DISTINCT (round_id, entry_id, match_id)', 'Verifier must differ from the recorded enterer.']),
+     ['UQ NULLS NOT DISTINCT (round_id, entry_id, match_id)', 'UQ (round_id, target_butt, detail, position)', 'A/B only in AB; C/D only in CD.', 'Verifier must differ from the recorded enterer.']),
     (2, 2, 'end', ['id uuid PK', 'card_no text? FK → scorecard.card_no', 'ranking_entry_id uuid? FK → ranking_entry.id', 'end_no smallint · kind end_kind'],
      ['Exactly one owner: a card, or the tied ranking row for a cutoff shoot-off.', 'UQ (card_no, kind, end_no); UQ (ranking_entry_id, end_no).', 'Totals and set points are derived.']),
     (2, 3, 'arrow', ['id uuid PK', 'end_id uuid FK → end.id', 'seq smallint · value arrow_value?', 'forfeited boolean · closest_rank smallint?', 'judge_initials text?'],
@@ -447,7 +455,7 @@ def schema():
                           ('correction','arrow'), ('ranking_entry','ranking'), ('ranking_entry_card','ranking_entry')]:
         link(p, child, parent, 'FK', ('T', 'B'), 'fk')
     link(p, 'ranking', 'ranking', 'FK', ((1, .25), (1, .75)), 'fk', [(2030, 171), (2030, 304)])
-    text(p, 'A card lock protects entry and verification. An event lock serializes correction, publication and the ranking and match commands. Read PDF and CSV from frozen ranking data, not live scorecards.', 24, 1612, 1920, 40)
+    text(p, 'A card lock protects entry and verification. An event lock serializes correction, publication, the ranking and match commands, substitution and card creation. Read PDF and CSV from frozen ranking data, not live scorecards.', 24, 1612, 1920, 40)
     return p
 
 
