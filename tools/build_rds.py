@@ -275,7 +275,7 @@ def build():
     b.part = 'III'; h('III. Design specification',1)
     b.bookmark('Integration', h('III.1 Integrated Communication Diagrams',2))
     sec(design,design.sections[0].title)
-    sec(design,design_first[0],height_limit=172)
+    sec(design,design_first[0],'Messages carried by each link of the integrated communication diagram',height_limit=172)
     h('III.2 System High-Level Design',2)
     b.bookmark('Decisions', h('Design decisions and transformations',4))
     sec(design,design_first[1], ('Design decisions and rationale', 'From analysis models to design artifacts'))

@@ -6,33 +6,91 @@ The architecture and class design follow the [analysis model](03-analysis-model.
 
 ## 1. From communication diagrams to architecture
 
-Figure 1a groups links by subsystem: browser views, application services, file exchange and data store. Figures 1b–1f show object links by competition stage. ScorecardControl handles entry and independent review in Figure 1c. In Figure 1d, RankingControl and MatchControl ask it to close outstanding cards after a withdrawal, disqualification or match forfeit.
+Figure 1 merges the eleven communication diagrams into one. Each object appears once, and each link lists, per use case, the numbers of every message it carries; the table after the figure names every message on each link, with its direction. ScorecardControl handles entry and independent review. RankingControl and MatchControl ask it to close outstanding cards after a withdrawal, disqualification or match forfeit.
+
+The dashed frames are the subsystem boundaries read from Figure 1. The user interaction objects each actor uses form that actor's client. Coordinators, controls and algorithms group into the service modules by the use cases they serve, and the entities form the database. Figure 2 keeps exactly these boundaries.
 
 Figure 2 applies Gomaa's Multiple Client/Single Service pattern (§15.2.1). The screens used by each actor form a client subsystem. All four clients use ARSService, which runs the coordinators and controls against one database. Each client association reads 0..* : 1 because any number of sessions for that role can use the same service.
 
-![Integrated communication by subsystem](../diagrams/design/integrated-communication-p1.png)
+![Integrated communication diagram](../diagrams/design/integrated-communication.png)
 
-Figure 1a. Subsystem links and their use cases. [Open image](../diagrams/design/integrated-communication-p1.png).
+Figure 1. Integrated communication diagram with client and service subsystem frames. [Open image](../diagrams/design/integrated-communication.png).
 
-![Setup collaborations](../diagrams/design/integrated-communication-p2.png)
-
-Figure 1b. Event setup and entries, including substitution ([UC-01](02-software-requirements.md#uc-01-configure-event), [UC-02](02-software-requirements.md#uc-02-record-entries)).
-
-![Scorecard collaborations](../diagrams/design/integrated-communication-p3.png)
-
-Figure 1c. Scorecard setup, entry and independent review ([UC-03](02-software-requirements.md#uc-03-prepare-scorecards) to [UC-05](02-software-requirements.md#uc-05-verify-scorecard)).
-
-![Ranking and match collaborations](../diagrams/design/integrated-communication-p4.png)
-
-Figure 1d. Qualification rankings and match results ([UC-06](02-software-requirements.md#uc-06-finalize-qualification-ranking), [UC-07](02-software-requirements.md#uc-07-finalize-match-result)).
-
-![Correction and publication collaborations](../diagrams/design/integrated-communication-p5.png)
-
-Figure 1e. Correction, publication and lookup ([UC-08](02-software-requirements.md#uc-08-correct-verified-score) to [UC-10](02-software-requirements.md#uc-10-look-up-published-results)).
-
-![Live scoreboard collaborations](../diagrams/design/integrated-communication-p6.png)
-
-Figure 1f. Live scoreboard ([UC-11](02-software-requirements.md#uc-11-view-live-scores)).
+| Link | Messages by use case (→ from the first object to the second) |
+|---|---|
+| :Arrow — :CorrectionCoordinator | **UC-08**: ← 3 readValue; ← 12 setValue |
+| :Arrow — :MatchControl | **UC-07**: ← 18 record |
+| :AssignmentValidator — :ScorecardSetupCoordinator | **UC-03**: ← 7 checkPairings; ← 14 checkBye; ← 22 check |
+| :Athlete — :EntryCoordinator | **UC-02**: ← 6 findByNumbers; ← 11 findByNumbers; ← 13 findOrRegister |
+| :AuthorizationPolicy — :ScorecardControl | **UC-05**: ← 3 mayVerify |
+| :Correction — :CorrectionCoordinator | **UC-08**: ← 11 «create» createCorrection |
+| :CorrectionCoordinator — :CorrectionUI | **UC-08**: ← 2 preview; → 7 return impact preview and review flags; ← 9 apply; → 15 return correction applied; outdated published Final versions listed; → 16 return fresh preview required |
+| :CorrectionCoordinator — :ImpactAnalyzer | **UC-08**: → 4 analyze; ← 5 return affected rankings and matches; → 10 recheck |
+| :CorrectionCoordinator — :LiveScoreCoordinator | **UC-11**: → 8 «signal» cardChanged |
+| :CorrectionCoordinator — :MatchControl | **UC-08**: → 6 readOutcomes; → 14 flagForReview |
+| :CorrectionCoordinator — :RankingControl | **UC-08**: → 13 nextVersion |
+| :CorrectionUI — :Judge | **UC-08**: ← 1 Select verified scorecard and identify arrows, new values and reason; ← 8 Approve correction; ← 17 Discard preview without changing scores or results |
+| :End — :MatchControl | **UC-07**: ← 17 addShootOffEnd |
+| :End — :RankingControl | **UC-06**: ← 22 recordShootOff |
+| :Entry — :EntryCoordinator | **UC-02**: ← 14 createEntry; ← 22 replaceMember |
+| :Entry — :RankingControl | **UC-06**: ← 5 setStatus; ← 9 readStatusAndMembers |
+| :EntryCoordinator — :EntryFileReader | **UC-02**: → 3 readRows; ← 4 return entry rows |
+| :EntryCoordinator — :EntryListUI | **UC-02**: ← 2 checkEntries; → 8 return valid entries and errors; ← 10 saveEntries; → 15 return registered entries; → 16 return issues; nothing saved; ← 18 substitute; → 23 return revised team with unchanged seed; → 24 return refusal reason and original team |
+| :EntryCoordinator — :EntryValidator | **UC-02**: → 7 validate; → 12 validate; → 21 checkSubstitution |
+| :EntryCoordinator — :Event | **UC-02**: → 19 readSubstitutionDeadline |
+| :EntryCoordinator — :MemberAssociation | **UC-02**: → 5 identifyAssociations |
+| :EntryCoordinator — :Scorecard | **UC-02**: → 20 findCards |
+| :EntryListUI — :ResultsManager | **UC-02**: ← 1 Select event and supply entry rows or file; ← 9 Confirm valid entries; ← 17 Supply team, outgoing member, replacement and notice time |
+| :Event — :EventConfigCoordinator | **UC-01**: ← 8 «create» createDraft; ← 15 revise; ← 20 readDetails; ← 22 open |
+| :EventConfigCoordinator — :EventConfigUI | **UC-01**: ← 5 saveEvent; → 10 return Draft event; ← 12 reviseEvent; → 16 return revised Draft event; → 17 return issues; Draft unchanged; ← 19 openEvent; → 23 return open event; → 24 return issues; event stays Draft; → 25 return issues; nothing saved |
+| :EventConfigCoordinator — :Round | **UC-01**: → 9 «create» createRound |
+| :EventConfigCoordinator — :RuleValidator | **UC-01**: → 7 validate; → 14 validate; → 21 checkOpen |
+| :EventConfigCoordinator — :Tournament | **UC-01**: → 6 findEvent; → 13 findOtherEvent |
+| :EventConfigUI — :ResultsManager | **UC-01**: ← 1 Add event request; → 2 return Event form; ← 3 Select tournament; enter category and Team substitution deadline; ← 4 Enter round kind, stage, distance, ends and arrows per end; ← 11 Change event or round settings; ← 18 Confirm and open event |
+| :FinalRankingCalculator — :PublicationCoordinator | **UC-09**: ← 6 compile; → 7 return final places |
+| :Judge — :MatchResultUI | **UC-07**: → 1 Select match; → 6 Confirm forfeit and winning entry; → 15 Enter shoot-off arrow values and closest order, or absence at announcement; → 22 Confirm winner |
+| :Judge — :RankingUI | **UC-06**: → 1 Select Qualification Round; → 2 Supply entry status and reason; → 17 Confirm qualification ranking; → 20 Enter cutoff shoot-off evidence or absence at announcement |
+| :Judge — :VerificationUI | **UC-05**: → 1 Select submitted scorecard; ← 6 return Compare both signed scorecards; → 7 Re-enter final arrow value as decided; → 14 Verify reviewed values; → 18 Supply return reason; → 21 Hold for review; → 24 Release held card |
+| :LiveScoreCoordinator — :LiveScoreboard | **UC-11**: → 4 build; → 10 build |
+| :LiveScoreCoordinator — :RankingControl | **UC-11**: ← 7 «signal» cardChanged |
+| :LiveScoreCoordinator — :ScoreboardUI | **UC-11**: ← 2 subscribe; → 5 return all current Unofficial rows; → 11 «signal» push; ← 14 unsubscribe |
+| :LiveScoreCoordinator — :Scorecard | **UC-11**: → 3 readLive; → 9 readLive |
+| :LiveScoreCoordinator — :ScorecardControl | **UC-11**: ← 6 «signal» cardChanged |
+| :LookupCoordinator — :LookupUI | **UC-10**: ← 2 find; → 4 return none; → 5 return published versions and times; ← 7 detail; → 9 return saved rows and placing basis; ← 11 export; → 13 return file with version and publication time |
+| :LookupCoordinator — :Ranking | **UC-10**: → 3 findPublished; → 8 readSnapshot |
+| :LookupCoordinator — :ResultExportWriter | **UC-10**: → 12 write |
+| :LookupUI — :ResultsManager | **UC-10**: ← 1 Select event and ranking kind; ← 6 Select ranking version; ← 10 Choose PDF or CSV |
+| :Match — :MatchControl | **UC-03**: ← 9 «create» createMatch; ← 16 setBye; ← 26 setReady · **UC-07**: ← 3 readEntriesAndStatus; ← 4 readBye; ← 10 finalize; ← 24 finalize |
+| :Match — :PublicationCoordinator | **UC-09**: ← 4 readSources; ← 13 recheck |
+| :MatchControl — :MatchResultUI | **UC-07**: ← 2 open; → 5 return advancing entry; no cards or scores; ← 7 recordForfeit; → 11 return winner and Forfeit recorded; ← 16 recordTieEnds; → 21 return winner and basis; ← 23 finalize; → 25 return outcome and winner recorded; → 26 return missing verified card; → 27 return action refused |
+| :MatchControl — :MatchScoringPolicy | **UC-07**: → 13 decide; ← 14 return winner or tie |
+| :MatchControl — :Scorecard | **UC-07**: → 12 readMatchCards |
+| :MatchControl — :ScorecardControl | **UC-04**: ← 19 markScoring · **UC-05**: ← 17 markReadyToFinalize · **UC-07**: → 8 voidCard |
+| :MatchControl — :ScorecardSetupCoordinator | **UC-03**: ← 8 recordPairing; ← 15 recordBye; ← 25 markReady |
+| :MatchControl — :ShootOffComparator | **UC-07**: → 19 compare; ← 20 return shoot-off order and remaining tie |
+| :PublicationCoordinator — :PublicationUI | **UC-09**: ← 2 preview; → 5 return blockers; no publication; → 8 return placing preview and review flags; ← 10 publish; → 16 return published version and download; → 17 return stale or repeated preview; → 18 return export failed; previous snapshot remains |
+| :PublicationCoordinator — :Ranking | **UC-09**: → 3 readState; → 12 recheck; → 14 saveOfficialFinal; → 15 setPublishedAt |
+| :PublicationCoordinator — :ResultExportWriter | **UC-09**: → 11 write |
+| :PublicationUI — :ResultsManager | **UC-09**: ← 1 Select event and Qualification or Final results; ← 9 Publish reviewed ranking; ← 19 Discard preview |
+| :Ranking — :RankingControl | **UC-06**: ← 14 saveProvisional; ← 19 makeOfficial |
+| :RankingCalculator — :RankingControl | **UC-06**: ← 12 rank |
+| :RankingControl — :RankingEntry | **UC-06**: → 15 link; → 25 setCutoffPlace |
+| :RankingControl — :RankingUI | **UC-06**: ← 3 recordStatus; → 4 return status change refused; ← 8 compute; → 11 return missing evidence; → 16 return provisional places, seeds and cutoff ties; ← 18 finalize; ← 21 recordCutoff; → 26 return cutoff status; → 27 return recomputation required |
+| :RankingControl — :Scorecard | **UC-06**: → 10 findVerified |
+| :RankingControl — :ScorecardControl | **UC-06**: → 6 voidCard |
+| :RankingControl — :SeedCalculator | **UC-06**: → 13 seed |
+| :RankingControl — :ShootOffComparator | **UC-06**: → 23 compare; ← 24 return shoot-off order and remaining ties |
+| :ResultsManager — :ScorecardSetupUI | **UC-03**: → 1 Select round; → 5 Enter the committee's supplied pairings; → 12 Identify entry advancing by bye and the committee's bye notice; → 19 Assign target butt, position, detail and scorer to each entry; → 30 Select an issued card and its new Scorer |
+| :Round — :ScorecardSetupCoordinator | **UC-03**: ← 3 readSheet; ← 21 readSheet |
+| :ScoreCalculator — :ScoreEntryUI | **UC-04**: ← 10 calculate |
+| :ScoreCalculator — :ScorecardControl | **UC-04**: ← 17 calculate · **UC-05**: ← 11 reconcile; ← 12 reconcile |
+| :ScoreEntryUI — :ScorecardControl | **UC-04**: → 2 open; ← 4 return card unavailable; ← 5 return return reason and previous values; → 12 saveDraft; ← 14 return draft refused; → 16 submit; ← 20 return submitted card; ← 21 return submission errors |
+| :ScoreEntryUI — :Scorer | **UC-04**: ← 1 Select assigned card or type paper card number; → 6 return Check entry and number against paper scorecard; ← 7 Enter arrow values in descending order for each end; M for a miss; ← 8 Keep arrow value and mark forfeited as initialled by the judge; ← 9 Record card pair, written total and number of 10s and Xs or 9s; ← 11 Save draft; ← 15 Confirm athlete and scorer signatures |
+| :ScoreboardUI — :Viewer | **UC-11**: ← 1 Select event and round; → 12 «signal» Show reconnecting notice; ← 13 Close the board |
+| :Scorecard — :ScorecardControl | **UC-03**: ← 24 «create» createCard; ← 33 setScorer · **UC-04**: ← 3 findAssigned; ← 13 storeDraft; ← 18 submit · **UC-05**: ← 5 readEvidence; ← 9 setArrowValue; ← 16 verify; ← 20 setReturned; ← 23 setOnHold; ← 26 setSubmitted · **UC-06**: ← 7 markVoid · **UC-07**: ← 9 markVoid |
+| :ScorecardControl — :ScorecardSetupCoordinator | **UC-03**: ← 23 issue; ← 32 reassign |
+| :ScorecardControl — :VerificationUI | **UC-05**: ← 2 openForVerification; → 4 return review denied; ← 8 enterDecidedValue; ← 10 reconcile; → 13 return totals and missing figures; ← 15 verify; ← 19 returnCard; ← 22 hold; ← 25 release; → 27 return review refused |
+| :ScorecardSetupCoordinator — :ScorecardSetupUI | **UC-03**: ← 2 loadRound; → 4 return round sheet; ← 6 recordPairings; → 10 return recorded pairings; → 11 return issues; no match recorded; ← 13 recordBye; → 17 return bye recorded; entry advances; → 18 return issues; bye refused; ← 20 createCards; → 27 return new card numbers; → 28 return existing card numbers only; → 29 return conflicts; none issued; ← 31 reassignScorer; → 34 return new assignment; → 35 return refusal; assignment unchanged |
 
 ![Preliminary architecture derived from shared participants](../diagrams/design/preliminary-architecture.png)
 
@@ -234,6 +292,16 @@ Figure 10. Design sequence for submitting a scorecard: lock, recheck, save and a
 
 Figure 11. Design sequence for publishing results: PDF first, then event lock, recheck, save and audit in one transaction. [Open image](../diagrams/design/design-sequence-uc09-publish.png).
 
+Figures 11a and 11b carry [UC-07](03-analysis-model.md#uc-07-finalize-match-result) and [UC-08](03-analysis-model.md#uc-08-correct-verified-score) through the same layers: the Judge's screen calls CommandGateway, which authenticates and forwards to MatchControl or CorrectionCoordinator. Each takes the DD-21 locks in event, match and card-number order, rechecks state, writes through repositories with its audit row in one transaction, and signals the live scoreboard after commit (DD-23).
+
+![UC-07 finalize match result at design level](../diagrams/design/design-sequence-uc07-finalize.png)
+
+Figure 11a. Design sequence for finalizing a match: a forfeit voids outstanding cards and finalizes in one transaction; a scored match finalizes only from two Verified cards. [Open image](../diagrams/design/design-sequence-uc07-finalize.png).
+
+![UC-08 correct verified score at design level](../diagrams/design/design-sequence-uc08-correct.png)
+
+Figure 11b. Design sequence for correcting a verified score: recheck the reviewed impact under locks, store the correction, open the next Provisional version and flag affected matches. [Open image](../diagrams/design/design-sequence-uc08-correct.png).
+
 ### Deployment view
 
 The four device types in Figure 12 run the same `ars-web-client` in a browser. A venue screen uses the Viewer view and receives SSE over HTTPS (DD-23). The application server serves the client files and runs `ars-server`. Only that application connects to PostgreSQL. The database server copies WAL segments and base backups to a different machine so the archive survives a host failure (DD-20). Figure 4 assigns tasks to these nodes.
@@ -406,7 +474,7 @@ The PIM describes platform-independent structure and behavior. The PSM specifies
 | PIM | [Control hierarchy](../diagrams/analysis/control-classes.png) | The hierarchy groups classes by responsibility. |
 | PIM | [UC-01 sequence](../diagrams/analysis/sequence/UC-01-configure-event.png) to [UC-11 communication](../diagrams/analysis/communication/UC-11-view-live-scores.png) | Sequence and communication diagrams show how objects collaborate in all eleven use cases. |
 | PIM | [Scorecard](../diagrams/analysis/state/scorecard.png) to [Ranking](../diagrams/analysis/state/ranking.png) | The scorecard, match and ranking lifecycles specify business events and guards. |
-| PIM | [Integrated communication](../diagrams/design/integrated-communication-p1.png) to [Preliminary architecture](../diagrams/design/preliminary-architecture.png) | Shared participants and messages define the preliminary subsystems. |
+| PIM | [Integrated communication](../diagrams/design/integrated-communication.png) to [Preliminary architecture](../diagrams/design/preliminary-architecture.png) | Shared participants and messages define the preliminary subsystems. |
 | PIM | [Packages](../diagrams/design/packages.png), [Components](../diagrams/design/components.png), [Domain entities](../diagrams/design/design-classes-p1.png) to [Boundaries and interfaces](../diagrams/design/design-classes-p3.png) | Packages, components and design classes specify logical dependencies and contracts. |
 | PSM | [Improved architecture](../diagrams/design/improved-architecture.png) | The improved design specifies SQL row locks (`SELECT … FOR UPDATE`) and transaction boundaries. |
 | PSM | [Concurrent tasks](../diagrams/design/task-architecture.png) | Browser and server tasks use HTTPS, SSE and pooled PostgreSQL connections. The archiver copies WAL segments to the backup store. |

@@ -210,7 +210,7 @@ Figure 10. UC-03 communication: Prepare scorecards. [Open image](../diagrams/ana
 
 ### UC-04 Enter scorecard
 
-The Scorer records each played end's arrows, Judge-initialled forfeitures, written total and applicable counts. Drafts may be incomplete. Submission requires complete played ends and both signatures. ARS flags missing written figures for the Judge. If a card becomes Void while open, ARS refuses both `saveDraft` and `submit`.
+The Scorer records each played end's arrows, Judge-initialled forfeitures, written total and applicable counts. Drafts may be incomplete. Submission requires complete played ends and both signatures. ARS flags missing written figures for the Judge. If a card becomes Void while open, ARS refuses both `saveDraft` and `submit`. The first submitted card of a Ready match moves MatchControl to Scoring (`markScoring`).
 
 ![UC-04 sequence overview](../diagrams/analysis/sequence/UC-04-enter-scorecard-p1.png)
 
@@ -242,7 +242,7 @@ Figure 17. UC-04 communication: check and submit the signed card. [Open image](.
 
 ### UC-05 Verify scorecard
 
-An independent Judge re-enters disputed values as decided, reconciles both records under F-05 or F-06, then verifies, returns or holds the Submitted card. A card that becomes Void leaves the worklist. Even a Judge with the review open cannot change or release it. Changes to verified values require [UC-08](02-software-requirements.md#uc-08-correct-verified-score).
+An independent Judge re-enters disputed values as decided, reconciles both records under F-05 or F-06, then verifies, returns or holds the Submitted card. Verifying the second card of a Scoring match moves MatchControl to ReadyToFinalize (`markReadyToFinalize`). A card that becomes Void leaves the worklist. Even a Judge with the review open cannot change or release it. Changes to verified values require [UC-08](02-software-requirements.md#uc-08-correct-verified-score).
 
 ![UC-05 sequence overview](../diagrams/analysis/sequence/UC-05-verify-scorecard-p1.png)
 
@@ -360,11 +360,11 @@ Figure 35. ScorecardControl lifecycle. [Open image](../diagrams/analysis/state/s
 | NotEntered, Draft or Returned | Scorer submits all played ends with both signatures | Submitted; retain the recorded evidence. | UC-04: 18 |
 | Submitted | Judge re-enters a decided arrow value before verification | Submitted; recalculate totals and reconcile again. | UC-05: 9 |
 | Submitted | Independent Judge reconciles both records and accepts | Verified; link the verifier and lock the card against ordinary edits. | UC-05: 16 |
-| Submitted | Judge requests a change or pauses verification | Returned or OnHold; record the reason. | UC-05: 19, 22 |
-| OnHold | Judge releases the hold | Submitted; resume review. | UC-05: 25 |
+| Submitted | Judge requests a change or pauses verification | Returned or OnHold; record the reason. | UC-05: 20, 23 |
+| OnHold | Judge releases the hold | Submitted; resume review. | UC-05: 26 |
 | Unverified (any substate) | Results Manager reassigns the card [replacement is a Scorer; revision current] | Stay in the same substate. Change the assigned Scorer and keep the recorded enterer. | UC-03: 33 |
-| Unverified (any substate) | Judge confirms withdrawal, disqualification or match forfeit | Void; record the reason and retain all evidence. No further transition is allowed. | UC-06: 6–7; UC-07: 7–8 |
-| Verified | Judge approves a Correction in [UC-08](02-software-requirements.md#uc-08-correct-verified-score) | Verified; retain old and new values and apply the reviewed impact. | UC-08: 12 |
+| Unverified (any substate) | Judge confirms withdrawal, disqualification or match forfeit | Void; record the reason and retain all evidence. No further transition is allowed. | UC-06: 6–7; UC-07: 8–9 |
+| Verified | Judge approves a Correction in [UC-08](02-software-requirements.md#uc-08-correct-verified-score) | Verified; CorrectionCoordinator writes the reviewed values under the card lock, retaining old and new values; the card stays Verified. | UC-08: 12 |
 
 ### MatchControl
 
@@ -377,11 +377,11 @@ Figure 36. MatchControl lifecycle. [Open image](../diagrams/analysis/state/match
 | Initial | Results Manager records a supplied pairing | Paired; the match exists without cards. | UC-03: 9 |
 | Paired | Results Manager records a bye | Bye; record outcome Bye and the advancing entry, without issuing cards. | UC-03: 16 |
 | Paired | Two eligible entries are assigned cards | Ready; issue both numbered cards. | UC-03: 26 |
-| Ready | First card submitted | Scoring. | UC-04: 18 |
-| Scoring | Both cards verified | ReadyToFinalize; compare their scores. | UC-05: 16 |
-| Ready or Scoring | Judge confirms a match forfeit and winner | ReadyToFinalize; void outstanding cards and finalize in the same action. | UC-07: 5–8 |
-| ReadyToFinalize | Regular scores tie | ReadyToFinalize; repeat tied shoot-offs. Absence at the announcement counts as a forfeit under F-13, without an invented end. | UC-07: 13–18 |
-| ReadyToFinalize | Judge confirms the resolved outcome | Finalized; record outcome and winner. | UC-07: 9 (forfeit), 20–22 |
+| Ready | First card submitted | Scoring. | UC-04: 19 |
+| Scoring | Both cards verified | ReadyToFinalize; compare their scores. | UC-05: 17 |
+| Ready or Scoring | Judge confirms a match forfeit and winner | ReadyToFinalize; void outstanding cards and finalize in the same action. | UC-07: 6–9 |
+| ReadyToFinalize | Regular scores tie | ReadyToFinalize; repeat tied shoot-offs. Absence at the announcement counts as a forfeit under F-13, without an invented end. | UC-07: 15–20 |
+| ReadyToFinalize | Judge confirms the resolved outcome | Finalized; record outcome and winner. | UC-07: 10 (forfeit), 22–24 |
 | Finalized | Judge approves a correction affecting this match | Finalized; flag it for review without changing its result. | UC-08: 14 |
 
 ### RankingControl
@@ -443,8 +443,8 @@ The Results Book prints only half totals and counts, not arrow values, so F-04 c
 | 3 | UC-11: 6 `cardChanged`, 10 `build`, 11 `push` | After each set: 0–2, 2–2, 2–4, 4–4, 5–5. A match row has no place. | Points: Computed. Board: Inferred. |
 | 4 | UC-04: 16 `submit` with both signatures | Cards Submitted; MatchControl Scoring | Inferred |
 | 5 | UC-05: 15 `verify`, once per card | Cards Verified; MatchControl ReadyToFinalize | Inferred |
-| 6 | UC-07: 11 `decide` (F-11) | 5–5, so a shoot-off is needed | Computed from the printed set points |
-| 7 | UC-07: 14 `recordTieEnds`, 17 `compare` (F-13), 21 `finalize` | The broadcast showed Ellison's arrow as 9\* before the Judge's call; the Results Book has 10. Only the decided 10 is entered ([BR-15](02-software-requirements.md#33-business-rules)). Both arrows score 10; the Judge's closestRank puts Kim first. Final score 6–5, Kim wins. MatchControl Finalized. | Arrows, "Closest to the center" and 6–5: Results Book. 9\*: Broadcast. Judge's entry and states: Inferred. |
+| 6 | UC-07: 13 `decide` (F-11) | 5–5, so a shoot-off is needed | Computed from the printed set points |
+| 7 | UC-07: 16 `recordTieEnds`, 19 `compare` (F-13), 23 `finalize` | The broadcast showed Ellison's arrow as 9\* before the Judge's call; the Results Book has 10. Only the decided 10 is entered ([BR-15](02-software-requirements.md#33-business-rules)). Both arrows score 10; the Judge's closestRank puts Kim first. Final score 6–5, Kim wins. MatchControl Finalized. | Arrows, "Closest to the center" and 6–5: Results Book. 9\*: Broadcast. Judge's entry and states: Inferred. |
 | 8 | UC-09: 6 `compile` (F-14), places 1–4 | 1 KIM Woojin, 2 ELLISON Brady, 3 LEE Wooseok (bronze match 175, 6–0), 4 UNRUH Florian | Results Book, pages 9 and 34 |
 
 The rebroadcast is edited, so its times are positions in that file, not match clock times, and it is not an official source. Set 5 ends at 9:29, with the graphic showing 30–30 and 5–5. Kim's shoot-off arrow appears as 10, 55.8 mm, at 10:48. Ellison's appears as 9\*, 61.2 mm, at 11:00, then 60.7 mm from 11:02. The official replay on Olympics.com could not be opened, so these times are not checked against it.

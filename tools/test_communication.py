@@ -10,44 +10,41 @@ from build_sequences import SEQ
 
 
 def messages(uc):
-    pages = communication_pages(uc, *SEQ[uc])
-    for edge in (item for page in pages for item in page.items):
-        if edge['kind'] != 'link':
-            continue
-        for _, label, *_ in edge['meta']['edge_labels']:
-            header, body = label.split('</b>', 1)
-            arrow, number = unescape(header.removeprefix('<b>')).split(' ', 1)
-            if arrow not in ('←', '→'):
-                raise AssertionError(f'Unknown message direction: {header}')
-            rest = unescape(body.replace('<br>', ' '))
-            ends = tuple(edge[key].split('.')[0] for key in ('source', 'target'))
-            yield edge['id'], number, ends if arrow == '→' else ends[::-1], rest
+    """(page, number, (sender, receiver), text after the number) for every message drawn."""
+    for page in communication_pages(uc, *SEQ[uc]):
+        arrows = {item['meta']['message']: (item['meta']['sender'], item['meta']['receiver'])
+                  for item in page.items if item['kind'] == 'line' and 'message' in item['meta']}
+        for edge in (item for item in page.items if item['kind'] == 'link'):
+            for number, label, *_ in edge['meta']['edge_labels']:
+                header, body = label.split('</b>', 1)
+                assert unescape(header.removeprefix('<b>')) == number
+                yield page.name, number, arrows[number], unescape(body.replace('<br>', ' '))
 
 
 class CommunicationTests(unittest.TestCase):
     def test_event_request_and_reply(self):
         pair = [row for row in messages('UC-01') if row[1] in ('1', '2')]
-        self.assertEqual(len({row[0] for row in pair}), 1)
         self.assertCountEqual([row[1:] for row in pair], [
             ('1', ('a1', 'ui'), ': Add event request'),
             ('2', ('ui', 'a1'), ': return Event form'),
         ])
 
-    def test_nested_guard_keeps_its_parent_in_the_legend_only(self):
-        pages = communication_pages('UC-04', *SEQ['UC-04'])
-        page = pages[0]
+    def test_guards_are_written_on_the_message(self):
         body = next(rest for _, _, ends, rest in messages('UC-04')
                     if ends == ('ctl', 'ui') and 'return reason' in rest)
-        self.assertTrue(body.startswith(' [G3]:'))
-        legend = next(item['meta']['text'] for item in page.items
-                      if item['kind'] == 'note' and 'Guard key' in item['meta']['text'])
-        self.assertIn('[G3]  within [G2]: returned card', legend)
-        self.assertIn('[G2]  assigned card', legend)
+        self.assertRegex(body, r'^ \[[^\]G]+\]: ')
+
+    def test_each_object_appears_once_per_diagram(self):
+        for uc in SEQ:
+            for page in communication_pages(uc, *SEQ[uc]):
+                with self.subTest(uc=uc, page=page.name):
+                    names = [v['meta']['name'] for v in page.items if v['kind'] == 'object']
+                    self.assertEqual(len(names), len(set(names)))
 
     def test_iteration_mark_includes_conditional_shots_but_not_finalization(self):
         events = [rest for _, _, _, rest in messages('UC-06')]
         for operation in ('recordCutoff', 'recordShootOff', 'compare'):
-            self.assertRegex(next(rest for rest in events if rest.endswith(': ' + operation)), r'^ \*\[G\d+\]:')
+            self.assertRegex(next(rest for rest in events if rest.endswith(': ' + operation)), r'^ \*\[[^\]]+\]:')
         self.assertNotIn('*[', next(rest for rest in events if rest.endswith(': makeOfficial')))
 
     def test_void_is_terminal_and_cannot_replace_verified_evidence(self):
@@ -119,7 +116,7 @@ class CommunicationTests(unittest.TestCase):
 
     def test_detail_panels_preserve_each_uc_link_including_created_instances(self):
         actual = Counter()
-        for page in integrated()[1:]:
+        for page in integrated():
             names = {v['id']: v['meta']['name'] for v in page.items if v['kind'] == 'object'}
             for link in (v for v in page.items if v['kind'] == 'link'):
                 pair = tuple(sorted(names[link[end]] for end in ('source', 'target')))

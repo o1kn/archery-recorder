@@ -246,7 +246,7 @@ class Drawing:
             # A relative vertex stays on its connector when participants move.
             for key, label, pos, dx, dy, w, h in m.get('edge_labels', ()):
                 style = (f'edgeLabel;html=1;align=left;verticalAlign=middle;spacing=0;whiteSpace=nowrap;'
-                         f'fontSize=13;fontFamily=Segoe UI;fontColor={INK};')
+                         f'fontSize=13;fontFamily=Arial;fontColor={INK};')
                 if m.get('usecases'):
                     style += f'align=center;fontSize=12;fontColor={ACCENT};labelBackgroundColor=#ffffff;'
                 lab = ET.SubElement(self.root, 'mxCell', id=f'{cid}.{key}', parent=cid, vertex='1',

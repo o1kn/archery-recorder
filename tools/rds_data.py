@@ -19,6 +19,7 @@ RELEASE_DATES = {
     '1.4': '16/12/2026',
     '1.5': '17/12/2026',
     '1.6': '17/12/2026',
+    '1.7': '17/12/2026',
 }
 _M1, _M2, _OWNER, _M4, _M5 = _NAMES
 CHANGES = (
@@ -49,6 +50,10 @@ CHANGES = (
     ('1.5', 'A', _OWNER, '4, 7, 12. Added Void for unverified cards after a withdrawal, disqualification or match forfeit.'),
     ('1.5', 'M', _OWNER, '7.b, 9. Simplified analysis messages and mapped them to operation signatures in the design.'),
     ('1.6', 'A', _OWNER, 'Appendix A. Added the screen flow, five mockups, six scenarios and links to the Figma components and prototype.'),
+    ('1.7', 'M', _M4, '4, 7.b. Checked diagrams against the specification. MatchControl now moves to Scoring and ReadyToFinalize in UC-04 and UC-05; UC-07 and UC-08 show their success replies; UC-09 renders the PDF before saving.'),
+    ('1.7', 'A', _M4, '9–10. Added design sequences for UC-07 and UC-08 from the screen through CommandGateway, the controls and the repositories.'),
+    ('1.7', 'M', _M4, '8. Merged the six integrated communication pages into one diagram with subsystem frames and a link legend.'),
+    ('1.7', 'M', _M4, '7.b. Communication diagrams follow UML: each object once, guards written on messages and drawn message arrows.'),
 )
 VERSION = CHANGES[-1][0]
 # The original UC-11 was a different goal. View Live Scores first appears in V1.3.
