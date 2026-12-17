@@ -111,7 +111,8 @@ def interface_appendix(book, ui):
         if line:
             book.linked_para(line)
 
-    for i, fig in enumerate(figures_in(ui, ui.get('Screen mockups')), 2):
+    mockups = figures_in(ui, ui.get('Screen mockups'))
+    for i, fig in enumerate(mockups, 2):
         book.layout(True, fresh=True)
         if i == 2:
             book.bookmark('ScreenMockups', book.heading('A.2 Screen mockups', 2))
@@ -126,7 +127,7 @@ def interface_appendix(book, ui):
             book.linked_para(line)
     book.grid(table_rows(cases), widths=(2, 4.3, 3.7), linked=True, size=10.5)
     components, = figures_in(ui, ui.get('Components'))
-    components.label = 'A-7'
+    components.label = f'A-{len(mockups) + 2}'
     book.image(components, height_limit=92)
 
 
@@ -203,6 +204,7 @@ def build():
         h(f'I.2.{idx} Features for the {role}',3)
         b.num_list([f'F{name[3:5]}: {name[6:]}: {fields["Description"][0]}' for name,fields in specs if role in fields['Primary actor'][0]], bullets=True)
     b.bookmark('Context', h('I.3 System context',2)); sec(srs,'2.1 Product perspective'); sec(analysis,context.title)
+    h('Actor-facing clients',4); sec(analysis,'Actor-facing clients','View classification by actor and client')
     h('External Users',4)
     b.num_list([f'**{actor}:** {work} {restriction}' for actor,work,restriction in table_rows(srs.get('2.2 User classes and permissions').lines)[1:]])
     sec(srs,'Tournament roles and ARS actors')
@@ -211,10 +213,11 @@ def build():
     h('Stakeholders and operating constraints',4); sec(business,'Stakeholders'); sec(srs,'2.3 Operating environment and constraints'); sec(srs,'2.4 Assumptions and limitations')
     b.bookmark('Quality', h(quality_title,2))
     quality = srs.get('3.5 Non-functional requirements')
-    quality_names = {'NFR-01':'Correctness','NFR-02':'Submission response time','NFR-03':'Worklist freshness',
-                     'NFR-04':'Authorization','NFR-05':'Audit integrity','NFR-06':'Usability',
-                     'NFR-07':'Export privacy','NFR-08':'Time integrity','NFR-09':'Live scoreboard latency',
-                     'NFR-10':'Recoverability'}
+    quality_names = {'NFR-01':'Audit integrity','NFR-02':'Usability and recovery reconciliation',
+                     'NFR-03':'Recoverability','NFR-04':'Authorization',
+                     'NFR-05':'Export privacy','NFR-06':'Login and read isolation',
+                     'NFR-07':'Submission response time','NFR-08':'Worklist freshness',
+                     'NFR-09':'Live scoreboard latency'}
     for line in quality.lines:
         if line and not line.startswith('|'):
             b.para(line)
@@ -224,7 +227,7 @@ def build():
             b.num_list([measure],bullets=True)
     h('External interfaces',4); sec(srs,'3.4 External interfaces','External interfaces')
     b.linked_para('Appendix A shows [which screens each role can open](#ScreenFlow) '
-                  'and [how the same scorecard appears across five screens](#ScreenMockups).')
+                  'and [the screen mockups](#ScreenMockups).')
     h('I.5 Functional requirements',2); b.bookmark('Actors', h('I.5.1 Use case diagrams',3))
     sec(srs,'3.1 Use case diagram and owners','Use cases and responsible members')
     b.para('Select a name for the review list, a use case for its specification or a shared task '
@@ -282,9 +285,10 @@ def build():
     b.bookmark('Evaluation', h('Design evaluation and improved architecture',4))
     sec(design,design_first[2], (
         'Quality attribute priorities', 'Evaluation scenarios and proposed improvements',
+        'Security controls', 'Human error and protection',
         'Sensitivity points and tradeoffs', 'Comparison of architectural styles'))
     h('Concurrent tasks',5)
-    sec(design,'Concurrent tasks', ('Task selection and responsibilities', 'Shared data and concurrency controls'))
+    sec(design,'Concurrent tasks', ('Task selection and responsibilities', 'Proposed configuration settings', 'Shared data and concurrency controls'))
     h('Architecture views',4); sec(design,'4. Architecture views','Architecture viewpoints'); h(logical.title,5); b.markdown(design, logical.lines, figures=False)
     b.para(f'Figures {package.label} and {component.label} show packages and components. Figures {class_f[0].label} to {class_f[-1].label} detail the classes.')
     h('Dynamic view',5)
@@ -327,7 +331,10 @@ def build():
     b.grid(table_rows(db_section.lines),'Keys and integrity boundaries',widths=(2.2,6.4))
     relational_schema(b)
     b.next_break = True
-    h('III.6 References',2)
+    h('III.6 Resolved and unresolved requirements',2)
+    sec(design,'8. Resolved and unresolved requirements','Resolved and unresolved requirements')
+    b.next_break = True
+    h('III.7 References',2)
     b.linked_para(f'Git: [{REPOSITORY}]({REPOSITORY})')
     refs = {}
     for source in (business,srs,analysis,design,ui):

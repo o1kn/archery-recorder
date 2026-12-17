@@ -117,18 +117,63 @@ class CommunicationTests(unittest.TestCase):
                 numbers = {(dst, rest.split(': ', 1)[1]): int(n) for _, n, (_, dst), rest in messages(uc)}
                 self.assertLess(numbers[before], numbers[after])
 
-    def test_detail_panels_preserve_each_uc_link_including_created_instances(self):
-        actual = Counter()
-        for page in integrated()[1:]:
-            names = {v['id']: v['meta']['name'] for v in page.items if v['kind'] == 'object'}
-            for link in (v for v in page.items if v['kind'] == 'link'):
-                pair = tuple(sorted(names[link[end]] for end in ('source', 'target')))
-                for uc in link['meta']['usecases']:
-                    actual[uc, pair] += 1
+    def test_integrated_page_carries_every_participant_and_message_key(self):
+        pages = integrated()
+        self.assertEqual(len(pages), 1)
+        page = pages[0]
+        names = {item['meta']['name'] for item in page.items if item['kind'] == 'object'}
+        self.assertEqual(len(names), sum(1 for item in page.items if item['kind'] == 'object'))
+        edges = [item for item in page.items if item['kind'] == 'link']
+        actual = set()
+        message_ids = set()
+        for edge in edges:
+            self.assertTrue(edge['meta']['messages'])
+            self.assertIn(edge['meta']['usecases'][0], edge['meta']['usecases'])
+            message_ids.update(edge['meta']['messages'])
+            endpoints = {edge['source'], edge['target']}
+            self.assertTrue(endpoints <= {'o.' + name for name in names})
+            pair = tuple(sorted(names.intersection({edge['source'][2:], edge['target'][2:]})))
+            for uc in edge['meta']['usecases']:
+                actual.add((uc, pair))
         expected = set()
+        expected_ids = set()
         for uc, (_, parts, rows) in SEQ.items():
-            names = {k: name for k, name, _ in parts}
+            local = {key: name for key, name, _ in parts}
             for kind, *args in rows:
                 if kind in ('m', 'r', 'a', 'c'):
-                    expected.add((uc, tuple(sorted((names[args[0]], names[args[1]])))))
-        self.assertEqual(actual, Counter(expected))
+                    src, dst, message = args
+                    number = message.split(':', 1)[0]
+                    expected.add((uc, tuple(sorted((local[src], local[dst])))))
+                    expected_ids.add(f'UC{int(uc[3:])}.{number}')
+        self.assertEqual(actual, expected)
+        self.assertEqual(message_ids, expected_ids)
+        dictionary = '\n'.join(item['meta'].get('text', '') for item in page.items if item['kind'] == 'text')
+        self.assertTrue(expected_ids <= set(re.findall(r'UC\d+\.\d+', dictionary)))
+        boundaries = {item['meta']['name'] for item in page.items if item['kind'] == 'package'}
+        self.assertTrue({'ARSService', 'ResultsManagerClient', 'ScorerClient', 'JudgeClient',
+                         'ViewerClient', 'Domain records', 'File exchange'} <= boundaries)
+
+    def test_sequence_contracts_are_continuous_at_the_join_points(self):
+        def rows(uc):
+            return [row for row in SEQ[uc][2] if row[0] in ('m', 'r', 'a', 'c')]
+
+        def body(uc, token):
+            return next((row[3].split(': ', 1)[1] for row in rows(uc) if token in row[3]), None)
+
+        self.assertEqual([int(row[3].split(':', 1)[0]) for row in rows('UC-03')],
+                         list(range(1, len(rows('UC-03')) + 1)))
+        self.assertLess(next(i for i, row in enumerate(rows('UC-03')) if 'reviewRecovery' in row[3]),
+                         next(i for i, row in enumerate(rows('UC-03')) if 'confirmRecovery' in row[3]))
+        self.assertEqual(body('UC-03', 'releaseRecoveryHold'), 'releaseRecoveryHold')
+        self.assertEqual(body('UC-04', 'calculate'), 'calculate')
+        self.assertEqual(next(row[1:3] for row in rows('UC-04') if 'calculate' in row[3]), ('ctl', 'calc'))
+        self.assertIn(('ctl', 'mctl'), [row[1:3] for row in rows('UC-04') if 'cardSubmitted' in row[3]])
+        self.assertIn(('mctl', 'mt'), [row[1:3] for row in rows('UC-04') if 'markScoring' in row[3]])
+        self.assertIn(('ctl', 'mctl'), [row[1:3] for row in rows('UC-05') if 'cardVerified' in row[3]])
+        self.assertIn(('mctl', 'mt'), [row[1:3] for row in rows('UC-05') if 'markReadyToFinalize' in row[3]])
+        self.assertIn(('co', 'sctl'), [row[1:3] for row in rows('UC-08') if 'correct' in row[3]])
+        self.assertIn(('sctl', 'sc'), [row[1:3] for row in rows('UC-08') if 'incrementRevision' in row[3]])
+        self.assertIn('forfeit refused', body('UC-07', 'forfeit refused'))
+        self.assertIn(('mctl', 'co'), [row[1:3] for row in rows('UC-11') if 'cardChanged' in row[3]])
+        self.assertIn(('a4', 'ui'), [row[1:3] for row in rows('UC-10') if 'Select event' in row[3]])
+        self.assertNotIn(('a4', 'writer'), [row[1:3] for row in rows('UC-10')])

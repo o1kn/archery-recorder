@@ -13,6 +13,7 @@ EXPECTED = {
         ('UC-01', 'IF-02', 'EventConfigUI'),
         ('UC-02', 'IF-03', 'EntryListUI'),
         ('UC-03', 'IF-04', 'ScorecardSetupUI'),
+        ('UC-03', 'IF-17', 'RecoveryCheckUI'),
         ('UC-09', 'IF-10', 'PublicationUI'),
         ('UC-10', 'IF-11', 'LookupUI'),
     },
@@ -69,6 +70,22 @@ class ScreenFlowDrawioTests(unittest.TestCase):
         self.assertIn('No sign-in', menus['A4']['value'])
         self.assertNotIn('IF-01', menus['A4']['value'])
 
+    def test_each_lane_names_its_client_and_recovery_screen_is_explicit(self):
+        lanes = {it['meta']['actor']: it for it in self.page.items
+                 if it['meta'].get('kind') == 'lane'}
+        for actor, client in {
+            'A1': 'ResultsManagerClient', 'A2': 'ScorerClient',
+            'A3': 'JudgeClient', 'A4': 'ViewerClient',
+        }.items():
+            role = next(it for it in self.page.items
+                        if it['meta'].get('kind') == 'role' and it['meta']['actor'] == actor)
+            self.assertIn(client, role['value'])
+            self.assertEqual(lanes[actor]['meta']['role'], role['meta']['role'])
+        recovery = next(it for it in self.page.items
+                        if it['meta'].get('kind') == 'screen' and it['meta']['ui'] == 'RecoveryCheckUI')
+        self.assertEqual((recovery['meta']['uc'], recovery['meta']['if']), ('UC-03', 'IF-17'))
+        self.assertIn('restore', recovery['meta']['note'].lower())
+
     def test_every_uc_screen_and_interface_is_on_its_role(self):
         screens = [it for it in self.page.items if it['meta'].get('kind') == 'screen']
         actual = {actor: set() for actor in EXPECTED}
@@ -101,7 +118,7 @@ class ScreenFlowDrawioTests(unittest.TestCase):
         menus = {it['id']: it for it in self.page.items if it['meta'].get('kind') == 'menu'}
         screens = {it['id']: it for it in self.page.items if it['meta'].get('kind') == 'screen'}
         navs = [it for it in self.page.items if it['meta'].get('kind') == 'nav']
-        self.assertEqual(len(navs), 12)
+        self.assertEqual(len(navs), 13)
         for edge in navs:
             self.assertIn(edge['source'], menus)
             self.assertIn(edge['target'], screens)
@@ -109,7 +126,7 @@ class ScreenFlowDrawioTests(unittest.TestCase):
             self.assertIn('endArrow=block', edge['style'])
             self.assertNotIn(edge['source'], screens)
         counts = Counter(screens[edge['target']]['meta']['actor'] for edge in navs)
-        self.assertEqual(counts, {'A1': 5, 'A2': 1, 'A3': 4, 'A4': 2})
+        self.assertEqual(counts, {'A1': 6, 'A2': 1, 'A3': 4, 'A4': 2})
         used_ifs = {screens[e['target']]['meta']['if'] for e in navs}
         self.assertTrue({'IF-11', 'IF-16'} <= used_ifs)
         self.assertFalse(used_ifs & {'IF-12', 'IF-13', 'IF-14', 'IF-15'})
@@ -141,6 +158,8 @@ class ScreenFlowWordTests(unittest.TestCase):
                 self.assertIn(f'{uc} ', joined)
                 self.assertIn(f'{interface} · {ui}', joined)
         self.assertEqual(joined.count('Sign in · IF-01 LoginUI'), 3)
+        for client in ('ResultsManagerClient', 'ScorerClient', 'JudgeClient', 'ViewerClient'):
+            self.assertIn(client, joined)
         self.assertIn('No sign-in', joined)
         self.assertIn('IF-16 · ScoreboardUI', joined)
         self.assertEqual(joined.count('IF-11 · LookupUI'), 2)
@@ -150,6 +169,7 @@ class ScreenFlowWordTests(unittest.TestCase):
         self.assertNotIn('PDF/CSV export', a4_block)
         self.assertIn('Read-only', a4_block)
         self.assertIn('Assigned cards only', joined)
+        self.assertIn('After a database restore', joined)
 
     def test_branch_arrowheads_and_trunk_borders(self):
         card_rows = []
@@ -166,15 +186,15 @@ class ScreenFlowWordTests(unittest.TestCase):
                 card_borders = card._tc.tcPr.find(qn('w:tcBorders'))
                 self.assertEqual(card_borders.find(qn('w:top')).get(qn('w:val')), 'single')
                 self.assertEqual(card_borders.find(qn('w:left')).get(qn('w:val')), 'single')
-        self.assertEqual(len(card_rows), 12)
-        # The trunk continues through the 8 card spacers inside lanes, and stops
+        self.assertEqual(len(card_rows), 13)
+        # The trunk continues through the 9 card spacers inside lanes, and stops
         # at the 3 gaps between role lanes and the footer.
         trunk = []
         for ri, row in enumerate(self.table.rows[:-1]):
             left = row.cells[2]._tc.tcPr.find(qn('w:tcBorders')).find(qn('w:left'))
             if left is not None and left.get(qn('w:val')) == 'single':
                 trunk.append(ri)
-        self.assertEqual(len(trunk), 20)
+        self.assertEqual(len(trunk), 22)
         self.assertTrue(set(card_rows) <= set(trunk))
         self.assertEqual(len([ri for ri in range(len(self.table.rows) - 1) if ri not in trunk]), 3)
 

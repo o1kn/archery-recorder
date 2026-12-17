@@ -17,19 +17,21 @@ A4_STROKE = '#b08a3e'
 # One source of truth for both renderers.
 ROLES = (
     {
-        'key': 'a1', 'actor': 'A1', 'role': 'Results Manager', 'login_if': 'IF-01',
+        'key': 'a1', 'actor': 'A1', 'role': 'Results Manager', 'client': 'ResultsManagerClient', 'login_if': 'IF-01',
         'menu': 'Event menu', 'menu_sub': '',
         'screens': (
             {'key': 'uc01', 'uc': 'UC-01', 'name': 'Event setup', 'if': 'IF-02', 'ui': 'EventConfigUI'},
             {'key': 'uc02', 'uc': 'UC-02', 'name': 'Entries', 'if': 'IF-03', 'ui': 'EntryListUI'},
             {'key': 'uc03', 'uc': 'UC-03', 'name': 'Scorecards', 'if': 'IF-04', 'ui': 'ScorecardSetupUI'},
+            {'key': 'uc03r', 'uc': 'UC-03', 'name': 'Recovery check', 'if': 'IF-17', 'ui': 'RecoveryCheckUI',
+             'note': 'After a database restore'},
             {'key': 'uc09', 'uc': 'UC-09', 'name': 'Publish', 'if': 'IF-10', 'ui': 'PublicationUI'},
             {'key': 'uc10', 'uc': 'UC-10', 'name': 'Export files', 'if': 'IF-11', 'ui': 'LookupUI',
              'note': 'PDF/CSV export — A1 only'},
         ),
     },
     {
-        'key': 'a2', 'actor': 'A2', 'role': 'Scorer', 'login_if': 'IF-01',
+        'key': 'a2', 'actor': 'A2', 'role': 'Scorer', 'client': 'ScorerClient', 'login_if': 'IF-01',
         'menu': 'My scorecards', 'menu_sub': 'assigned cards',
         'screens': (
             {'key': 'uc04', 'uc': 'UC-04', 'name': 'Score entry', 'if': 'IF-05', 'ui': 'ScoreEntryUI',
@@ -37,7 +39,7 @@ ROLES = (
         ),
     },
     {
-        'key': 'a3', 'actor': 'A3', 'role': 'Judge', 'login_if': 'IF-01',
+        'key': 'a3', 'actor': 'A3', 'role': 'Judge', 'client': 'JudgeClient', 'login_if': 'IF-01',
         'menu': 'Judge worklist', 'menu_sub': 'menu',
         'screens': (
             {'key': 'uc05', 'uc': 'UC-05', 'name': 'Verification', 'if': 'IF-06', 'ui': 'VerificationUI'},
@@ -47,7 +49,7 @@ ROLES = (
         ),
     },
     {
-        'key': 'a4', 'actor': 'A4', 'role': 'Viewer', 'login_if': None,
+        'key': 'a4', 'actor': 'A4', 'role': 'Viewer', 'client': 'ViewerClient', 'login_if': None,
         'menu': 'Public menu', 'menu_sub': 'Read-only',
         'screens': (
             {'key': 'uc11', 'uc': 'UC-11', 'name': 'Live scores', 'if': 'IF-16', 'ui': 'ScoreboardUI',
@@ -94,7 +96,8 @@ def role_label(role):
     a4 = role['login_if'] is None
     extra = '<br><span style="font-size:9.5px">read-only</span>' if a4 else ''
     return (f'<span style="font-size:11px"><b>{escape(role["actor"])}</b></span><br>'
-            f'<span style="font-size:13px"><b>{escape(role["role"])}</b></span>{extra}')
+            f'<span style="font-size:13px"><b>{escape(role["role"])}</b></span>{extra}'
+            f'<br><span style="font-size:9.5px">«client» {escape(role["client"])}</span>')
 
 
 def menu_label(role):
@@ -365,6 +368,7 @@ def add_to_word(book):
         role_lines = [
             (role['actor'], 11, True, '#ffffff', False),
             (role['role'], 8.5, True, '#ffffff', False),
+            (f'«client» {role["client"]}', 7.5, False, '#ffffff', False),
         ]
         if a4:
             role_lines.append(('read-only', 7.5, False, '#fff4d9', False))

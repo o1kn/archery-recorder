@@ -64,6 +64,8 @@ analysis/state/ranking.drawio
 analysis/state/ranking.png
 analysis/state/scorecard.drawio
 analysis/state/scorecard.png
+design/client-structure.drawio
+design/client-structure.png
 design/components.drawio
 design/components.png
 design/database-schema.drawio
@@ -78,15 +80,12 @@ design/design-sequence-uc04-submit.drawio
 design/design-sequence-uc04-submit.png
 design/design-sequence-uc09-publish.drawio
 design/design-sequence-uc09-publish.png
+design/entity-component-map.drawio
+design/entity-component-map.png
 design/improved-architecture.drawio
 design/improved-architecture.png
-design/integrated-communication-p1.png
-design/integrated-communication-p2.png
-design/integrated-communication-p3.png
-design/integrated-communication-p4.png
-design/integrated-communication-p5.png
-design/integrated-communication-p6.png
 design/integrated-communication.drawio
+design/integrated-communication.png
 design/packages.drawio
 design/packages.png
 design/preliminary-architecture.drawio

@@ -5,6 +5,7 @@ from pathlib import Path
 
 from diagram_lib import ACCENT, FONT, INK, Page
 from domain_model import ENTITIES, RELATIONS
+from build_static import entity_classes
 
 OUT = Path(__file__).resolve().parents[1] / 'diagrams' / 'design'
 PALE = '#f3f8f5'
@@ -98,54 +99,101 @@ def section(p, label, x, y, w):
 
 
 CLIENTS = {
-    'a1': ('ResultsManagerClient', ['A1 · EventConfigUI, EntryListUI, ScorecardSetupUI, PublicationUI, LookupUI, LoginUI']),
-    'a2': ('ScorerClient', ['A2 · ScoreEntryUI, LoginUI']),
-    'a3': ('JudgeClient', ['A3 · VerificationUI, RankingUI, MatchResultUI, CorrectionUI, LoginUI']),
-    'a4': ('ViewerClient', ['A4 · ScoreboardUI, LookupUI', 'Read only, without sign-in.']),
+    'a1': ('ResultsManagerClient', ['LoginUI', 'EventConfigUI', 'EntryListUI', 'ScorecardSetupUI',
+                                    'RecoveryCheckUI', 'PublicationUI', 'LookupUI']),
+    'a2': ('ScorerClient', ['LoginUI', 'ScoreEntryUI']),
+    'a3': ('JudgeClient', ['LoginUI', 'VerificationUI', 'RankingUI', 'MatchResultUI', 'CorrectionUI']),
+    'a4': ('ViewerClient', ['LookupUI', 'ScoreboardUI']),
 }
+PROXIES = {'ISession': 'SessionProxy', 'ICommand': 'CommandProxy',
+           'IRankingRead': 'RankingReadProxy', 'IScoreFeed': 'FeedSubscriber'}
+CLIENT_PORTS = {
+    'a1': ('ISession', 'ICommand', 'IRankingRead'),
+    'a2': ('ISession', 'ICommand'),
+    'a3': ('ISession', 'ICommand'),
+    'a4': ('IRankingRead', 'IScoreFeed'),
+}
+REPOSITORIES = ['EventRepository', 'EntryRepository', 'MatchRepository', 'ScorecardRepository',
+                'CorrectionRepository', 'RankingRepository', 'UserRepository', 'AuditRepository']
+RECOVERY_OPS = ['reviewRecovery(recovery: RecoveryId): RecoveryCheck[*]',
+                'confirmRecovery(recovery: RecoveryId, decisions: RecoveryDecision[*]): RecoveryReceipt']
+
+
+def client_structure():
+    p = sheet('Client structure', 'Client structure / views, state and service proxies',
+              'The same web application supplies four role-specific clients. The server checks every request; a browser cannot grant itself permission.', 1740, 948)
+    for i, (cid, (name, views)) in enumerate(CLIENTS.items()):
+        state = ['session: SessionRef', 'openCard: CardRef [0..1]', 'expectedVersion: Integer [0..1]']
+        if cid == 'a1':
+            state += ['recovery: RecoveryId [0..1]', 'receipts: DeviceReceipt[*]']
+        elif cid == 'a4':
+            state = ['No sign-in or command state', 'selectedRound: RoundId [0..1]', 'lastRows: ScoreRow[*]', 'lastEvent: Integer [0..1]']
+        else:
+            state.append('lastReceipt: DeviceReceipt [0..1]')
+        proxies = [f'{PROXIES[iface]} → {iface}' for iface in CLIENT_PORTS[cid]]
+        x = 24 + i*428
+        container(p, cid, '«user interaction» «client»', f'{cid.upper()} · {name}', x, 100, 408, 710, BLUE)
+        box(p, cid+'_views', '«view»', 'Screens', views, 20, 62, 368, 206, '#ffffff', 'class', cid)
+        box(p, cid+'_state', '«client state»', 'ClientState', state, 20, 328, 368, 174, PALE, 'class', cid)
+        box(p, cid+'_proxies', '«proxy»', 'ARSService proxies', proxies, 20, 562, 368, 128, GOLD, 'class', cid)
+        link(p, cid+'_views', cid+'_state', 'reads and updates', ('B', 'T'), 'use')
+        link(p, cid+'_proxies', cid+'_state', 'uses request context', ('T', 'B'), 'use')
+        link(p, cid+'_views', cid+'_proxies', 'calls ICommand / read interface',
+             ('R', 'R'), 'call', points=[(x+398, 265), (x+398, 726)])
+    text(p, '<b>Operators:</b> LoginUI establishes a session before any operator command. A1 can also download published results. A4 uses Public Access for lookup and live scores, never downloads.', 24, 828, 1690, 40)
+    text(p, '<b>Recovery:</b> after reconnect, A2/A3 may submit the last acknowledged card, revision, state and server time. A1 reviews differences in RecoveryCheckUI (IF-17); receipts never overwrite cards.', 24, 876, 1690, 42)
+    return p
 
 
 def subsystem(evaluated=False):
-    if evaluated:
-        p = sheet('Evaluated design', 'Improved architecture',
-                  'The same four clients share ARSService. Bold text and notes show the checks added after evaluation.', 1490, 940)
-    else:
-        p = sheet('Subsystem structuring', 'Preliminary architecture',
-                  'Multiple Client/Single Service: each role has its own screens. All sessions use the same service.', 1490, 790)
-
-    def change(line):
-        return [f'<b>{line}</b>'] if evaluated else []
-
-    container(p, 'ars', '«software system»', 'Archery Recorder System', 440, 100, 798, 664, '#fafcfb')
-    container(p, 'svc', '«service» «subsystem»', 'ARSService', 30, 50, 738, 592, parent='ars')
-    for i, (key, (name, lines)) in enumerate(CLIENTS.items()):
-        rule = change('Send expectedVersion on updates.') if key != 'a4' else []
-        box(p, key, '«user interaction» «client» «subsystem»', name, lines + rule,
-            24, 152 + 150*i, 330, 136, BLUE, 'class')
-        link(p, key, 'svc', '0..* : 1', ('R', (0, (70 + 150*i)/592)), 'assoc')
-
-    box(p, 'access', '«coordinator»', 'Request handling',
-        ['SessionService signs operators in. CommandGateway routes each command.'] +
-        change('Check role and card assignment (BR-12). Run each write in one transaction.'),
-        24, 58, 690, 120, kind='class', parent='svc')
+    title = 'Improved architecture' if evaluated else 'Preliminary architecture'
+    subtitle = ('Evaluation adds transaction guards, isolated Public reads and a recovery gate. Numbers are design targets, not measured capacity.'
+                if evaluated else 'Multiple Client/Single Service: four role-specific clients share ARSService. Only Data access issues SQL.')
+    p = sheet('Evaluated design' if evaluated else 'Subsystem structuring', title, subtitle, 1780, 1440 if evaluated else 1110)
+    for i, (key, (name, views)) in enumerate(CLIENTS.items()):
+        box(p, key, '«user interaction» «client»', key.upper()+' · '+name, [', '.join(views)],
+            24 + i*438, 104, 416, 130, BLUE, 'class')
+    container(p, 'svc', '«service» «subsystem»', 'ARSService', 24, 328, 1730, 574, '#fafcfb')
+    box(p, 'access', '«component»', 'Access',
+        ['SessionService authenticates operators. CommandGateway routes commands. AuthorizationPolicy checks role and assignment.',
+         'A1 can retrieve and export published versions. A4 enters as Public before every lookup, cache hit or feed subscription; no download.'],
+        24, 54, 1682, 112, BLUE, 'class', 'svc')
+    for i, key in enumerate(CLIENTS):
+        label = ' / '.join(CLIENT_PORTS[key])
+        link(p, key, 'access', ('Public · ' if key == 'a4' else '')+label, ('B', ((184 + 438*i)/1682, 0)), 'use')
     modules = [
-        ('setup', 'Setup', ['UC-01 to UC-03', 'Events, entries, pairings, card issue and reassignment.']),
-        ('ranking', 'Ranking and matches', ['UC-06 to UC-08', 'Entry status, rankings, match results and corrections.'] +
-         change('RankingControl and MatchControl request card closure.')),
-        ('publication', 'Publication', ['UC-09, UC-10', 'Publish a ranking or retrieve a published version.'] +
-         change('Render the PDF before locking the event.')),
-        ('scoring', 'Scoring', ['UC-04, UC-05', 'Record scores and check signed scorecards.'] +
-         change('ScorecardControl also closes outstanding cards for UC-06 and UC-07.')),
-        ('live', 'Live scores', ['UC-11', 'LiveScoreCoordinator sends provisional rows and removes ineligible rows.']),
-        ('files', 'Entry and result files', ['EntryFileReader reads CSV.', 'ResultExportWriter produces PDF and CSV.']),
+        ('setup', 'Setup', 'UC-01 to UC-03', 'Configure events, entries and cards. A1 reviews recovery discrepancies.', 'ICommand', 'Event / Entry / Scorecard'),
+        ('scoring', 'Scoring', 'UC-04, UC-05', 'ScorecardControl calls ScoreCalculator and checks the submitted revision.', 'ICommand', 'ScorecardRepository'),
+        ('live', 'Live scores', 'UC-11', 'Rebuild the round after cardChanged. No live-score table.', 'IScoreFeed', 'Read cards, entries, matches'),
+        ('ranking', 'Ranking and matches', 'UC-06 to UC-08', 'Rank entries, decide matches, correct scores and signal visibility changes.', 'ICommand', 'Ranking / Match / Correction'),
+        ('publication', 'Publication', 'UC-09, UC-10', 'Publish and retrieve frozen versions. Exports require A1.', 'ICommand / IRankingRead', 'RankingRepository'),
     ]
-    for i, (key, name, lines) in enumerate(modules):
-        row, col = divmod(i, 3)
-        tag, fill = ('«input/output»', BLUE) if key == 'files' else ('«subsystem»', PALE)
-        box(p, key, tag, name, lines, 24 + col*238, 196 + row*193, 214, 175, fill, 'class', 'svc')
-    storage = ['Competition records and audit history.'] + change('Card revisions and immutable published snapshots.')
-    box(p, 'db', '«data store»', 'ARS database', storage, 1290, 361, 176, 170, GOLD, 'class')
-    link(p, 'svc', 'db', '1 : 1', kind='assoc')
+    for i, (key, name, uc, purpose, contract, records) in enumerate(modules):
+        x = 24 + 352*i
+        port = (x+137-24)/1682
+        box(p, key, '«subsystem»', name, [uc, purpose], x, 230, 274, 148, PALE, 'class', 'svc')
+        link(p, 'access', key, contract, ((port, 1), 'T'), 'use')
+        link(p, key, 'data', records, ('B', (port, 0)), 'use')
+    for key, ports in [('scoring', ('R', 'L')), ('ranking', ('L', 'R'))]:
+        link(p, key, 'live', 'async ·<br>cardChanged', ports, 'signal')
+    box(p, 'data', '«component»', 'Data access / Persistence',
+        ['Eight repositories and UnitOfWork isolate SQL. Operators write through the transaction; live and lookup queries read committed records.'],
+        24, 455, 1682, 94, GOLD, 'class', 'svc')
+    box(p, 'db', '«data store»', 'ARS database',
+        ['Fourteen domain entities, immutable published snapshots and a separate audit history.'],
+        470, 968, 840, 110, GOLD, 'class')
+    link(p, 'data', 'db', 'parameterized SQL', ('B', 'T'), 'call')
+    if evaluated:
+        notes = [
+            ('DD-02 / 03 / 04 · Integrity', 'Compare the judge with the recorded enterer. Check the locked revision; reject Void edits. Audit and change commit together.'),
+            ('DD-06 / 21 · Consistency', 'Lock event, match if applicable, then cards in number order. Recheck before closure or publication. Render the PDF before locking.'),
+            ('DD-23 / 26 · Isolation', 'Each of two instances: 40 operator workers; 20 operator and 10 Public DB connections. Merge notifications per round over one second.'),
+            ('DD-25 / 30 · Recovery', 'On the standby, ars-restore replays a daily base plus WAL. Freeze affected rounds until A1 audits differences in RecoveryCheckUI.'),
+            ('DD-27 to 29 · Security', 'HTTPS 443, CSRF tokens, SameSite, CSP and output escaping. Five failures in 15 min lock the ID and source for 15 min.'),
+        ]
+        for i, (name, body) in enumerate(notes):
+            box(p, f'note_{i}', '«design constraint»', name, [body], 24 + 350*i, 1152, 330, 224, GOLD, 'class')
+        text(p, '<b>Changes after evaluation</b>', 24, 1100, 1690, 36, 16)
     return p
 
 
@@ -167,10 +215,13 @@ def entities():
     p = sheet('1 · Entity design', 'Design classes  /  Domain and audit',
               'Fourteen domain classes and one design-only audit record. Selected associations are shown; the analysis class diagram gives the complete graph.', 1832, 1410)
     rows = [
-        [('Tournament', 'covers(date: Date): Boolean'), ('Event', ['revise(details: EventDetails, rounds: RoundSpec[*]): void', 'open(): void']), ('Round', 'isMatchPlay(): Boolean'), ('Match', 'finalize(winner: EntryId, outcome: Outcome): void')],
+        [('Tournament', 'covers(date: Date): Boolean'), ('Event', ['revise(details: EventDetails, rounds: RoundSpec[*]): void', 'open(): void']),
+         ('Round', ['isMatchPlay(): Boolean', 'readAffectedRounds(recovery: RecoveryId): RoundId[*]', 'releaseRecoveryHold(): void']),
+         ('Match', 'finalize(winner: EntryId, outcome: Outcome): void')],
         [('MemberAssociation', 'identifies(code: String): Boolean'), ('Athlete', 'matches(number: String): Boolean'),
          ('Entry', ['replaceMember(outgoing: AthleteId, replacement: AthleteId, noticeTime: DateTime): void', 'setStatus(status: EntryStatus, reason: Text): void']),
-         ('Scorecard', ['setScorer(scorer: UserId): void', 'verify(judge: UserId): void', 'markVoid(reason: Text): void'])],
+         ('Scorecard', ['setScorer(scorer: UserId): void', 'verify(judge: UserId): void', 'markVoid(reason: Text): void',
+                        'readRecoveryState(): RecoveryCheck'])],
         [('User', 'hasRole(role: Role): Boolean'), ('Correction', 'apply(arrow: ArrowNo): void'), ('Arrow', 'scoredValue(): Integer'), ('End', 'sumArrows(): Integer')],
         [('AuditEntry', 'changes(): ChangeSet'), ('Ranking', 'makeOfficial(): void'), ('RankingEntry', 'isRanked(): Boolean')],
     ]
@@ -213,15 +264,15 @@ def controls():
     rows = [
         ('EventConfigCoordinator', 'UC-01', ['saveEvent(details: EventDetails, rounds: RoundSpec[*]): EventId', 'reviseEvent(event: EventId, details: EventDetails, rounds: RoundSpec[*]): EventId', 'openEvent(event: EventId): EventStatus'], 'RuleValidator', 'business logic', ['validate(event: EventDetails, rounds: RoundSpec[*], existing: EventId [0..1]): Issues', 'checkOpen(event: EventDetails): Issues']),
         ('EntryCoordinator', 'UC-02', ['checkEntries(rows: Row[*]): EntryCheck', 'saveEntries(rows: ConfirmedRow[*]): EntryId[*]', 'substitute(team, outgoing, replacement, noticeTime): Receipt'], 'EntryValidator', 'business logic', ['validate(rows: Row[*], event: EventId, existing: AthleteView[*]): EntryCheck', 'checkSubstitution(team, outgoing, replacement, noticeTime, deadline, cards): Issues']),
-        ('ScorecardSetupCoordinator', 'UC-03', ['loadRound(round: RoundId): RoundSheet', 'recordPairings(round: RoundId, pairings: Pairing[*]): MatchId[*]', 'recordBye(match: MatchId, entry: EntryId, byeNotice: Text): void', 'createCards(round: RoundId, assignments: Assignment[*]): CardId[*]', 'reassignScorer(card: CardId, scorer: UserId, expectedVersion: Integer): CardRef'], 'AssignmentValidator', 'business logic', ['check(round: RoundId, proposed: Assignment[*], issued: Placement[*]): Issues', 'checkPairings(round: RoundId, pairings: Pairing[*]): Issues', 'checkBye(match: MatchId, entry: EntryId, byeNotice: Text): Issues']),
-        ('CorrectionCoordinator', 'UC-08', ['preview(change: ArrowChange): Impact', 'apply(change: ArrowChange, impact: Impact): Receipt'], 'ImpactAnalyzer', 'algorithm', ['analyze(change: ArrowChange): Impact', 'recheck(impact: Impact): Boolean']),
+        ('ScorecardSetupCoordinator', 'UC-03', ['loadRound(round: RoundId): RoundSheet', 'recordPairings(round: RoundId, pairings: Pairing[*]): MatchId[*]', 'recordBye(match: MatchId, entry: EntryId, byeNotice: Text): void', 'createCards(round: RoundId, assignments: Assignment[*]): CardId[*]', 'reassignScorer(card: CardId, scorer: UserId, expectedVersion: Integer): CardRef', *RECOVERY_OPS], 'AssignmentValidator', 'business logic', ['check(round: RoundId, proposed: Assignment[*], issued: Placement[*]): Issues', 'checkPairings(round: RoundId, pairings: Pairing[*]): Issues', 'checkBye(match: MatchId, entry: EntryId, byeNotice: Text): Issues']),
+        ('CorrectionCoordinator', 'UC-08',         ['preview(change: ArrowChange): Impact', 'apply(change: ArrowChange, impact: Impact): Receipt'], 'ImpactAnalyzer', 'algorithm', ['analyze(change: ArrowChange): Impact', 'recheck(impact: Impact): Boolean']),
         ('PublicationCoordinator', 'UC-09', ['preview(event: EventId, kind: RankingKind): Preview', 'publish(approved: Preview): RankingRef'], 'FinalRankingCalculator', 'algorithm', ['compile(qualification: RankingRef, matches: MatchId[*]): RankingRow[*]']),
         ('LookupCoordinator', 'UC-10', ['find(criteria: LookupCriteria): RankingRef[*]', 'detail(version: RankingRef): RankingView', 'export(version: RankingRef, format: Format): FileRef'], 'IRankingRepository', 'interface', ['findPublished(criteria: LookupCriteria): RankingRef[*]', 'readPublished(version: RankingRef): RankingView']),
         ('LiveScoreCoordinator', 'UC-11', ['subscribe(event: EventId, round: RoundId): ScoreFeed', 'cardChanged(card: CardId, revision: Integer): void', 'unsubscribe(feed: ScoreFeed)'], 'LiveScoreboard', 'algorithm', ['build(cards: CardRef[*]): ScoreRow[*]'])]
     actor = {'UC-08': 'A3', 'UC-10': 'A1, A4', 'UC-11': 'A4'}
     for i, (n, uc, ops, peer, tag, other_ops) in enumerate(rows):
-        y = 145 + 207*i
-        h = 165 if uc == 'UC-03' else 155
+        y = 145 + 207*i + (30 if i >= 3 else 0)
+        h = 215 if uc == 'UC-03' else 155
         classifier(p, n, 'coordinator', [], ops, xs[0], y, 400, h,
                    trace=actor.get(uc, 'A1')+' · '+uc)
         classifier(p, peer, tag, [], other_ops, xs[1], y, 405, h, BLUE)
@@ -229,7 +280,7 @@ def controls():
     link(p, 'ScorecardSetupCoordinator', 'ScorecardControl', 'issue · reassign', ports=((.88, 0), (0, .801)), kind='use',
          points=[(376, 533), (958, 533), (958, 415)])
     link(p, 'ScorecardSetupCoordinator', 'MatchControl', 'recordPairing · recordBye · markReady', ports=((.96, 1), (0, .5)), kind='use',
-         points=[(408, 745), (978, 745), (978, 1041)])
+         points=[(408, 785), (978, 785), (978, 1041)])
     def c(name, tag, col, y, h, attrs, ops, abstract=False, trace=''):
         classifier(p, name, tag, attrs, ops, xs[col], y, 410, h, PALE if col == 2 else BLUE, abstract, trace=trace)
     c('ScorecardControl', 'state dependent control', 2, 145, 337, ['state: ScorecardState'],
@@ -249,8 +300,8 @@ def controls():
     c('RankingCalculator', 'algorithm', 3, 520, 112, [], ['rank(cards: CardRef[*], entries: EntryId[*], round: RoundId): RankingRow[*]'])
     c('SeedCalculator', 'algorithm', 3, 650, 102, [], ['seed(entries: EntryId[*], cards: CardRef[*]): Seed[*]'])
     c('ShootOffComparator', 'algorithm', 3, 770, 115, [], ['compare(sides: ShootOffSide[2..*]): ShootOffOrder'], trace='F-13 · UC-06, UC-07')
-    c('MatchControl', 'state dependent control', 2, 914, 255, ['state: MatchState'],
-      ['open(id: MatchId): MatchView', 'recordTieEnds(id: MatchId, sides: ShootOffSide[2]): Outcome',
+    c('MatchControl', 'state dependent control', 2, 914, 288, ['state: MatchState'],
+       ['open(id: MatchId): MatchView', 'recordTieEnds(id: MatchId, sides: ShootOffSide[2]): Outcome',
        'recordForfeit(id: MatchId, winner: EntryId): Outcome', 'finalize(id: MatchId): Outcome',
        'readOutcomes(matches: MatchId[*]): Outcome[*]', 'flagForReview(id: MatchId): void',
        'recordPairing(round: RoundId, matchNo: String, entries: EntryId[1..2]): MatchId', 'recordBye(id: MatchId, entry: EntryId, byeNotice: Text): Outcome',
@@ -280,12 +331,13 @@ def controls():
 
 def boundaries():
     p = sheet('3 · Boundaries and contracts', 'Design classes  /  Boundaries and interfaces',
-              'Operators sign in to change records. Viewers have read-only access. File modules run inside the application server.', 1770, 1300)
+              'Operators sign in to change records. Viewers use the Public read route. RecoveryCheckUI is an A1 UC-03 alternative after ars-restore.', 1770, 1520)
     for x, label in [(24, 'ACTOR-FACING BOUNDARY CLASSES'), (937, 'PROVIDED INTERFACES AND ADAPTERS')]: section(p, label, x, 100, 750)
     uis = [
         ('EventConfigUI', 'A1 · UC-01', 'save(details: EventDetails): EventId', 'ICommand'),
         ('EntryListUI', 'A1 · UC-02', 'import(file: FileRef): EntryCheck', 'ICommand'),
         ('ScorecardSetupUI', 'A1 · UC-03', ['create(plan: AssignmentPlan): CardId[*]', 'reassignScorer(card, scorer, expectedVersion): CardRef'], 'ICommand'),
+        ('RecoveryCheckUI', 'A1 · UC-03 alternative', RECOVERY_OPS, 'ICommand'),
         ('PublicationUI', 'A1 · UC-09', 'approve(preview: Preview): RankingRef', 'ICommand'),
         ('LookupUI', 'A1, A4 · UC-10', 'detail(version: RankingRef): RankingView', 'IRankingRead'),
         ('ScoreboardUI', 'A4 · UC-11', ['subscribe(event: EventId, round: RoundId): ScoreFeed', 'push(changed: ScoreRow[*], removed: RowKey[*]): void'], 'IScoreFeed'),
@@ -304,237 +356,306 @@ def boundaries():
         ('ISession', 'SessionService', ['login(credentials: Credentials): SessionRef'], 'application service'),
         ('IScoreFeed', 'LiveScoreCoordinator', ['subscribe(event: EventId, round: RoundId): ScoreFeed', 'unsubscribe(feed: ScoreFeed)'], 'coordinator'),
         ('IEntryFile', 'EntryFileReader', ['readRows(file: FileRef): Row[*]'], 'file boundary'),
-        ('IExport', 'ResultExportWriter', ['write(snapshot: RankingView, format: Format): FileRef'], 'file boundary')]
+        ('IExport', 'ResultExportWriter', ['write(snapshot: RankingView, format: Format): FileRef'], 'file boundary'),
+        ('IAccess', 'Access', ['authorize(request: Request): AccessDecision'], 'service boundary'),
+        ('IUnitOfWork', 'UnitOfWork', ['begin(): void', 'commit(): void', 'rollback(): void'], 'transaction'),
+        ('IRankingRepository', 'RankingRepository', ['findPublished(criteria: LookupCriteria): RankingRef[*]', 'readPublished(version: RankingRef): RankingView'], 'repository')]
     for i, (iface, impl, ops, role) in enumerate(contracts):
         y = 145 + i*121
         classifier(p, iface, 'interface', [], ops, 937, y, 344, 109, BLUE)
         classifier(p, impl, role, [], ops, 1397, y, 345, 109)
         link(p, impl, iface, '«realize»', ('L', 'R'), kind='realize')
-    text(p, 'ScoreEntryUI uses the paper code and expected revision. Worklists omit Void cards. Authorized operators can read the reason but cannot reopen or reassign the card.', 24, 1090, 1700, 45)
-    text(p, 'LookupCoordinator lets A1 view and download published versions and A4 view them. Downloads use the published version, never the current scorecards.', 24, 1150, 1700, 45)
-    text(p, 'ScoreboardUI requires no sign-in. IScoreFeed replaces all rows on opening or reconnecting, then sends changed rows and removed row keys (DD-23).', 24, 1210, 1700, 45)
-    return p
-
-
-def improved():
-    p = subsystem(evaluated=True)
-    notes = [
-        ('n_card', '{card lock}', 'Use SELECT … FOR UPDATE. Reject a stale revision or a write to a Void card (DD-03). Keep its reason and evidence.', 24, 'scoring', (.20, 1)),
-        ('n_judge', '{verifier ≠ enterer}', 'Compare the Judge with the recorded enterer, even after a transfer or role change (DD-02, BR-12).', 389, 'scoring', (.75, 1)),
-        ('n_event', '{event lock}', 'Lock the event, then the match if applicable, then affected cards in number order. Recheck before closure or publication (DD-06, DD-21).', 754, 'svc', 'B'),
-        ('n_audit', '{audit in the same transaction}', 'Insert AuditEntry before commit. A failed write rolls back both the change and its audit record (DD-04).', 1119, 'db', 'B'),
-    ]
-    for cid, name, body, x, target, port in notes:
-        p.vertex(f'<b>{name}</b><br>{body}', x, 798, 347, 114,
-                 'shape=note;size=16;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=10;'
-                 f'fontSize=13;fillColor=#fffbe6;strokeColor={INK};{FONT}', cid=cid, kind='note', meta={'text': plain(f'{name} {body}')})
-        a = PORTS[port] if isinstance(port, str) else port
-        p.edge('', f'html=1;dashed=1;endArrow=none;strokeColor={INK};exitX=0.5;exitY=0;entryX={a[0]};entryY={a[1]};',
-               source=cid, target=target, kind='anchor', meta={'name': ''})
+    text(p, 'ScoreEntryUI uses the paper code and expected revision. Worklists omit Void cards. Authorized operators can read the reason but cannot reopen or reassign the card.', 24, 1250, 1700, 45)
+    text(p, 'RecoveryCheckUI (IF-17) is an A1 UC-03 alternative after ars-restore. It compares card, revision, state and server time with voluntarily submitted device receipts; missing or uncertain receipts are flagged, never overwritten automatically. Confirmed decisions and flags are audited; affected rounds stay frozen pending clearance.', 24, 1310, 1700, 60)
+    text(p, 'LookupCoordinator lets A1 view and download published versions and A4 view them. Downloads use the published version, never the current scorecards.', 24, 1380, 1700, 45)
+    text(p, 'ScoreboardUI requires no sign-in. IScoreFeed replaces all rows on opening or reconnecting, then sends changed rows and removed row keys (DD-23).', 24, 1440, 1700, 45)
     return p
 
 
 def tasks():
-    p = sheet('Concurrent tasks', 'Concurrent task architecture',
-              'Active tasks have bold borders; passive objects run in the task that calls them. Requests are synchronous with a reply (DD-17); the score stream is one-way (DD-23).', 1500, 920)
-    for name, x, y, w, h in [('«node» Browser client', 24, 112, 360, 786),
-                             ('«node» Application server', 560, 112, 440, 786),
-                             ('«node» Database server', 1100, 112, 376, 600),
-                             ('«node» Backup store', 1100, 732, 376, 166)]:
-        p.vertex(name, x, y, w, h, 'dashed=1;fillColor=none;', kind='package',
-                 meta={'name': name.split('» ')[1], 'stereotype': 'node'})
+    p = sheet('Concurrent tasks', 'Concurrent tasks / isolated workers, reads and recovery',
+              'Bold boxes run independently. Passive objects run in the calling task. Pool sizes are proposed settings per instance, not throughput measurements.', 1780, 1750)
 
-    def task(*args, **kwargs):
-        box(*args, **kwargs)
-        args[0].items[-1]['style'] += 'strokeWidth=3;'
+    def task(cid, name, body, x, y, w, h, parent='1', tag='«task»', fill=PALE):
+        box(p, cid, tag, name, body, x, y, w, h, fill, 'class', parent)
+        p.items[-1]['style'] += 'strokeWidth=2.5;'
 
-    for cid, name, role, work, y in [
-            ('a1', 'ResultsManagerSession', 'A1', 'Setup, entries, publication and lookup.', 152),
-            ('a2', 'ScorerSession', 'A2', 'Draft and submit assigned cards.', 340),
-            ('a3', 'JudgeSession', 'A3', 'Verification, rankings, matches, corrections.', 528)]:
-        task(p, cid, '«user interaction» «multiple-instance task»', name,
-             [f'One instance per signed-in {role}.', work, 'Sends a command and waits for the reply.'], 44, y, 320, 160)
-    task(p, 'rh', '«demand driven» «multiple-instance task»', 'RequestHandler',
-         ['One instance per request in progress,', 'from a bounded worker pool.', 'Checks session and role, then runs the command', 'in one transaction (DD-02).'], 580, 152, 400, 196)
-    box(p, 'passive', '«passive objects»', 'Clustered in the request task',
-        ['CommandGateway, coordinators, lifecycle controls,', 'policies, file adapters and repositories.', 'Control state is read from the database.'], 600, 400, 360, 140)
-    box(p, 'pool', '«passive» «resource monitor»', 'ConnectionPool', ['Lends one connection per request.'], 600, 592, 360, 96)
-    task(p, 'pg', '«demand driven» «multiple-instance task»', 'PostgreSQL backend',
-         ['One process per pooled connection.', 'Lock order where needed: event, match,', 'then cards by number (DD-03, DD-06, DD-21).'], 1120, 152, 336, 196, BLUE)
-    box(p, 'db', '«data store»', 'ARS database', ['Domain, ranking and audit tables.', 'Readers see committed data.'], 1120, 400, 336, 140, GOLD)
-    task(p, 'wal', '«event driven» «task»', 'WAL archiver',
-         ['PostgreSQL process; copies each completed', 'WAL segment to the backup store (DD-20).'], 1120, 592, 336, 96, BLUE)
-    box(p, 'bk', '«data store»', 'Backup store', ['Archived WAL segments and base backups.'], 1120, 770, 336, 96, GOLD)
-    task(p, 'a4', '«user interaction» «multiple-instance task»', 'ViewerSession',
-         ['One instance per open board or lookup (A4).', 'Opens the stream, takes all rows,', 'then applies changes in stream order.'], 44, 716, 320, 160)
-    task(p, 'feed', '«event driven» «task»', 'ScoreFeedPublisher',
-         ['After commit, cardChanged triggers a fresh read.', 'LiveScoreboard rebuilds the round. Send changed', 'rows and removed row keys in stream order.'], 580, 740, 400, 136)
-    for src, y in (('a1', .2), ('a2', .5), ('a3', .8)):
-        link(p, src, 'rh', 'HTTPS request / reply', ('R', (0, y)))
-    link(p, 'rh', 'pg', 'SQL / rows')
-    link(p, 'rh', 'passive', 'executes', ('B', 'T'), kind='use')
-    link(p, 'passive', 'pool', 'acquire / release', ('B', 'T'))
-    link(p, 'feed', 'pool', 'acquire / release', ('T', 'B'))
-    link(p, 'pg', 'db', 'lock, read, write', ('B', 'T'), kind='use')
-    link(p, 'wal', 'db', 'read WAL', ('T', 'B'), kind='use')
-    link(p, 'wal', 'bk', 'copy each completed segment', ('B', 'T'), kind='use')
-    link(p, 'rh', 'feed', 'queue · cardChanged after commit', ((1, .9), (1, .2)), kind='signal', points=[(1020, 328), (1020, 767)])
-    link(p, 'feed', 'a4', 'async · SSE rows and removals', ('L', 'R'), kind='signal')
-    link(p, 'a4', 'rh', 'HTTPS stream and lookup requests', ((1, .2), (0, .95)))
+    for i, (key, name, activity) in enumerate([
+        ('a1', 'ResultsManagerSession', 'Setup, recover, publish and look up.'),
+        ('a2', 'ScorerSession', 'Reopen after a lost reply; retry only if the same revision is still editable.'),
+        ('a3', 'JudgeSession', 'Verify, rank, decide and correct.'),
+        ('a4', 'ViewerSession', 'Apply numbered changes and removals.'),
+    ]):
+        task(key, name, [activity, 'One task per open board.' if i == 3 else 'One task per signed-in operator.'],
+             24+438*i, 100, 416, 132, tag='«browser task» · '+key.upper(), fill=BLUE)
+        x = 208 + 438*i
+        link(p, key, 'web', 'HTTPS · Public lookup / SSE' if i == 3 else 'HTTPS · command / reply',
+             ('B', (x/1730, 0)), 'assoc')
+    task('web', 'Nginx / reverse proxy',
+         ['Allow HTTPS 443 only. Rate-limit new Public requests and cap open SSE streams at 2,000 across the web tier.',
+          'Route commands, reads and stream subscriptions to either healthy instance. A cached publication still requires Public Access.'],
+         24, 306, 1730, 136, tag='«web tier»', fill=GOLD)
+    for i in range(2):
+        key, x = f'app{i+1}', 24 + 880*i
+        container(p, key, '«application node»', f'ars-server · instance {i+1}', x, 526, 850, 678, '#fafcfb')
+        command, public = key+'_operator', key+'_public'
+        passive, feed = key+'_passive', key+'_feed'
+        op_pool, public_pool = key+'_operator_pool', key+'_public_pool'
+        task(command, 'RequestHandler × 40',
+             ['Operator workers. Check Access, role and assignment before calling a control.'],
+             20, 60, 344, 138, key, '«demand driven»')
+        task(public, 'Public request handler',
+             ['Access first. LookupCoordinator reads published snapshots; LiveScoreCoordinator registers boards.'],
+             486, 60, 344, 138, key, '«demand driven»', BLUE)
+        box(p, passive, '«passive objects»', 'ARSService command objects',
+            ['Coordinators, controls, policies, file adapters, repositories and UnitOfWork.',
+             'One transaction per write, including the audit record.'],
+            20, 286, 344, 164, '#ffffff', 'class', key)
+        task(feed, 'ScoreFeedPublisher',
+             ['Merge per round for 1 s. Read once and send changed rows and removed keys.',
+              'Refresh on a gap or reconnect.'],
+             486, 286, 344, 164, key, '«event driven»', BLUE)
+        for pool, label, body, offset in [
+            (op_pool, 'Operator pool × 20', 'Reserved for operator requests.', 20),
+            (public_pool, 'Public pool × 10', 'Published lookup and live reads only.', 486),
+        ]:
+            box(p, pool, '«resource monitor»', label, [body], offset, 540, 344, 106, GOLD, 'class', key)
+        for offset, handler, obj, pool, route, call in [
+            (192, command, passive, op_pool, 'operator', 'call and wait'),
+            (658, public, feed, public_pool, 'Public · lookup / SSE', 'register feed'),
+        ]:
+            fraction = (x+offset-24)/1730
+            link(p, 'web', handler, route, ((fraction, 1), 'T'), 'call')
+            link(p, handler, obj, call, ('B', 'T'), 'call')
+            link(p, obj, pool, 'borrow connection', ('B', 'T'), 'use')
+            link(p, pool, 'primary', 'parameterized SQL' if handler == command else 'read committed rows',
+                 ('B', (fraction, 0)), 'call')
+        # Notifications go to both listeners, including the instance that did not write the card.
+        link(p, 'primary', feed, 'NOTIFY', (((x+425-24)/1730, 0), 'L'), 'signal',
+             points=[(x+425, 894)])
+        link(p, public, public_pool, '', ((1, .5), (1, .5)), 'use',
+             points=[(x+840, 655), (x+840, 1119)])
+        link(p, feed, 'web', 'changed rows / removed keys', ('T', 'B'), 'signal',
+             points=[(x+658, 286), (x+658, 442), (x+850, 442), (x+850, 306)])
+    task('primary', 'PostgreSQL primary / ARS database',
+         ['One backend per pooled connection. max_connections = 80 total; the four application pools reserve at most 60.',
+          'Lock event, match and cards as applicable. Commit releases cardChanged notifications to both publishers. No live-score table.'],
+         24, 1282, 1730, 144, tag='«database tier»', fill=GOLD)
+    task('backup', 'PostgreSQL archiver / off-host backup store',
+         ['Keep a daily base backup and copy completed WAL segments off the primary. Monitor lag against the five-minute RPO.'],
+         24, 1532, 730, 150, tag='«event driven»', fill=GOLD)
+    task('standby', 'Hot standby / ars-restore',
+         ['Restore the base and replay WAL for PITR, or promote the current standby. Test a write before repointing both instances.',
+          'A1 checks restored cards in RecoveryCheckUI before affected rounds resume.'],
+         1004, 1532, 750, 150, tag='«recovery task»', fill=GOLD)
+    link(p, 'primary', 'backup', 'daily base + completed WAL', ((365/1730, 1), 'T'), 'assoc')
+    link(p, 'primary', 'standby', 'asynchronous WAL stream', ((1355/1730, 1), 'T'), 'assoc')
+    link(p, 'backup', 'standby', 'PITR · base + archived WAL', ('R', 'L'), 'assoc')
+    text(p, 'S7, S11 and S15 measure write latency, live lag and pool isolation. An SSE stream does not hold a database connection while idle.', 24, 1698, 1710, 36)
     return p
 
 
 def packages(class_pages):
     entity_page, control_page, boundary_page = class_pages
 
-    def names(page, predicate):
-        return {it['meta']['name'] for it in page.items
-                if it['kind'] in ('class', 'interface') and predicate(it)}
+    def names(page, *stereotypes):
+        return {it['meta']['name'] for it in page.items if it['kind'] in ('class', 'interface')
+                and (not stereotypes or it['meta']['stereotype'] in stereotypes)}
 
-    entities = names(entity_page, lambda it: it['meta']['stereotype'] == 'entity')
-    presentation = names(boundary_page, lambda it: it['meta']['stereotype'] == 'boundary')
-    audit = names(entity_page, lambda it: it['meta']['stereotype'] == 'design record')
-    contracts = names(boundary_page, lambda it: it['kind'] == 'interface')
-    persistence = names(control_page, lambda it: it['kind'] == 'interface')
-    server = names(control_page, lambda it: True) | names(boundary_page, lambda it: True)
-    application = server - presentation - contracts - persistence
+    presentation = names(boundary_page, 'boundary') | set(PROXIES.values()) | {'ClientState'}
+    access = names(boundary_page, 'application service', 'service boundary') | {'AuthorizationPolicy', 'IAccess'} | set(PROXIES)
+    files = names(boundary_page, 'file boundary') | {'IEntryFile', 'IExport'}
+    persistence = set(REPOSITORIES) | {'UnitOfWork', 'IUnitOfWork', 'IRankingRepository'}
+    application = (names(control_page) | {'ScoreFeedPublisher'}) - persistence - access
+    p = sheet('Packages', 'Logical packages and dependencies',
+              'Arrows point to imported names. The service uses domain classes in memory; only Persistence maps them to SQL.', 1730, 1150)
 
-    p = sheet('Packages', 'Logical packages', 'An import points to the package whose names the client uses.', 880, 895)
-
-    def folder(key, title, members, x, y, w, columns, color):
+    def folder(key, title, members, x, y, w, h, columns, color):
         members = sorted(members)
-        rows = (len(members) + columns - 1) // columns
-        h = 48 + 19 * rows
-        p.vertex(title, x, y, w, h, f'tabWidth={min(w-20, 186)};tabHeight=25;'
+        p.vertex(title, x, y, w, h, f'tabWidth={min(w-20, 268)};tabHeight=28;'
                  f'fontSize=15;spacingLeft=8;spacingTop=-4;fillColor={color};', cid=key,
                  kind='package', meta={'name': title, 'members': members})
-        col_width = (w - 16) / columns
+        rows = (len(members) + columns - 1) // columns
+        col_width = (w - 18) / columns
         for col in range(columns):
             lines = members[col*rows:(col+1)*rows]
             if lines:
-                p.vertex('<br>'.join(lines), 8 + col_width*col, 36, col_width, h-38,
-                         f'fontSize=15;align=left;verticalAlign=top;spacing=0;{FONT}',
-                         parent=key, kind='text')
+                p.vertex('<br>'.join(lines), 9 + col_width*col, 46, col_width-6, h-52,
+                         f'fontSize=15;align=left;verticalAlign=top;spacing=0;{FONT}', parent=key, kind='text')
 
-    folder('browser', 'Presentation', presentation, 24, 98, 393, 2, BLUE)
-    folder('api', 'Service contracts', contracts, 545, 98, 310, 2, PALE)
-    folder('app', 'Application control', application, 24, 316, 831, 3, PALE)
-    folder('domain', 'Domain entities', entities, 24, 618, 450, 3, PALE)
-    folder('store', 'Persistence', persistence, 505, 618, 181, 1, GOLD)
-    folder('audit', 'Shared audit', audit, 720, 618, 135, 1, GOLD)
-    for src, dst, style in (
-        ('browser', 'api', 'exitX=1;exitY=.4;entryX=0;entryY=.6;'),
-        ('app', 'api', 'exitX=.80;exitY=.105;exitPerimeter=0;entryX=.464;entryY=1;'),
-        ('app', 'domain', 'exitX=.19;exitY=1;entryX=.35;entryY=0;'),
-        ('app', 'store', 'exitX=.69;exitY=1;entryX=.5;entryY=0;'),
-        ('app', 'audit', 'exitX=.92;exitY=1;entryX=.5;entryY=0;'),
-    ):
-        p.edge('', style + 'fontSize=14;', source=src, target=dst, kind='dependency',
-               meta={'stereotype': 'import'})
+    folder('browser', 'Presentation', presentation, 24, 102, 736, 212, 3, BLUE)
+    folder('access', 'Access and client contracts', access, 945, 102, 758, 212, 3, BLUE)
+    folder('app', 'Application control and policy', application, 24, 424, 1679, 238, 4, PALE)
+    folder('domain', 'Domain entities', names(entity_page, 'entity'), 24, 792, 446, 242, 2, PALE)
+    folder('store', 'Data access / Persistence', persistence, 575, 792, 460, 242, 2, GOLD)
+    folder('audit', 'Shared audit', names(entity_page, 'design record'), 1140, 792, 210, 242, 1, GOLD)
+    folder('files', 'File adapters', files, 1410, 792, 293, 242, 1, BLUE)
+    for src, dst, ports in [
+        ('browser', 'access', ('R', 'L')), ('access', 'app', ('B', (.774, 0))),
+        ('app', 'domain', ((.133, 1), 'T')), ('app', 'store', ((.465, 1), 'T')),
+        ('app', 'audit', ((.727, 1), 'T')), ('app', 'files', ((.913, 1), 'T')),
+        ('store', 'domain', ('L', 'R')), ('store', 'audit', ('R', 'L')),
+    ]:
+        link(p, src, dst, ports=ports, kind='use')
+    text(p, 'RecoveryCheckUI belongs to ResultsManagerClient. Public requests stop at Access unless they are published lookups or live reads. AuditEntry is not a fifteenth domain entity.', 24, 1068, 1670, 48)
     return p
 
 
 def components():
-    p = sheet('Components', 'Software components and contracts',
-              'A socket requires an interface. The adjoining ball provides it. Squares mark service ports; solid arrows show delegation.',
-              1660, 784)
+    p = sheet('Components', 'Software components, contracts and data access',
+              'A client socket requires the interface supplied by its adjoining ball. Every service port delegates to Access. Only Persistence issues SQL.', 2080, 1530)
 
-    def component(key, name, lines, x, y, w, h, tag='', fill=PALE, parent='1'):
-        box(p, key, '«component»' + tag, name, lines, x, y, w, h, fill, parent=parent)
+    def component(key, name, lines, x, y, w, h, parent='svc', fill=PALE):
+        box(p, key, '«component»', name, lines, x, y, w, h, fill, 'component', parent)
         icon(p, key, w)
 
-    for key, y in [('a2', 151), ('a3', 284), ('a1', 417), ('a4', 590)]:
-        component(key, CLIENTS[key][0], [], 24, y, 244, 98, fill=BLUE)
-    container(p, 'svc', '«component» «executable»', 'ARSService', 500, 104, 708, 642, '#fafcfb', 'component')
-    icon(p, 'svc', 708)
-    # Inner component coordinates are local to the executable.
-    for key, name, lines, x, y, w, h in [
-        ('access', 'Access', ['SessionService', 'CommandGateway'], 46, 60, 244, 260),
-        ('pub', 'Publication', ['PublicationCoordinator', 'LookupCoordinator'], 46, 388, 244, 122),
-        ('live', 'Live scores', ['LiveScoreCoordinator'], 46, 538, 244, 84),
-        ('setup', 'Setup', ['UC-01 to UC-03'], 386, 60, 256, 92),
-        ('score', 'Scoring', ['UC-04, UC-05'], 386, 166, 256, 92),
-        ('rank', 'Ranking and matches', ['UC-06 to UC-08'], 386, 300, 256, 92),
-    ]:
-        component(key, name, lines, x, y, w, h, parent='svc')
-    for key, offset in [('setup', 46), ('score', 152), ('rank', 258)]:
-        link(p, 'access', key, ports=((1, offset/260), 'L'), kind='use')
-    link(p, 'access', 'pub', ports=('B', 'T'), kind='use')
-    link(p, 'rank', 'score', ports=('T', 'B'), kind='use')
+    container(p, 'svc', '«executable»', 'ARSService', 24, 352, 2016, 882, '#fafcfb', 'component')
+    icon(p, 'svc', 2016)
+    component('access', 'Access',
+              ['SessionService → ISession · CommandGateway → ICommand · AuthorizationPolicy checks role and assignment.',
+               'A1 also has IRankingRead with export rights. Public A4: authorize before lookup, cache or feed; no download.'],
+              26, 60, 1964, 126, fill=BLUE)
+    for i, (key, (name, views)) in enumerate(CLIENTS.items()):
+        x = 24 + 510*i
+        component(key, f'{key.upper()} · {name}', [', '.join(views)], x, 102, 486, 124, '1', BLUE)
+        interfaces = CLIENT_PORTS[key]
+        for j, iface in enumerate(interfaces):
+            offset = 84 + 145*j if len(interfaces) == 3 else 106 + 206*j
+            px, py = x + offset, 286
+            port = p.vertex('', px-30, -6, 12, 12, 'strokeWidth=1.4;', cid=f'{key}_{iface}', parent='svc', kind='port')
+            p.edge('', f'exitX={offset/486};exitY=1;endArrow=halfCircle;endFill=0;endSize=12;',
+                   source=key, tp=(px, py), kind='connector')
+            p.edge('', 'exitX=.5;exitY=0;endArrow=oval;endFill=0;endSize=14;',
+                   source=port, tp=(px, py), kind='connector')
+            text(p, iface, px+12, py-12, 114, 24, 13, ACCENT, True)
+            p.edge('', f'exitX=.5;exitY=1;entryX={(px-50)/1964};entryY=0;endArrow=open;',
+                   source=port, target='access', kind='connector')
 
-    def assembly(name, x, y, consumers, provider):
-        # A short horizontal approach keeps the socket upright when several clients share it.
-        for client, fraction in consumers:
-            p.edge('', f'exitX=1;exitY={fraction};endArrow=halfCircle;endFill=0;endSize=12;',
-                   source=client, tp=(x, y), points=[(x-22, y)], kind='connector')
-        p.edge('', 'exitX=0;exitY=0.5;endArrow=oval;endFill=0;endSize=14;',
-               source=provider, tp=(x, y), kind='connector')
-        text(p, name, x+21, y-28, 134, 23, 13, ACCENT, True)
-
-    def port(name, x, y):
-        return p.vertex('', x-506, y-110, 12, 12, 'strokeWidth=1.4;', cid=name, kind='port', parent='svc')
-
-    for name, y, clients, module, offset in [
-        ('ISession', 200, [('a2', .30), ('a3', .24), ('a1', .20)], 'access', 36/260),
-        ('ICommand', 344, [('a2', .70), ('a3', .74), ('a1', .50)], 'access', 180/260),
-        ('IRankingRead', 540, [('a1', .80), ('a4', .30)], 'pub', 48/122),
-        ('IScoreFeed', 684, [('a4', .74)], 'live', .5),
-    ]:
-        assembly(name, 368, y, clients, port(name, 500, y))
-        p.edge('', f'exitX=1;exitY=0.5;entryX=0;entryY={offset};endArrow=open;',
-               source=name, target=module, kind='connector')
-    for name, y, module, offset, key, library in [
-        ('IEntryFile', 210, 'setup', .5, 'reader', 'EntryFileReader'),
-        ('IExport', 518, 'pub', 26/122, 'writer', 'ResultExportWriter'),
-        ('IRankingRepository', 596, 'pub', 104/122, 'repo', 'RankingRepository'),
-    ]:
-        component(key, library, [], 1420, y-34, 216, 68, ' «library»', GOLD if key == 'repo' else BLUE)
-        assembly(name, 1254, y, [(port(name, 1208, y), .5)], key)
-        p.edge('', f'exitX=1;exitY={offset};entryX=0;entryY=0.5;endArrow=open;',
-               source=module, target=name, kind='connector')
+    modules = [
+        ('setup', 'Setup', 'ICommand', 'Event / Entry / Scorecard / Match',
+         ['UC-01 to UC-03', 'EventConfigCoordinator', 'EntryCoordinator', 'ScorecardSetupCoordinator', 'RuleValidator · EntryValidator',
+          'AssignmentValidator', 'IEntryFile → EntryFileReader', 'Recovery check: review / confirm']),
+        ('score', 'Scoring', 'ICommand', 'ScorecardRepository',
+         ['UC-04, UC-05', 'ScorecardControl → ScoreCalculator', 'Submit, verify and close cards.',
+          'Check the locked revision before writing.']),
+        ('live', 'Live scores', 'IScoreFeed', 'Read cards, entries and matches',
+         ['UC-11', 'LiveScoreCoordinator', 'LiveScoreboard · ScoreFeedPublisher',
+          'NOTIFY reaches both publishers at commit. Rebuild after a gap or reconnect. No live-score table.']),
+        ('rank', 'Ranking and matches', 'ICommand', 'Ranking / Match / Correction',
+         ['UC-06 to UC-08', 'RankingControl · MatchControl', 'CorrectionCoordinator · ImpactAnalyzer',
+          'RankingCalculator · SeedCalculator', 'ShootOffComparator', 'MatchScoringPolicy', 'SetSystemPolicy · CumulativeScorePolicy',
+          'Signal changes to eligibility or visibility.']),
+        ('pub', 'Publication', 'ICommand / IRankingRead', 'RankingRepository',
+         ['UC-09, UC-10', 'PublicationCoordinator', 'LookupCoordinator', 'FinalRankingCalculator',
+          'IRankingRepository: published only', 'IExport → ResultExportWriter']),
+    ]
+    for i, (key, name, contract, repository, lines) in enumerate(modules):
+        x = 26 + 412*i
+        fraction = (x+158-26)/1964
+        component(key, name, lines, x, 274, 316, 288)
+        link(p, 'access', key, contract, ((fraction, 1), 'T'), 'use')
+        link(p, key, 'data', repository, ('B', (fraction, 0)), 'use')
+    for key, ports in [('score', ('R', 'L')), ('rank', ('L', 'R'))]:
+        link(p, key, 'live', 'async ·<br>cardChanged', ports, 'signal')
+    component('data', 'Data access / Persistence',
+              [' · '.join(REPOSITORIES[:4]), ' · '.join(REPOSITORIES[4:]),
+               'UnitOfWork: lock event → match → cards, check revisions, append AuditEntry and commit or roll back together.',
+               'Controls and CorrectionCoordinator queue cardChanged through their repository; PostgreSQL delivers NOTIFY only after commit.'],
+              26, 652, 1964, 186, fill=GOLD)
+    box(p, 'entities', '«class cluster»', 'Domain entities',
+        ['Tournament · Event · Round · MemberAssociation · Athlete · Entry · Match',
+         'Scorecard · End · Arrow · Correction · Ranking · RankingEntry · User',
+         'AuditEntry is a separate design record.'],
+        24, 1320, 952, 156, PALE, 'class')
+    box(p, 'db', '«database»', 'ARS database',
+        ['PostgreSQL 16 · competition records, revision checks, frozen snapshots and audit rows.',
+         'A live rebuild reads committed card values, entry statuses and match outcomes.'],
+        1088, 1320, 952, 156, GOLD, 'artifact')
+    link(p, 'data', 'entities', 'maps rows to domain objects', ((450/1964, 1), 'T'), 'use')
+    link(p, 'data', 'db', 'UnitOfWork · parameterized SQL', ((1514/1964, 1), 'T'), 'call')
     return p
 
 
 def deployment():
-    p = sheet('Deployment', 'Deployment nodes and artifacts',
-              'Browsers load one web client. Only the application talks to PostgreSQL. Backups stay on a separate machine (DD-20).',
-              1500, 920, 'communication_path')
+    p = sheet('Deployment', 'Four-tier deployment / artifacts and recovery',
+              'Only the web server accepts browser traffic. The two application servers run the same service. The primary, hot standby and backup store are separate hosts.',
+              2260, 1520, 'communication_path')
 
-    def device(cid, name, x, y, w, h):
-        container(p, cid, '«device»', name, x, y, w, h, BLUE, 'node')
+    def device(cid, name, x, y, w, h, fill=BLUE):
+        container(p, cid, '«device»', name, x, y, w, h, fill, 'node')
 
-    def runtime(cid, name, device_id, w, h):
-        container(p, cid, '«executionEnvironment»', name, 16, 62, w, h, '#ffffff', 'node', device_id)
+    def runtime(cid, name, parent, w, h):
+        container(p, cid, '«executionEnvironment»', name, 18, 64, w, h, '#ffffff', 'node', parent)
 
-    def artifact(cid, name, parent, x, y, w, h, lines=()):
+    def artifact(cid, name, parent, x, y, w, h, lines):
         box(p, cid, '«artifact»', name, lines, x, y, w, h, GOLD, 'artifact', parent)
 
-    # draw.io rotates the cube's ports with direction=south. Map page sides back to local sides.
-    def path(src, dst, label, start, end):
-        link(p, src, dst, label, [(y, 1-x) for x, y in (start, end)], 'assoc')
+    def path(src, dst, label, start, end, points=None):
+        # draw.io rotates the cube's local ports with direction=south.
+        link(p, src, dst, label, [(y, 1-x) for x, y in (start, end)], 'assoc', points)
 
-    device('app', 'Application server', 544, 264, 382, 474)
-    runtime('runtime', 'Application runtime', 'app', 340, 390)
-    artifact('server', 'ars-server', 'runtime', 18, 64, 294, 176,
-             ['«manifest» ARSService', 'EntryFileReader, ResultExportWriter,', 'RankingRepository'])
-    artifact('web', 'ars-web-client', 'runtime', 18, 262, 294, 100, ['Browser files served over HTTPS.'])
+    for label, x, w in [('1 · CLIENT / BROWSER', 24, 350), ('2 · WEB / DMZ', 520, 372),
+                        ('3 · APPLICATION / BUSINESS', 1080, 420), ('4 · DATABASE / RESTRICTED NETWORK', 1680, 520)]:
+        section(p, label, x, 98, w)
 
-    for i, name in enumerate(('Results office computer', 'Scorer tablet', 'Judge device', 'Venue screen or viewer device')):
-        key = f'a{i+1}'
-        device(key, f'A{i+1} · {name}', 24, 104 + 202*i, 352, 194)
-        runtime(key+'.browser', 'Web browser', key, 310, 116)
-        artifact(key+'.web', 'ars-web-client', key+'.browser', 16, 60, 268, 44)
-        protocol = 'HTTPS · SSE · 0..* : 1' if i == 3 else 'HTTPS · 1..* : 1'
-        path(key, 'app', protocol, PORTS['R'], (0, .08 + .28*i))
+    for i, (key, name) in enumerate([('a1', 'Results office computer'), ('a2', 'Scorer tablet'),
+                                     ('a3', 'Judge device'), ('a4', 'Venue screen / viewer device')]):
+        y = 152 + i*319
+        device(key, f'{key.upper()} · {name}', 24, y, 350, 256)
+        runtime(key+'_browser', 'Web browser', key, 310, 168)
+        box(p, key+'_view', '«view»', CLIENTS[key][0],
+            ['Public lookup and SSE only.' if key == 'a4' else 'Operator session over HTTPS.'],
+            16, 62, 276, 88, BLUE, 'class', key+'_browser')
+        path(key, 'web', 'HTTPS 443 · SSE' if key == 'a4' else 'HTTPS 443', PORTS['R'], (0, (128+319*i)/1213))
 
-    device('db', 'Database server', 1080, 264, 394, 244)
-    runtime('pg', 'PostgreSQL 16', 'db', 352, 164)
-    artifact('data', 'ARS database', 'pg', 16, 60, 310, 82, ['Competition records and audit history.'])
-    device('backup', 'Backup store', 1080, 614, 394, 162)
-    artifact('wal', 'WAL archive', 'backup', 16, 64, 165, 70)
-    artifact('base', 'Base backups', 'backup', 195, 64, 172, 70)
-    path('app', 'db', 'SQL · 1 : 1', (1, .26), PORTS['L'])
-    path('db', 'backup', 'WAL and base backup copy · 1 : 1', PORTS['B'], PORTS['T'])
+    device('web', 'Web server / reverse proxy', 520, 152, 372, 1213, GOLD)
+    runtime('nginx', 'Nginx', 'web', 332, 1124)
+    artifact('web_artifact', 'ars-web-client', 'nginx', 18, 74, 294, 176,
+             ['HTML, CSS and JavaScript for all four clients. Browsers interpret the files; no installed ARS artifact.'])
+    box(p, 'web_security', '«firewall»', 'Public edge',
+        ['HTTPS 443 only · HSTS and CSP', 'Rate-limit Public requests.', 'Cap open SSE streams at 2,000.', 'No client can reach the internal network directly.'],
+        18, 300, 294, 200, PALE, 'class', 'nginx')
+    box(p, 'web_routes', '«reverse proxy»', 'Operator and Public routes',
+        ['Route /api and text/event-stream to either healthy ars-server.', 'Require Access before serving even a cached published snapshot.', 'Public: no downloads.'],
+        18, 550, 294, 218, PALE, 'class', 'nginx')
+    box(p, 'web_sse', '«transport»', 'Live boards',
+        ['Forward numbered events to ViewerSession. Reconnect through Access for a fresh full round if a stream breaks.'],
+        18, 822, 294, 190, PALE, 'class', 'nginx')
+
+    for i, key in enumerate(('app1', 'app2')):
+        y = 152 + i*642
+        device(key, f'Application server {i+1}', 1080, y, 420, 571, PALE)
+        runtime(key+'_runtime', 'Application runtime', key, 380, 484)
+        artifact(key+'_artifact', 'ars-server', key+'_runtime', 18, 64, 342, 198,
+                 ['ARSService · Access, controls, policies, repositories and UnitOfWork.',
+                  'EntryFileReader · ResultExportWriter', '40 operator workers; SQL pools: 20 operator and 10 Public.'])
+        box(p, key+'_session', '«shared sessions»', 'SessionService',
+            ['Stateless instances validate the same session. Lock ID and source for 15 min after five failures in 15 min.',
+             'CSRF token, SameSite and escaped output. Repositories bind SQL parameters.'],
+            18, 286, 342, 172, BLUE, 'class', key+'_runtime')
+        path('web', key, '/api · SSE', (1, (y+285.5-152)/1213), PORTS['L'])
+
+    device('primary', 'Database server · primary', 1680, 152, 454, 445, GOLD)
+    runtime('postgres', 'PostgreSQL 16', 'primary', 414, 358)
+    artifact('database', 'ARS database', 'postgres', 18, 60, 374, 126,
+             ['Domain and audit tables, frozen publications, WAL and commit notifications.', 'max_connections = 80 total.'])
+    box(p, 'db_firewall', '«firewall»', 'Database allowlist',
+        ['TCP 5432: application servers and designated replication / recovery hosts only.'],
+        18, 206, 374, 124, BLUE, 'class', 'postgres')
+    device('standby', 'Standby server', 1680, 710, 454, 388, GOLD)
+    runtime('standby_pg', 'PostgreSQL 16 · hot standby', 'standby', 414, 300)
+    artifact('standby_db', 'ARS database replica', 'standby_pg', 18, 58, 374, 90, ['Read-only until promotion.'])
+    artifact('restore', 'ars-restore', 'standby_pg', 18, 166, 374, 114,
+             ['Replay base + WAL to recovery_target_time for PITR. Promote, test a write and repoint both instances.'])
+    device('backup', 'Backup store · separate host', 1680, 1200, 454, 220, GOLD)
+    artifact('base_backup', 'Base backups', 'backup', 16, 68, 200, 128, ['Daily, before competition.'])
+    artifact('wal_archive', 'WAL archive', 'backup', 228, 68, 206, 128, ['Completed segments.', 'archive_timeout = 4 min.'])
+    path('app1', 'primary', 'SQL · 5432', (1, 164/571), (0, 164/445))
+    path('app2', 'primary', 'SQL · 5432', (1, 164/571), (0, 360/445), [(1578, 958), (1578, 512)])
+    path('primary', 'standby', 'asynchronous WAL stream', PORTS['B'], PORTS['T'])
+    path('primary', 'backup', 'base + WAL', PORTS['R'], PORTS['R'], [(2192, 374), (2192, 1310)])
+    path('backup', 'standby', 'restore base + replay archived WAL', PORTS['T'], PORTS['B'])
+    text(p, '<b>Recovery targets:</b> RPO ≤ 5 min, RTO ≤ 30 min. After restore, A1 checks device receipts in RecoveryCheckUI. Affected rounds remain frozen until cleared; no automatic overwrite.', 24, 1440, 2200, 50)
     return p
 
 
@@ -596,10 +717,26 @@ def schema():
     return p
 
 
+def entity_component_map():
+    p = entity_classes()
+    p.width, p.height = 2520, 1410
+    text(p, '<b>Entity ownership by component</b>', 1650, 34, 820, 52, 28, INK, True)
+    text(p, '<b>Access / setup</b><br>Tournament, Event, Round<br>MemberAssociation, Athlete, Entry', 1650, 112, 820, 132, 22)
+    text(p, '<b>Scoring / match progress</b><br>Scorecard, End, Arrow, Match<br>Correction and verified evidence', 1650, 286, 820, 132, 22)
+    text(p, '<b>Ranking</b><br>Ranking and RankingEntry read Scorecard revisions and status; they write ranking versions and counted-card links.', 1650, 460, 820, 132, 22)
+    text(p, '<b>Publication / lookup</b><br>Publication reads official Qualification and finalized Match outcomes. Lookup reads frozen snapshots and writes no competition data.', 1650, 634, 820, 154, 22)
+    text(p, '<b>Live scores</b><br>LiveScoreCoordinator reads current eligible rows only. It does not write a live-score table.', 1650, 828, 820, 116, 22)
+    text(p, '<b>Persistence</b><br>Eight repositories plus UnitOfWork and AuditEntry are persistence mechanisms, not additional domain entities.', 1650, 982, 820, 132, 22)
+    text(p, '<b>Reading rule:</b> arrows show associations from the complete entity diagram at left. The sidebar maps those entities to the components shown in Figure 5.', 1650, 1170, 820, 106, 18, '#5b6b66')
+    return p
+
+
 def build():
     class_pages = [entities(), controls(), boundaries()]
-    return [(OUT / 'preliminary-architecture', [subsystem()]),
-            (OUT / 'improved-architecture', [improved()]),
+    return [(OUT / 'client-structure', [client_structure()]),
+            (OUT / 'entity-component-map', [entity_component_map()]),
+            (OUT / 'preliminary-architecture', [subsystem()]),
+            (OUT / 'improved-architecture', [subsystem(evaluated=True)]),
             (OUT / 'task-architecture', [tasks()]),
             (OUT / 'design-classes', class_pages),
             (OUT / 'packages', [packages(class_pages)]),

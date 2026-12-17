@@ -23,6 +23,7 @@ ENTITIES = {entity.name: entity for entity in (
                      'reviewRequired: Boolean')),
     Entity('Scorecard', ('cardNo: String', 'targetButt: Integer', 'position: A | B | C | D', 'detail: AB | CD',
                          'cardPair: ElectronicAndPaper | TwoPaper',
+                         'revision: Integer',
                          'status: NotEntered | Draft | Submitted | Returned | OnHold | Verified | Void',
                          'voidReason: Text [0..1]',
                          'writtenTotal: Integer [0..1]', 'written10s: Integer [0..1]',

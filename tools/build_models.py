@@ -1,6 +1,6 @@
 """Analysis control classes, external boundaries and state machines."""
 from pathlib import Path
-from diagram_lib import Page, ports, state, initial, trans, ASSOC, FONT, INK, ACCENT
+from diagram_lib import Page, ports, state, initial, final, trans, ASSOC, FONT, INK, ACCENT
 
 OUT = Path(__file__).resolve().parents[1] / "diagrams/analysis"
 TITLE = f"text;html=1;fontSize=15;fontStyle=1;align=left;verticalAlign=middle;fontColor={INK};{FONT}"
@@ -75,24 +75,35 @@ def sm_match():
     state(p, "rd", "Ready", 445, 122, w=180, body="two entries; cards prepared")
     state(p, "by", "Bye", 445, 378, w=180, body="one entry advances; no cards")
     state(p, "sc", "Scoring", 798, 122, w=195, body="cards being entered or verified")
-    state(p, "rf", "ReadyToFinalize", 775, 365, w=225, h=80, body="compare verified scores or record forfeit")
+    state(p, "rf", "ReadyToFinalize", 775, 365, w=225, h=80, body="compare verified scores")
     state(p, "fi", "Finalized", 1132, 365, w=200, h=80, body="winner and outcome recorded")
     trans(p, "i", "pa", "")
     trans(p, "pa", "c", "cards or bye", style_extra=ABOVE)
     trans(p, "c", "rd", "[two entries]", style_extra=ABOVE)
     trans(p, "c", "by", "[official bye]<br>/ set winner and outcome Bye", points=[(365, 407)])
     trans(p, "rd", "sc", "first match card submitted")
-    trans(p, "rd", "rf", "judge confirms forfeit<br>/ void both cards", points=[(535, 252), (814, 252)], style_extra=ports(.5, 1, .17, 0))
-    trans(p, "sc", "rf", "both cards verified<br>or forfeit confirmed<br>/ on forfeit, void only<br>unverified cards", style_extra=ports(.65, 1, .65, 0))
+    trans(p, "rd", "fi", "judge confirms forfeit<br>[winner is a contestant]<br>/ void unverified cards; set winner and Forfeit",
+          points=[(535, 300), (1080, 300)], style_extra=ports(.5, 1, 0, .5))
+    trans(p, "sc", "rf", "both cards verified<br>/ compare scores", style_extra=ports(.65, 1, .65, 0))
+    trans(p, "sc", "fi", "judge confirms forfeit<br>[winner is a contestant]<br>/ void unverified cards; set winner and Forfeit",
+          points=[(1090, 162), (1090, 345)], style_extra=ports(1, .5, 0, .5))
     trans(p, "rf", "rf", "record shoot-off [tied]<br>/ compare F-13; repeat tied sides",
           points=[(807, 527), (967, 527)], style_extra=ports(.14, 1, .85, 1) + BELOW)
     trans(p, "rf", "fi", "finalize [winner known]<br>/ set outcome and winner", style_extra=ABOVE)
-    trans(p, "fi", "fi", "correction affects a card<br>/ flag for UC-08/09 previews only;<br>keep recorded outcome",
-          points=[(1160, 265), (1305, 265)], style_extra=ports(.14, 0, .86, 0) + ABOVE)
-    p.vertex("On a confirmed match forfeit, voiding outstanding cards and finalizing the winner take effect together. "
+    # A finalized match may carry a review_required flag; that is an attribute update,
+    # not a new lifecycle transition.
+    final(p, "fb", 522, 468)
+    final(p, "ff", 1219, 505)
+    trans(p, "by", "fb", "", style_extra=ports(.5, 1, .5, 0))
+    trans(p, "fi", "ff", "", style_extra=ports(.5, 1, .5, 0))
+    p.vertex("A confirmed match forfeit goes directly from Ready or Scoring to Finalized: outstanding cards are voided and the winner and Forfeit outcome are committed together. "
              "For a scored match, F-11/F-12 decide the outcome. F-13 resolves ties, including absence at the announcement. "
              "That absence does not void either card.",
-             35, 501, 600, 100, NOTE, kind='note')
+             35, 508, 360, 110, NOTE, kind='note')
+    p.vertex("Bye: a match with one entry because the bracket (8, 16, 32…) has more slots than entries. "
+             "The committee assigns byes to the highest Qualification ranks and supplies the bye notice. "
+             "The entry advances without cards or scores. Bye then ends.",
+             410, 508, 380, 110, NOTE, kind='note')
     return p
 
 
@@ -177,14 +188,20 @@ def class_context():
 
     # Within a signed-in session, each open view has a single user.
     for role, uis, y in [
-        ("ResultsManager", ["EventConfigUI", "EntryListUI", "ScorecardSetupUI", "PublicationUI", "LookupUI"], 144),
+        ("ResultsManager", ["EventConfigUI", "EntryListUI", "ScorecardSetupUI", "RecoveryCheckUI", "PublicationUI", "LookupUI"], 144),
         ("Scorer", ["ScoreEntryUI"], 535),
         ("Judge", ["VerificationUI", "RankingUI", "MatchResultUI", "CorrectionUI"], 666),
         ("Viewer", ["ScoreboardUI"], 900),
     ]:
         cid = role
         h = (len(uis) - 1) * 54 + 42
-        class_box(cid, "external user", role, 20, y, 145, h, True)
+        client = {
+            "ResultsManager": "ResultsManagerClient",
+            "Scorer": "ScorerClient",
+            "Judge": "JudgeClient",
+            "Viewer": "ViewerClient",
+        }[role]
+        class_box(cid, "external user", f"{role}<br><small>«client» {client}</small>", 20, y, 145, h, True)
         for i, name in enumerate(uis):
             class_box(name, "user interaction", name, 340, y + 54 * i, 210, 42)
             link(cid, name, ports(1, (21 + 54 * i) / h, 0, 0.5), "0..1" if name == "LookupUI" else "1", "0..*", 0.86)
@@ -196,7 +213,8 @@ def class_context():
            points=[(300, 910), (300, 391)], labels=(("0..1", -0.9), ("0..*", 0.9)), kind='association',
            meta=dict(src_mult="0..1", dst_mult="0..*", navigable=True))
     p.vertex("Results Manager, Scorer and Judge sign in. Viewers (athletes, Team Managers, spectators) read without an account; "
-             "a venue screen is a browser showing ScoreboardUI. Each LookupUI view has one user: a Results Manager or a Viewer.",
+             "a venue screen is a browser showing ScoreboardUI. Each LookupUI view has one user: a Results Manager or a Viewer. "
+             "RecoveryCheckUI is the UC-03 alternative after restore; it compares restored cards with acknowledged device receipts and never auto-overwrites uncertain data.",
              715, 470, 285, 100, NOTE, kind='note')
 
     for i, (proxy_type, proxy) in enumerate([

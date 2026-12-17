@@ -1,5 +1,5 @@
 """COMET communication views from the participants, messages and operands in SEQ."""
-from collections import Counter, defaultdict
+from collections import Counter
 from html import escape
 from math import dist
 from pathlib import Path
@@ -22,7 +22,9 @@ STATE = {
         '4.5': 'supplied pairing recorded → Paired',
         '7.1': 'Paired → Bye: advance the entry without scoring',
         '11.1': 'issued scorecard → NotEntered', '12.1': 'Paired match with two cards → Ready',
-        '17.1': 'reassign: only the assigned Scorer changes; state and enterer unchanged'}),
+        '17.1': 'reassign: only the assigned Scorer changes; state and enterer unchanged',
+        '27': 'release the round only after reconciling every affected card',
+        '29': 'unresolved evidence keeps the round on hold; card state is not overwritten'}),
     'UC-04': ('ScorecardControl · MatchControl', {
         '7.3': 'save draft; returned card retains its return reason',
         '11': 'signed submission → Submitted; first submitted match card moves Ready → Scoring'}),
@@ -50,10 +52,12 @@ STATE = {
         '12': 'publish the Official Final snapshot with its placing basis',
         '12.1': 'freeze the snapshot on the existing Official cutoff-resolved Qualification version'}),
     'UC-10': ('Ranking publication', {
-        '3': 'read only: Official versions with a publication time'}),
+        '4': 'read only: Official versions with a publication time'}),
     'UC-11': ('LiveScoreCoordinator', {
         '6': 'Void removes a qualification card or the entire forfeited match',
         '6.1': 'withdrawal or disqualification also removes a row with a Verified score',
+        '6.2': 'match result or forfeit also changes the live match row',
+        '6.3': 'a verified-score correction triggers a fresh calculation',
         '9': 'send changed rows and removed row keys, including changes in provisional places'}),
 }
 STATE = {uc: (owner, dict(sorted(((STEP[uc][key], value) for key, value in events.items()),
@@ -86,11 +90,15 @@ def project(rows):
             guards.append((op, args[0], parent))
             stack[-1] = len(guards)
         elif kind == 'end':
+            if not stack:
+                raise ValueError('Unexpected end of an interaction fragment')
             stack.pop()
         elif kind != 'note':
             src, dst, message = args
             key = (dst, src) if (dst, src) in links else (src, dst)
             links.setdefault(key, []).append((src, kind, message, tuple(stack)))
+    if stack:
+        raise ValueError('Unclosed interaction fragment')
     return guards, links
 
 
@@ -145,11 +153,12 @@ def label_stack(exchanges, left, captions):
 
 
 def communication_layout(uc, parts, links, captions):
-    actor = parts[0][0]
     ctl = next(k for k, _, role in parts if role in ('coordinator', 'state dependent control'))
     hub_rank = 2
-    rank = {k: hub_rank + 1 for k, _, _ in parts}
-    rank.update({actor: 0, 'ui': 1, ctl: hub_rank})
+    rank = {k: {'actor': 0, 'user interaction': 1}.get(role, hub_rank + 1) for k, _, role in parts}
+    rank[ctl] = hub_rank
+    actors = [k for k in rank if rank[k] == 0]
+    views = [k for k in rank if rank[k] == 1]
     # An object reached only through a leaf (a state dependent control's own
     # entity) sits one column further right, level with that leaf.
     near = {k: set() for k in rank}
@@ -169,7 +178,8 @@ def communication_layout(uc, parts, links, captions):
     for (a, b), messages in links.items():
         left, right = sorted((a, b), key=rank.get)
         stacks[left, right] = label_stack(messages, left, captions)
-        lanes[left, right] = right
+        # Give each view (two in UC-03) and each actor (two in UC-10) its own shelf.
+        lanes[left, right] = left if left in views or (left in actors and len(actors) > 1) else right
     bounds = {k: [NODE_H/2, NODE_H/2] for k in rank}
     for pair, lane in lanes.items():
         _, above, below = stacks[pair]
@@ -183,15 +193,16 @@ def communication_layout(uc, parts, links, captions):
             centers[key] = cursor + top
             cursor += top + bottom + 24
         return centers
-    y = {actor: 0, 'ui': 0, ctl: 0}
+    y = {ctl: 0}
     leaves = [k for k in rank if rank[k] == hub_rank + 1]
     # A note attached below a leaf needs an unobstructed route to the footer.
     footer_owner = {'UC-03': 'sctl', 'UC-09': 'rt', 'UC-10': 'rt'}.get(uc)
     if footer_owner in leaves:
         leaves = [k for k in leaves if k != footer_owner] + [footer_owner]
-    centers = band(leaves)
-    mid = (centers[leaves[0]] + centers[leaves[-1]]) / 2
-    y.update({k: v - mid for k, v in centers.items()})
+    for keys in (actors, views, leaves):
+        centers = band(keys)
+        mid = (centers[keys[0]] + centers[keys[-1]]) / 2
+        y.update({k: v - mid for k, v in centers.items()})
     y.update({k: y[leaf] for k, leaf in parent.items()})
     dy = 110 - min(y[k] - bounds[k][0] for k in y)
     coords = {k: (32 + rank[k] * COLUMN, yy + dy) for k, yy in y.items()}
@@ -216,19 +227,28 @@ def notes(p, heading, lines, x, y, w):
     return cid, h
 
 
-def communication(uc, title, parts, rows):
+def communication(uc, title, parts, rows, span=None):
     guards, links = project(rows)
     captions, legend = guard_key(guards)
     info = 'Follow the numbered arrows to their receivers. The guard key includes enclosing conditions.'
+    if span:
+        first, last = span
+        links = {pair: selected for pair, exchanges in links.items()
+                 if (selected := [e for e in exchanges if first <= int(e[2].split(':', 1)[0]) <= last])}
+        active = {key for pair in links for key in pair}
+        parts = [part for part in parts if part[0] in active]
+        used = {i for group in links.values() for *_, stack in group for i in stack}
+        legend = {captions[i - 1]: legend[captions[i - 1]] for i in sorted(used)}
+        info = f'Messages {first}–{last}. ' + info
     # The result control reads Scorecard directly, but only ScorecardControl may void it.
     # Repeat the entity on that branch to avoid a same-column link through the two labels.
-    if ('ctl', 'sc') in links and ('sctl', 'sc') in links:
+    if ('sctl', 'sc') in links and any((hub, 'sc') in links for hub in ('co', 'ctl')):
         parts = [*parts, ('sc.sctl', 'Scorecard', 'entity')]
         links['sctl', 'sc.sctl'] = links.pop(('sctl', 'sc'))
         info += ' Both Scorecard boxes refer to the same participant.'
     ctl, coords, bottom, lanes, stacks = communication_layout(uc, parts, links, captions)
-    p = Page(uc + ' communication', max(x for x, _ in coords.values()) + NODE_W + 32, 1000)
-    loops = [caption for caption in captions if caption.startswith('*')]
+    p = Page(title if span else uc + ' communication', max(x for x, _ in coords.values()) + NODE_W + 32, 1000)
+    loops = [caption for caption in legend if caption.startswith('*')]
     if loops:
         info += f' An asterisk, as in {loops[0]}, marks a repeated message.'
     for row in rows:
@@ -260,8 +280,10 @@ def communication(uc, title, parts, rows):
     if legend:
         _, h = notes(p, 'Guard key', (f'{key}  {condition}' for key, condition in legend.items()), 32, y, 680)
         p.height = max(p.height, y + h)
-    if uc in STATE:
-        owners, events = STATE[uc]
+    owners, events = STATE.get(uc, ('', {}))
+    if span:
+        events = {n: effect for n, effect in events.items() if first <= int(n) <= last}
+    if events:
         # Some scenarios observe/affect an entity without messaging its state
         # controller. Attach that note to the real participant, never a fake one.
         owner = {'UC-03': 'sctl', 'UC-08': 'rctl', 'UC-09': 'rt', 'UC-10': 'rt'}.get(uc, ctl)
@@ -279,118 +301,17 @@ def communication(uc, title, parts, rows):
 
 
 
-def subsystem(role):
-    if role == 'actor':
-        return 'External actor'
-    if role == 'user interaction':
-        return 'Browser view'
-    if role in ('input file boundary', 'output file boundary'):
-        return 'File exchange'
-    return 'Data store' if role == 'entity' else 'Application service'
-
-
 def integrated():
-    groups = (
-        ('Event setup and registration', ('UC-01', 'UC-02')),
-        ('Scorecard preparation and review', ('UC-03', 'UC-04', 'UC-05')),
-        ('Qualification and match results', ('UC-06', 'UC-07')),
-        ('Correction and publication', ('UC-08', 'UC-09', 'UC-10')),
-        ('Live display', ('UC-11',)),
-    )
-    inventory = {}
-    roles = {}
-    subsystem_links = defaultdict(set)
-    for uc, (_, parts, rows) in SEQ.items():
-        names = {k: name for k, name, _ in parts}
-        roles.update((names[k], role) for k, _, role in parts)
-        pairs = {tuple(sorted((names[a], names[b]))) for a, b in project(rows)[1]}
-        inventory[uc] = pairs
-        for a, b in pairs:
-            subsystem_links[tuple(sorted((subsystem(roles[a]), subsystem(roles[b]))))].add(uc)
-
-    p = Page('Subsystem links', 1000, 150 + len(subsystem_links) * 64)
-    add_header(p, 'Integrated communication: subsystem links', 'PRELIMINARY ARCHITECTURE   /   OVERVIEW',
-               'Each link lists the use cases that use it. Service-to-service links run inside the application.')
-    for i, ((a, b), ucs) in enumerate(sorted(subsystem_links.items())):
-        y = 110 + i * 64
-        for j, (name, x) in enumerate(((a, 32), (b, 768))):
-            p.vertex(f'<b>{name}</b>', x, y, 200, 48, BOX + 'fillColor=#e8f2ee;',
-                     cid=f's{i}.{j}', kind='object', meta={'name': name})
-        labels = [('ucs', ', '.join(sorted(ucs)), 0, -260, -22, 520, 20)]
-        p.edge('', WIRE + 'exitX=1;exitY=.5;entryX=0;entryY=.5;', source=f's{i}.0', target=f's{i}.1',
-               kind='link', meta={'usecases': sorted(ucs), 'edge_labels': labels})
-    pages = [p]
-    for title, ucs in groups:
-        page = Page(title, 32 + 454 * len(ucs), 400)
-        add_header(page, title, 'INTEGRATED COMMUNICATION   /   PARTICIPANT LINKS',
-                   'Each column shows all links for one use case. Repeated names denote the same participant.')
-        for col, uc in enumerate(ucs):
-            x, y = 30 + col * 454, 114
-            text(page, f'<b>{uc} · {SEQ[uc][0]}</b>', x, y, 420, 36, 16)
-            y += 44
-            # Each local fan shares one hub. Remove drawn pairs before starting the next fan.
-            remaining = set(inventory[uc])
-            while remaining:
-                degree = Counter(name for pair in remaining for name in pair)
-                hub = min(degree, key=lambda n: (roles[n] != 'actor', -degree[n], n))
-                neighbors = sorted(b if a == hub else a for a, b in remaining if hub in (a, b))
-                h, pitch = 44, 53
-                center = y + (len(neighbors) - 1) * pitch / 2
-                src = participant(page, page.nid(), hub, roles[hub], x, center, 178, h)
-                for k, peer in enumerate(neighbors):
-                    dst = participant(page, page.nid(), peer, roles[peer], x + 246, y + k * pitch, 178, h)
-                    page.edge('', WIRE + 'edgeStyle=none;exitX=1;exitY=.5;entryX=0;entryY=.5;',
-                              source=src, target=dst, kind='link', meta={'usecases': [uc]})
-                    remaining.remove(tuple(sorted((hub, peer))))
-                y += len(neighbors) * pitch + 20
-            page.height = max(page.height, y + 12)
-        pages.append(page)
-    return pages
+    """One editable graph and its message key, in the same diagram."""
+    from build_integrated import integrated_page
+    return [integrated_page()]
 
 
 def communication_pages(uc, title, parts, rows):
     if uc != 'UC-04':
         return [communication(uc, title, parts, rows)]
-    guards, links = project(rows)
-    captions, legend = guard_key(guards)
-    actors = {key: (name, role) for key, name, role in parts}
-    pages = []
-    for heading, first, last in phases(uc):
-        p = Page(heading, 810, 100)
-        text(p, f'<b>{uc} · {heading}</b>', 24, 12, 760, 36, 23, kind='title')
-        text(p, f'Follow messages {first}–{last} in order. Repeated boxes identify the same participant.',
-             24, 50, 760, 38)
-        used, ids, y = set(), set(), 95
-        for (left, right), exchanges in links.items():
-            group = []
-            for exchange in exchanges:
-                _, _, msg, stack = exchange
-                number = msg.split(':', 1)[0]
-                if first <= int(number) <= last:
-                    group.append(exchange)
-                    used.update(stack)
-                    ids.add(number)
-            if not group:
-                continue
-            placed, top, bottom = label_stack(group, left, captions)
-            center = y + max(25, top)
-            pair = []
-            for key, x in [(left, 24), (right, 612)]:
-                pair.append(participant(p, f'{key}.{left}.{right}', *actors[key], x, center-23, 174, 46))
-            labels = [(num, value, 0, -LABEL_W/2, dy, LABEL_W, h) for num, value, dy, h in placed]
-            p.edge('', WIRE + 'edgeStyle=none;exitX=1;exitY=.5;entryX=0;entryY=.5;',
-                   source=pair[0], target=pair[1], kind='link', meta={'edge_labels': labels})
-            y = center + max(25, bottom) + 24
-        _, h = notes(p, 'Guard key', (f'{captions[i - 1]}  {legend[captions[i - 1]]}' for i in sorted(used)), 24, y, 762)
-        y += h + 15
-        owner, events = STATE[uc]
-        effects = [f'{n}: {effect}' for n, effect in events.items() if n in ids]
-        if effects:
-            _, h = notes(p, f'Lifecycle conditions | {owner}', effects, 24, y, 762)
-            y += h + 15
-        p.height = y
-        pages.append(p)
-    return pages
+    return [communication(uc, heading, parts, rows, (first, last))
+            for heading, first, last in phases(uc)]
 
 
 def build():
