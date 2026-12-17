@@ -12,12 +12,14 @@ import build_process
 import build_sequences
 import build_static
 import build_usecase
+import screen_flow
 from drawio_writer import write_drawio, export_png
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT/'diagrams/.generated'
 MODULES = (build_usecase, build_process, build_static, build_models,
-           build_sequences, build_communication, build_design, build_design_sequences)
+           build_sequences, build_communication, build_design, build_design_sequences,
+           screen_flow)
 
 
 def prune(manifest, outputs):

@@ -18,7 +18,7 @@ from docx.shared import Mm, Pt, RGBColor
 from docx.text.paragraph import Paragraph
 from PIL import Image
 
-from rds_data import TITLE, SYSTEM, TOPIC, MEMBERS, UC_CREATED, CHANGES, VERSION, VERSIONS
+from rds_data import TITLE, SYSTEM, TOPIC, MEMBERS, UC_CREATED, CHANGES, VERSION, RELEASE_DATES
 from rds_markdown import ROOT, DOCS, LINK, FIG, HEADING, UC_FIELDS, table_rows
 
 TEMPLATE = ROOT / 'rds' / 'template-from-sample.docx'
@@ -541,14 +541,15 @@ class Book:
             table._tbl.append(deepcopy(table.rows[-1]._tr))
         for col,width in zip(table.columns,widths):
             col.width = width
-        for i,row in enumerate(table.rows):
+        for row in table.rows:
             row.height_rule = WD_ROW_HEIGHT_RULE.AT_LEAST
-            row.height = Pt(21 if i else 20)
+            row.height = Pt(20)
             for c,width in zip(row.cells,widths,strict=True):
                 c.width = width
                 c.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
-        for row,change in zip(table.rows[1:],CHANGES):
-            for c,text in zip(row.cells,('V' + VERSIONS[change[0]],*change),strict=True):
+        for row, (version, action, author, detail) in zip(table.rows[1:], CHANGES, strict=True):
+            values = ('V' + version, RELEASE_DATES[version], action, author, detail)
+            for c, text in zip(row.cells, values, strict=True):
                 p = c.paragraphs[0]
                 self.replace_text(p,text.translate(PUNCTUATION))
                 pf = p.paragraph_format
@@ -560,9 +561,11 @@ class Book:
         f['legend'].paragraph_format.left_indent = Pt(36)
         f['legend'].alignment = WD_ALIGN_PARAGRAPH.LEFT
         f['legend'].paragraph_format.space_after = Pt(0)
+        for level in (1, 2, 3):
+            self.doc.styles[f'toc {level}'].paragraph_format.space_after = Pt(4)
         toc = f['toc'].paragraph_format
         toc.page_break_before = True
-        toc.left_indent, toc.space_before, toc.space_after = Pt(21.6),Pt(1),Pt(30.5)
+        toc.left_indent, toc.space_before, toc.space_after = Pt(21.6),Pt(1),Pt(10)
         p = self.para(); p._p.append(xml('fldSimple', instr='TOC \\o "1-3" \\h \\z \\u \\w'))
         self.next_break = True
 

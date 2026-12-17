@@ -11,6 +11,7 @@ from domain_model import ENTITIES
 from rds_data import DESCRIPTIONS, ENTITY_NOTES
 from rds_markdown import ROOT, FIG, LINK, Source, table_rows, use_case, figures_in, wide_image, assign_labels
 from rds_word import Book, REPOSITORY, export_word
+from screen_flow import add_to_word as screen_flow
 OUTPUT = ROOT / 'rds' / ('private' if __import__('os').environ.get('ARS_PRIVATE') else '') / 'G4-Archery-Recorder-RDS.docx'
 ORG = ('Results Manager', 'Scorer', 'Judge', 'Viewer')
 
@@ -100,8 +101,37 @@ def review_index(book, trace):
     return rows
 
 
+def interface_appendix(book, ui):
+    book.layout(False, fresh=True)
+    book.para('Appendix A. User interface design', style='Heading 1')
+    book.bookmark('ScreenFlow', book.heading('A.1 Screen flow', 2))
+    screen_flow(book)
+    book.caption('Figure A-1', 'Screen navigation by role', False)
+    for line in ui.get('Screen flow').lines:
+        if line:
+            book.linked_para(line)
+
+    for i, fig in enumerate(figures_in(ui, ui.get('Screen mockups')), 2):
+        book.layout(True, fresh=True)
+        if i == 2:
+            book.bookmark('ScreenMockups', book.heading('A.2 Screen mockups', 2))
+        fig.label = f'A-{i}'
+        book.image(fig, height_limit=121 if i == 2 else 131)
+
+    book.layout(False, fresh=True)
+    book.heading('A.3 Exceptions and permissions', 2)
+    cases = ui.get('Exceptions and permissions').lines
+    for line in cases:
+        if line and not line.startswith('|'):
+            book.linked_para(line)
+    book.grid(table_rows(cases), widths=(2, 4.3, 3.7), linked=True, size=10.5)
+    components, = figures_in(ui, ui.get('Components'))
+    components.label = 'A-7'
+    book.image(components, height_limit=92)
+
+
 def build():
-    business, srs, analysis, design = (Source(prefix) for prefix in ('01','02','03','04'))
+    business, srs, analysis, design, ui = (Source(prefix) for prefix in ('01','02','03','04','05'))
     b = Book()
     h = b.heading
     def sec(source, name, caption='', **kwargs):
@@ -193,6 +223,8 @@ def build():
             b.para(f'{ident} {quality_names[ident]}: {criterion}')
             b.num_list([measure],bullets=True)
     h('External interfaces',4); sec(srs,'3.4 External interfaces','External interfaces')
+    b.linked_para('Appendix A shows [which screens each role can open](#ScreenFlow) '
+                  'and [how the same scorecard appears across five screens](#ScreenMockups).')
     h('I.5 Functional requirements',2); b.bookmark('Actors', h('I.5.1 Use case diagrams',3))
     sec(srs,'3.1 Use case diagram and owners','Use cases and responsible members')
     b.para('Select a name for the review list, a use case for its specification or a shared task '
@@ -298,7 +330,7 @@ def build():
     h('III.6 References',2)
     b.linked_para(f'Git: [{REPOSITORY}]({REPOSITORY})')
     refs = {}
-    for source in (business,srs,analysis,design):
+    for source in (business,srs,analysis,design,ui):
         for line in source.get('References').lines:
             if line.startswith('- '):
                 targets = tuple(m[2] for m in LINK.finditer(line))
@@ -312,7 +344,8 @@ def build():
                     if len(citation) > len(refs.get(targets, '')):
                         refs[targets] = citation
     b.references(refs.values())
-    for source in (business,srs,analysis,design):
+    interface_appendix(b, ui)
+    for source in (business,srs,analysis,design,ui):
         for fig in source.figures.values():
             if not fig.label or fig.path not in b.emitted:
                 raise ValueError(f'Unmapped figure: {fig.path}')

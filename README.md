@@ -11,17 +11,19 @@ Requirements, analysis, and design of a results recording system for a regional 
 | 02 | [Software requirements specification](docs/02-software-requirements.md) | Actors, use cases, business rules, interfaces, NFRs |
 | 03 | [Analysis model](docs/03-analysis-model.md) | Static model, interactions, statecharts |
 | 04 | [Architecture and detailed design](docs/04-architecture-design.md) | Architecture, design decisions, evaluation, class specifications, database, PIM/PSM |
+| 05 | [User interface design](docs/05-user-interface-design.md) | [Screen flow](diagrams/design/screen-flow.drawio), five mockups, exceptions and permissions, [Figma components](https://www.figma.com/design/ArXyxVt0KNvtNfccux02TM/Archery-Recorder?node-id=1286391015-2) |
 
 The original assignment is in [docs/brief/project-brief.md](docs/brief/project-brief.md).
 
 ## Layout
 
 ```
-docs/                     documents 00–04, brief/
+docs/                     documents 00–05, brief/
+figma/                    editable Figma file, screen exports, offline prototype preview
 diagrams/
   requirements/           use case, business process
   analysis/               context, classes, sequence/, communication/, state/
-  design/                 architecture, design classes, design sequences, components, deployment, database schema
+  design/                 architecture, design classes, design sequences, components, deployment, database schema, screen flow
 tools/                    Python diagram generators, draw.io exporter, RDS builder (build_rds, rds_markdown, rds_word), tests
 ```
 
