@@ -294,11 +294,15 @@ def write_drawio(path, pages):
 def export_png(source, index, output):
     if not DRAWIO.is_file():
         raise FileNotFoundError(f'draw.io CLI not found: {DRAWIO}. Set DRAWIO_EXE.')
+    # draw.io clips very wide pages when exported at 2x; a 1x export keeps the whole sheet.
+    model = ET.parse(source).getroot().findall('diagram')[index].find('mxGraphModel')
+    page_width = float((model.get('pageWidth') if model is not None else None) or 0)
+    scale = 1 if page_width > 4000 else 2
     # A distinct output path prevents accepting stale PNGs when Electron exits
     # successfully without rendering. Keep the last good preview on failure.
     with tempfile.TemporaryDirectory(dir=output.parent) as work:
         target = Path(work)/'preview.png'
-        subprocess.run([str(DRAWIO),'-x','-f','png','-s','2','-b','12','-p',str(index+1),
+        subprocess.run([str(DRAWIO),'-x','-f','png','-s',str(scale),'-b','12','-p',str(index+1),
                         '-o',str(target.resolve()),str(source.resolve())],check=True)
         with target.open('rb') as f:
             if f.read(8)!=b'\x89PNG\r\n\x1a\n': raise ValueError(f'Invalid PNG: {source}, page {index+1}')

@@ -68,11 +68,14 @@ class DocsConsistency(unittest.TestCase):
 
     def test_interface_and_quality_ids_are_consecutive(self):
         srs = text(ROOT / 'docs' / '02-software-requirements.md')
-        for prefix in ('IF', 'NFR'):
+        expected = {
+            'IF': [f'{n:02}' for n in range(1, 18)],
+            'NFR': [f'{n:02}' for n in range(1, 10)],
+        }
+        for prefix, wanted in expected.items():
             with self.subTest(prefix=prefix):
                 ids = re.findall(rf'^\| {prefix}-(\d+) \|', srs, re.M)
-                self.assertTrue(ids)
-                self.assertEqual(ids, [f'{n:02}' for n in range(1, len(ids) + 1)])
+                self.assertEqual(ids, wanted)
 
     def test_paris_replay_references_the_right_interactions(self):
         from build_sequences import SEQ

@@ -19,7 +19,7 @@ RELEASE_DATES = {
     '1.4': '16/12/2026',
     '1.5': '17/12/2026',
     '1.6': '17/12/2026',
-    '1.7': '17/12/2026',
+    '1.7': '18/12/2026',
 }
 _M1, _M2, _OWNER, _M4, _M5 = _NAMES
 CHANGES = (
@@ -45,15 +45,15 @@ CHANGES = (
     ('1.4', 'M', _OWNER, '5, 6, 12. Renumbered interfaces and quality requirements. Updated the data dictionary and API responses.'),
     ('1.4', 'A', _OWNER, '4, 7, 12. Added Scorer reassignment to UC-03 and its API. The user who entered the scores cannot verify the card.'),
     ('1.4', 'M', _OWNER, '7. Marked repeated messages with * and used {xor} to show that each End has exactly one owner.'),
-    ('1.4', 'A', _OWNER, '6, 9–11. Set NFR-10 recovery targets (RTO 30 min, RPO 5 min) and specified off-host backups.'),
+    ('1.4', 'A', _OWNER, '6, 9–11. Set NFR-03 recovery targets (RTO 30 min, RPO 5 min) and specified off-host backups.'),
     ('1.4', 'M', _OWNER, '8–11. Redrew the architecture to show four clients sharing one service, its interfaces and the deployed artifacts.'),
     ('1.5', 'A', _OWNER, '4, 7, 12. Added Void for unverified cards after a withdrawal, disqualification or match forfeit.'),
     ('1.5', 'M', _OWNER, '7.b, 9. Simplified analysis messages and mapped them to operation signatures in the design.'),
     ('1.6', 'A', _OWNER, 'Appendix A. Added the screen flow, five mockups, six scenarios and links to the Figma components and prototype.'),
-    ('1.7', 'M', _M4, '4, 7.b. Checked diagrams against the specification. MatchControl now moves to Scoring and ReadyToFinalize in UC-04 and UC-05; UC-07 and UC-08 show their success replies; UC-09 renders the PDF before saving.'),
-    ('1.7', 'A', _M4, '9–10. Added design sequences for UC-07 and UC-08 from the screen through CommandGateway, the controls and the repositories.'),
-    ('1.7', 'M', _M4, '8. Merged the six integrated communication pages into one diagram with subsystem frames and a link legend.'),
-    ('1.7', 'M', _M4, '7.b. Communication diagrams follow UML: each object once, guards written on messages and drawn message arrows.'),
+    ('1.7', 'M', _OWNER, '3–5, 7–8. Integrated the 11 use cases into one communication view; aligned clients, components, four-tier deployment, recovery, security and performance design; added the RecoveryCheckUI and seven new mockups (twelve in total) covering scenarios A–G.'),
+    ('1.7', 'A', _OWNER, '8, Appendix A. Added the resolved/unresolved requirements table (U1–U7), rebuilt the public RDS and corrected the final figure and screen-flow references after the 17/12 lecturer feedback.'),
+    ('1.7', 'A', _OWNER, '8. Added the scale assumptions and growth path next to the comparison of architectural styles.'),
+    ('1.7', 'A', _M4, '4. Added design sequences for UC-07 and UC-08 from the screen through CommandGateway, the controls and the repositories.'),
 )
 VERSION = CHANGES[-1][0]
 # The original UC-11 was a different goal. View Live Scores first appears in V1.3.
@@ -88,6 +88,7 @@ DESCRIPTIONS = {
     'detail': 'Shooting detail (AB or CD) in which the position shoots. Positions A and B shoot in AB; C and D shoot in CD.',
     'cardPair': 'Which two records the judge reconciles; ElectronicAndPaper when issued, TwoPaper if UC-04 falls back to paper.',
     'Scorecard.status': 'Entry and verification stage. Void is permanent.',
+    'revision': 'Monotonic revision of the scorecard, checked against expectedVersion on writes and used for recovery reconciliation.',
     'voidReason': 'Required only for Void cards. Records the withdrawal, disqualification or match forfeit that closed the card.',
     'writtenTotal': 'Total written on paper; an empty field is distinct from zero.',
     'written10s': 'Number of 10s written on paper.', 'writtenXs': 'Number of Xs written on paper.',
