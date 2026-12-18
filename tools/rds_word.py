@@ -5,6 +5,7 @@ from io import BytesIO
 from pathlib import Path
 import re
 import subprocess
+import sys
 from urllib.parse import urljoin
 
 from docx import Document
@@ -629,7 +630,37 @@ def keep_fitting_tables(doc):
         caption.Format.PageBreakBefore = False
 
 
+def update_and_export_mac(docx,pdf):
+    """Word for Mac through AppleScript. Word is sandboxed, so it works on a copy inside its container.
+    shortcut: skips keep_fitting_tables (no page-range queries here), so a table may split; build on Windows for that."""
+    import shutil
+    box = Path.home()/'Library/Containers/com.microsoft.Word/Data/tmp/ars-rds'
+    box.mkdir(parents=True, exist_ok=True)
+    work, out = box/docx.name, box/pdf.name
+    shutil.copy(docx, work)
+    script = f'''with timeout of 1800 seconds
+    tell application "Microsoft Word"
+      set d to open file name (POSIX file "{work}" as text)
+      set c to table of contents 1 of d
+      update c
+      repaginate d
+      update page numbers c
+      set bold of font object of text object of c to false
+      set italic of font object of text object of c to false
+      save d
+      save as d file name (POSIX file "{out}" as text) file format format PDF
+      close d saving no
+    end tell
+    end timeout'''
+    subprocess.run(['osascript', '-e', script], check=True)
+    shutil.copy(work, docx)
+    shutil.move(out, pdf)
+    work.unlink()
+
+
 def update_and_export(docx,pdf):
+    if sys.platform == 'darwin':
+        return update_and_export_mac(docx,pdf)
     try:
         from win32com.client import DispatchEx
     except ImportError:

@@ -68,7 +68,7 @@ def sm_scorecard():
 
 def sm_match():
     p = Page("MatchControl statechart", 1370, 635)
-    p.vertex("MatchControl · Match Play Round (UC-03, UC-07, UC-08)", 20, 6, 1300, 28, TITLE, kind='title')
+    p.vertex("MatchControl · Match Play Round (UC-03 to UC-05, UC-07, UC-08)", 20, 6, 1300, 28, TITLE, kind='title')
     initial(p, "i", 22, 144)
     state(p, "pa", "Paired", 70, 126, w=150, body="supplied pairing recorded")
     choice(p, "c", 352, 142)

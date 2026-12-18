@@ -2,7 +2,7 @@
 from html import unescape
 import re
 
-FONT = "fontFamily=Segoe UI;"
+FONT = "fontFamily=Arial;"
 INK = "#253d38"
 ACCENT = "#116958"
 ASSOC = "endArrow=none;"

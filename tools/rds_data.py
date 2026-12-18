@@ -53,6 +53,7 @@ CHANGES = (
     ('1.7', 'M', _OWNER, '3–5, 7–8. Integrated the 11 use cases into one communication view; aligned clients, components, four-tier deployment, recovery, security and performance design; added the RecoveryCheckUI and seven new mockups (twelve in total) covering scenarios A–G.'),
     ('1.7', 'A', _OWNER, '8, Appendix A. Added the resolved/unresolved requirements table (U1–U7), rebuilt the public RDS and corrected the final figure and screen-flow references after the 17/12 lecturer feedback.'),
     ('1.7', 'A', _OWNER, '8. Added the scale assumptions and growth path next to the comparison of architectural styles.'),
+    ('1.7', 'A', _M4, '4. Added design sequences for UC-07 and UC-08 from the screen through CommandGateway, the controls and the repositories.'),
 )
 VERSION = CHANGES[-1][0]
 # The original UC-11 was a different goal. View Live Scores first appears in V1.3.

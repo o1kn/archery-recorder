@@ -5,65 +5,65 @@
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="v1" value="MatchControl · Match Play Round (UC-03, UC-07, UC-08)" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=text;strokeColor=none;fillColor=none;align=left;spacing=0;fontSize=16;fontStyle=1;text;html=1;fontSize=15;fontStyle=1;align=left;verticalAlign=middle;fontColor=#253d38;fontFamily=Segoe UI;" parent="1" vertex="1">
+        <mxCell id="v1" value="MatchControl · Match Play Round (UC-03 to UC-05, UC-07, UC-08)" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Arial;shape=text;strokeColor=none;fillColor=none;align=left;spacing=0;fontSize=16;fontStyle=1;text;html=1;fontSize=15;fontStyle=1;align=left;verticalAlign=middle;fontColor=#253d38;fontFamily=Arial;" parent="1" vertex="1">
           <mxGeometry x="20" y="6" width="1300" height="28" as="geometry" />
         </mxCell>
-        <mxCell id="i" value="" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=ellipse;perimeter=ellipsePerimeter;aspect=fixed;fillColor=#253d38;" parent="1" vertex="1">
+        <mxCell id="i" value="" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Arial;shape=ellipse;perimeter=ellipsePerimeter;aspect=fixed;fillColor=#253d38;" parent="1" vertex="1">
           <mxGeometry x="22" y="144" width="22" height="22" as="geometry" />
         </mxCell>
-        <mxCell id="pa" value="&lt;b&gt;Paired&lt;/b&gt;&lt;br&gt;supplied pairing recorded" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=18;" parent="1" vertex="1">
+        <mxCell id="pa" value="&lt;b&gt;Paired&lt;/b&gt;&lt;br&gt;supplied pairing recorded" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Arial;rounded=1;arcSize=18;" parent="1" vertex="1">
           <mxGeometry x="70" y="126" width="150" height="58" as="geometry" />
         </mxCell>
-        <mxCell id="c" value="" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=rhombus;perimeter=rhombusPerimeter;rhombus;fillColor=#ffffff;strokeColor=#253d38;" parent="1" vertex="1">
+        <mxCell id="c" value="" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Arial;shape=rhombus;perimeter=rhombusPerimeter;rhombus;fillColor=#ffffff;strokeColor=#253d38;" parent="1" vertex="1">
           <mxGeometry x="352" y="142" width="26" height="26" as="geometry" />
         </mxCell>
-        <mxCell id="rd" value="&lt;b&gt;Ready&lt;/b&gt;&lt;br&gt;two entries; cards prepared" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=18;" parent="1" vertex="1">
+        <mxCell id="rd" value="&lt;b&gt;Ready&lt;/b&gt;&lt;br&gt;two entries; cards prepared" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Arial;rounded=1;arcSize=18;" parent="1" vertex="1">
           <mxGeometry x="445" y="122" width="180" height="58" as="geometry" />
         </mxCell>
-        <mxCell id="by" value="&lt;b&gt;Bye&lt;/b&gt;&lt;br&gt;one entry advances; no cards" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=18;" parent="1" vertex="1">
+        <mxCell id="by" value="&lt;b&gt;Bye&lt;/b&gt;&lt;br&gt;one entry advances; no cards" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Arial;rounded=1;arcSize=18;" parent="1" vertex="1">
           <mxGeometry x="445" y="378" width="180" height="58" as="geometry" />
         </mxCell>
-        <mxCell id="sc" value="&lt;b&gt;Scoring&lt;/b&gt;&lt;br&gt;cards being entered or verified" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=18;" parent="1" vertex="1">
+        <mxCell id="sc" value="&lt;b&gt;Scoring&lt;/b&gt;&lt;br&gt;cards being entered or verified" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Arial;rounded=1;arcSize=18;" parent="1" vertex="1">
           <mxGeometry x="798" y="122" width="195" height="58" as="geometry" />
         </mxCell>
-        <mxCell id="rf" value="&lt;b&gt;ReadyToFinalize&lt;/b&gt;&lt;br&gt;compare verified scores" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=18;" parent="1" vertex="1">
+        <mxCell id="rf" value="&lt;b&gt;ReadyToFinalize&lt;/b&gt;&lt;br&gt;compare verified scores" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Arial;rounded=1;arcSize=18;" parent="1" vertex="1">
           <mxGeometry x="775" y="365" width="225" height="80" as="geometry" />
         </mxCell>
-        <mxCell id="fi" value="&lt;b&gt;Finalized&lt;/b&gt;&lt;br&gt;winner and outcome recorded" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=18;" parent="1" vertex="1">
+        <mxCell id="fi" value="&lt;b&gt;Finalized&lt;/b&gt;&lt;br&gt;winner and outcome recorded" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Arial;rounded=1;arcSize=18;" parent="1" vertex="1">
           <mxGeometry x="1132" y="365" width="200" height="80" as="geometry" />
         </mxCell>
-        <mxCell id="fb" value="" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=endState;aspect=fixed;fillColor=#253d38;" parent="1" vertex="1">
+        <mxCell id="fb" value="" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Arial;shape=endState;aspect=fixed;fillColor=#253d38;" parent="1" vertex="1">
           <mxGeometry x="522" y="468" width="26" height="26" as="geometry" />
         </mxCell>
-        <mxCell id="ff" value="" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=endState;aspect=fixed;fillColor=#253d38;" parent="1" vertex="1">
+        <mxCell id="ff" value="" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Arial;shape=endState;aspect=fixed;fillColor=#253d38;" parent="1" vertex="1">
           <mxGeometry x="1219" y="505" width="26" height="26" as="geometry" />
         </mxCell>
-        <mxCell id="v14" value="A confirmed match forfeit goes directly from Ready or Scoring to Finalized: outstanding cards are voided and the winner and Forfeit outcome are committed together. For a scored match, F-11/F-12 decide the outcome. F-13 resolves ties, including absence at the announcement. That absence does not void either card." style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=note;size=12;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;spacingRight=10;fillColor=#fff8e6;strokeColor=#b08a3e;fontSize=10;shape=note;whiteSpace=wrap;html=1;size=10;fontSize=10;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;fillColor=#fff8e6;strokeColor=#b08a3e;fontFamily=Segoe UI;" parent="1" vertex="1">
+        <mxCell id="v14" value="A confirmed match forfeit goes directly from Ready or Scoring to Finalized: outstanding cards are voided and the winner and Forfeit outcome are committed together. For a scored match, F-11/F-12 decide the outcome. F-13 resolves ties, including absence at the announcement. That absence does not void either card." style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Arial;shape=note;size=12;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;spacingRight=10;fillColor=#fff8e6;strokeColor=#b08a3e;fontSize=10;shape=note;whiteSpace=wrap;html=1;size=10;fontSize=10;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;fillColor=#fff8e6;strokeColor=#b08a3e;fontFamily=Arial;" parent="1" vertex="1">
           <mxGeometry x="35" y="508" width="360" height="110" as="geometry" />
         </mxCell>
-        <mxCell id="v15" value="Bye: a match with one entry because the bracket (8, 16, 32…) has more slots than entries. The committee assigns byes to the highest Qualification ranks and supplies the bye notice. The entry advances without cards or scores. Bye then ends." style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=note;size=12;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;spacingRight=10;fillColor=#fff8e6;strokeColor=#b08a3e;fontSize=10;shape=note;whiteSpace=wrap;html=1;size=10;fontSize=10;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;fillColor=#fff8e6;strokeColor=#b08a3e;fontFamily=Segoe UI;" parent="1" vertex="1">
+        <mxCell id="v15" value="Bye: a match with one entry because the bracket (8, 16, 32…) has more slots than entries. The committee assigns byes to the highest Qualification ranks and supplies the bye notice. The entry advances without cards or scores. Bye then ends." style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Arial;shape=note;size=12;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;spacingRight=10;fillColor=#fff8e6;strokeColor=#b08a3e;fontSize=10;shape=note;whiteSpace=wrap;html=1;size=10;fontSize=10;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;fillColor=#fff8e6;strokeColor=#b08a3e;fontFamily=Arial;" parent="1" vertex="1">
           <mxGeometry x="410" y="508" width="380" height="110" as="geometry" />
         </mxCell>
-        <mxCell id="e2" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;" source="i" target="pa">
+        <mxCell id="e2" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Arial;endArrow=open;endFill=0;" source="i" target="pa">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e3" parent="1" edge="1" value="cards or bye" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;verticalAlign=bottom;" source="pa" target="c">
+        <mxCell id="e3" parent="1" edge="1" value="cards or bye" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Arial;endArrow=open;endFill=0;verticalAlign=bottom;" source="pa" target="c">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e4" parent="1" edge="1" value="[two entries]" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;verticalAlign=bottom;" source="c" target="rd">
+        <mxCell id="e4" parent="1" edge="1" value="[two entries]" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Arial;endArrow=open;endFill=0;verticalAlign=bottom;" source="c" target="rd">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e5" parent="1" edge="1" value="[official bye]&lt;br&gt;/ set winner and outcome Bye" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;" source="c" target="by">
+        <mxCell id="e5" parent="1" edge="1" value="[official bye]&lt;br&gt;/ set winner and outcome Bye" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Arial;endArrow=open;endFill=0;" source="c" target="by">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="365" y="407" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e6" parent="1" edge="1" value="first match card submitted" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;" source="rd" target="sc">
+        <mxCell id="e6" parent="1" edge="1" value="first match card submitted" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Arial;endArrow=open;endFill=0;" source="rd" target="sc">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e7" parent="1" edge="1" value="judge confirms forfeit&lt;br&gt;[winner is a contestant]&lt;br&gt;/ void unverified cards; set winner and Forfeit" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;exitX=0.5;exitY=1;entryX=0;entryY=0.5;" source="rd" target="fi">
+        <mxCell id="e7" parent="1" edge="1" value="judge confirms forfeit&lt;br&gt;[winner is a contestant]&lt;br&gt;/ void unverified cards; set winner and Forfeit" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Arial;endArrow=open;endFill=0;exitX=0.5;exitY=1;entryX=0;entryY=0.5;" source="rd" target="fi">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="535" y="300" />
@@ -71,10 +71,10 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e8" parent="1" edge="1" value="both cards verified&lt;br&gt;/ compare scores" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;exitX=0.65;exitY=1;entryX=0.65;entryY=0;" source="sc" target="rf">
+        <mxCell id="e8" parent="1" edge="1" value="both cards verified&lt;br&gt;/ compare scores" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Arial;endArrow=open;endFill=0;exitX=0.65;exitY=1;entryX=0.65;entryY=0;" source="sc" target="rf">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e9" parent="1" edge="1" value="judge confirms forfeit&lt;br&gt;[winner is a contestant]&lt;br&gt;/ void unverified cards; set winner and Forfeit" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" source="sc" target="fi">
+        <mxCell id="e9" parent="1" edge="1" value="judge confirms forfeit&lt;br&gt;[winner is a contestant]&lt;br&gt;/ void unverified cards; set winner and Forfeit" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Arial;endArrow=open;endFill=0;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" source="sc" target="fi">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="1090" y="162" />
@@ -82,7 +82,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e10" parent="1" edge="1" value="record shoot-off [tied]&lt;br&gt;/ compare F-13; repeat tied sides" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;exitX=0.14;exitY=1;entryX=0.85;entryY=1;verticalAlign=top;" source="rf" target="rf">
+        <mxCell id="e10" parent="1" edge="1" value="record shoot-off [tied]&lt;br&gt;/ compare F-13; repeat tied sides" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Arial;endArrow=open;endFill=0;exitX=0.14;exitY=1;entryX=0.85;entryY=1;verticalAlign=top;" source="rf" target="rf">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="807" y="527" />
@@ -90,13 +90,13 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e11" parent="1" edge="1" value="finalize [winner known]&lt;br&gt;/ set outcome and winner" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;verticalAlign=bottom;" source="rf" target="fi">
+        <mxCell id="e11" parent="1" edge="1" value="finalize [winner known]&lt;br&gt;/ set outcome and winner" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Arial;endArrow=open;endFill=0;verticalAlign=bottom;" source="rf" target="fi">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e12" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" source="by" target="fb">
+        <mxCell id="e12" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Arial;endArrow=open;endFill=0;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" source="by" target="fb">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e13" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" source="fi" target="ff">
+        <mxCell id="e13" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Arial;endArrow=open;endFill=0;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" source="fi" target="ff">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
       </root>

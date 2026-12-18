@@ -230,7 +230,7 @@ Figure 10. UC-03 communication: Prepare scorecards. [Open image](../diagrams/ana
 
 ### UC-04 Enter scorecard
 
-The Scorer records each played end's arrows, Judge-initialled forfeitures, written total and applicable counts. Drafts may be incomplete. `ScorecardControl` calls `ScoreCalculator`; the view never calls the algorithm directly. For a match card, a committed submission sends `cardSubmitted` to MatchControl, which marks the first submitted card's match Scoring. Submission requires complete played ends and both signatures. ARS flags missing written figures for the Judge. If a card becomes Void while open, ARS refuses both `saveDraft` and `submit`.
+The Scorer records each played end's arrows, Judge-initialled forfeitures, written total and applicable counts. Drafts may be incomplete. `ScorecardControl` calls `ScoreCalculator`; the view never calls the algorithm directly. For a match card, a committed submission sends `cardSubmitted` to MatchControl, which marks the first submitted card's match Scoring. Submission requires complete played ends and both signatures. ARS flags missing written figures for the Judge. If a card becomes Void while open, ARS refuses both `saveDraft` and `submit`. Submitting the first card of a Ready match moves MatchControl to Scoring (`cardSubmitted`).
 
 If the reply to a save or submit is lost, A2 reloads the card and compares its state and revision. A committed state is shown without resending. Only when the reload proves the original revision is still current may A2 retry once with that same expected revision; an unavailable or still-unknown result is reported as unknown and the paper card is retained.
 
@@ -265,7 +265,7 @@ Figure 17. UC-04 communication: check and submit the signed card. [Open image](.
 
 ### UC-05 Verify scorecard
 
-An independent Judge re-enters disputed values as decided, reconciles both records under F-05 or F-06, then verifies, returns or holds the Submitted card. A match card that becomes Verified sends `cardVerified` to MatchControl; when both cards are verified, MatchControl marks the match ReadyToFinalize. A card that becomes Void leaves the worklist. An OnHold card is released in a later independent Judge action through `release`; that action is separate from the hold decision. Even a Judge with the review open cannot change or release a Void card. Changes to verified values require [UC-08](02-software-requirements.md#uc-08-correct-verified-score).
+An independent Judge re-enters disputed values as decided, reconciles both records under F-05 or F-06, then verifies, returns or holds the Submitted card. Verifying the second card of a Scoring match moves MatchControl to ReadyToFinalize (`cardVerified`). A match card that becomes Verified sends `cardVerified` to MatchControl; when both cards are verified, MatchControl marks the match ReadyToFinalize. A card that becomes Void leaves the worklist. An OnHold card is released in a later independent Judge action through `release`; that action is separate from the hold decision. Even a Judge with the review open cannot change or release a Void card. Changes to verified values require [UC-08](02-software-requirements.md#uc-08-correct-verified-score).
 
 
 ![UC-05 sequence overview](../diagrams/analysis/sequence/UC-05-verify-scorecard-p1.png)

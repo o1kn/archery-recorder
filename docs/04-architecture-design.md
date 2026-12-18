@@ -279,6 +279,16 @@ Figure 10. Design sequence for submitting a scorecard: lock, recheck, save and a
 
 Figure 11. Design sequence for publishing results: PDF first, then event lock, recheck, save and audit in one transaction. [Open image](../diagrams/design/design-sequence-uc09-publish.png).
 
+Figures 11a and 11b carry [UC-07](03-analysis-model.md#uc-07-finalize-match-result) and [UC-08](03-analysis-model.md#uc-08-correct-verified-score) through the same layers: the Judge's screen calls CommandGateway, which authenticates and forwards to MatchControl or CorrectionCoordinator. Each takes the DD-21 locks in event, match and card-number order, rechecks state, writes through repositories with its audit row in one transaction, and signals the live scoreboard after commit (DD-23).
+
+![UC-07 finalize match result at design level](../diagrams/design/design-sequence-uc07-finalize.png)
+
+Figure 11a. Design sequence for finalizing a match: a forfeit voids outstanding cards and finalizes in one transaction; a scored match finalizes only from two Verified cards. [Open image](../diagrams/design/design-sequence-uc07-finalize.png).
+
+![UC-08 correct verified score at design level](../diagrams/design/design-sequence-uc08-correct.png)
+
+Figure 11b. Design sequence for correcting a verified score: recheck the reviewed impact under locks, store the correction, open the next Provisional version and flag affected matches. [Open image](../diagrams/design/design-sequence-uc08-correct.png).
+
 ### Deployment view
 
 Browsers run the same `ars-web-client` from the Web tier. A venue screen uses the Viewer view and receives SSE over HTTPS (DD-23). Nginx terminates HTTPS on port 443, applies HSTS, CSP and rate limits, and routes authenticated operator commands and Public reads to either stateless `ars-server` instance. The two application instances use separate Operator/Public pools and connect only to PostgreSQL. PostgreSQL streams WAL asynchronously to a hot standby and archives base backups/WAL to the off-host backup tier; `ars-restore` performs PITR and promotion (DD-20, DD-25, DD-30). Figure 4 assigns tasks to these nodes.
