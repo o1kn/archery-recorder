@@ -164,8 +164,8 @@
         <mxCell id="e9" parent="1" edge="1" value="◀ records" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=none;exitX=0.18;exitY=0;entryX=0.86;entryY=1;" source="Scorecard" target="Entry">
           <mxGeometry relative="1" as="geometry" y="12">
             <Array as="points">
-              <mxPoint x="917" y="595" />
-              <mxPoint x="666" y="595" />
+              <mxPoint x="916.6" y="595" />
+              <mxPoint x="665.8" y="595" />
             </Array>
           </mxGeometry>
         </mxCell>
@@ -178,7 +178,7 @@
         <mxCell id="e10" parent="1" edge="1" value="◀ is shot in" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=none;exitX=1;exitY=0.16;entryX=1;entryY=0.5;" source="Scorecard" target="Round">
           <mxGeometry relative="1" as="geometry" y="12">
             <Array as="points">
-              <mxPoint x="1280" y="746" />
+              <mxPoint x="1280" y="753" />
               <mxPoint x="1280" y="267" />
             </Array>
           </mxGeometry>
@@ -315,12 +315,11 @@
         <mxCell id="e23.dst" parent="e23" vertex="1" connectable="0" value="1" style="edgeLabel;html=1;fontSize=10;fontColor=#253d38;fontFamily=Segoe UI;resizable=0;verticalAlign=middle;align=center;labelBackgroundColor=#ffffff;">
           <mxGeometry x="0.8" y="-10" relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e24" parent="1" edge="1" value="counts ▶" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=none;exitX=0.5;exitY=1;entryX=0;entryY=0.13;" source="RankingEntry" target="Scorecard">
+        <mxCell id="e24" parent="1" edge="1" value="counts ▶" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=none;exitX=0.5;exitY=1;entryX=0.03783783783783784;entryY=1;" source="RankingEntry" target="Scorecard">
           <mxGeometry relative="1" as="geometry" y="12">
             <Array as="points">
-              <mxPoint x="165" y="638" />
-              <mxPoint x="765" y="638" />
-              <mxPoint x="765" y="739" />
+              <mxPoint x="165" y="1045" />
+              <mxPoint x="864" y="1045" />
             </Array>
           </mxGeometry>
         </mxCell>

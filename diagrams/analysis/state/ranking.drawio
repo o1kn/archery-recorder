@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <mxfile host="app.diagrams.net" agent="Archery Recorder" compressed="false">
   <diagram id="page-1" name="RankingControl statechart">
-    <mxGraphModel grid="0" gridSize="10" guides="1" connect="1" page="1" pageScale="1" pageWidth="1480" pageHeight="550" background="#ffffff" shadow="0">
+    <mxGraphModel grid="0" gridSize="10" guides="1" connect="1" page="1" pageScale="1" pageWidth="1460" pageHeight="640" background="#ffffff" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -9,54 +9,93 @@
           <mxGeometry x="20" y="6" width="1400" height="28" as="geometry" />
         </mxCell>
         <mxCell id="i" value="" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=ellipse;perimeter=ellipsePerimeter;aspect=fixed;fillColor=#253d38;" parent="1" vertex="1">
-          <mxGeometry x="24" y="220" width="22" height="22" as="geometry" />
+          <mxGeometry x="24" y="275" width="22" height="22" as="geometry" />
         </mxCell>
         <mxCell id="op" value="&lt;b&gt;Open&lt;/b&gt;&lt;br&gt;no version computed" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=18;" parent="1" vertex="1">
-          <mxGeometry x="94" y="196" width="170" height="72" as="geometry" />
+          <mxGeometry x="80" y="250" width="210" height="72" as="geometry" />
         </mxCell>
         <mxCell id="pr" value="&lt;b&gt;Provisional&lt;/b&gt;&lt;br&gt;review rows and seeds" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=18;" parent="1" vertex="1">
-          <mxGeometry x="508" y="196" width="190" height="72" as="geometry" />
+          <mxGeometry x="540" y="250" width="360" height="72" as="geometry" />
         </mxCell>
         <mxCell id="of" value="&lt;b&gt;Official&lt;/b&gt;&lt;br&gt;judge confirmed; cutoff may be pending" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=1;arcSize=18;" parent="1" vertex="1">
-          <mxGeometry x="955" y="196" width="200" height="72" as="geometry" />
+          <mxGeometry x="1130" y="250" width="240" height="72" as="geometry" />
         </mxCell>
-        <mxCell id="v8" value="Open is a control state. Before Qualification becomes Official, withdrawal or disqualification voids the entry’s unverified qualification cards. Recompute if inputs change. Publication requires the latest Official version and a resolved cutoff." style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=note;size=12;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;spacingRight=10;fillColor=#fff8e6;strokeColor=#b08a3e;fontSize=10;shape=note;whiteSpace=wrap;html=1;size=10;fontSize=10;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;fillColor=#fff8e6;strokeColor=#b08a3e;fontFamily=Segoe UI;" parent="1" vertex="1">
-          <mxGeometry x="24" y="450" width="674" height="72" as="geometry" />
+        <mxCell id="v13" value="Open is a control state. Before Qualification becomes Official, withdrawal or disqualification voids the entry’s unverified qualification cards. Recompute if inputs change. Publication requires the latest Official version and a resolved cutoff." style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=note;size=12;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;spacingRight=10;fillColor=#fff8e6;strokeColor=#b08a3e;fontSize=10;shape=note;whiteSpace=wrap;html=1;size=10;fontSize=10;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;fillColor=#fff8e6;strokeColor=#b08a3e;fontFamily=Segoe UI;" parent="1" vertex="1">
+          <mxGeometry x="24" y="545" width="674" height="72" as="geometry" />
         </mxCell>
-        <mxCell id="v9" value="Final has no Provisional state. UC-09 compiles the preview in memory from cutoff-resolved Official Qualification, finalized contested matches and recorded byes. Approval rechecks sources under the event lock and saves Official Final with publishedAt atomically." style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=note;size=12;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;spacingRight=10;fillColor=#fff8e6;strokeColor=#b08a3e;fontSize=10;shape=note;whiteSpace=wrap;html=1;size=10;fontSize=10;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;fillColor=#fff8e6;strokeColor=#b08a3e;fontFamily=Segoe UI;" parent="1" vertex="1">
-          <mxGeometry x="735" y="450" width="701" height="72" as="geometry" />
+        <mxCell id="v14" value="Final has no Provisional state. UC-09 compiles the preview in memory from cutoff-resolved Official Qualification, finalized contested matches and recorded byes. Approval rechecks sources under the event lock and saves Official Final with publishedAt atomically." style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;shape=note;size=12;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;spacingRight=10;fillColor=#fff8e6;strokeColor=#b08a3e;fontSize=10;shape=note;whiteSpace=wrap;html=1;size=10;fontSize=10;align=left;verticalAlign=top;spacingLeft=6;spacingTop=2;fillColor=#fff8e6;strokeColor=#b08a3e;fontFamily=Segoe UI;" parent="1" vertex="1">
+          <mxGeometry x="735" y="545" width="701" height="72" as="geometry" />
         </mxCell>
         <mxCell id="e2" parent="1" edge="1" value="" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;" source="i" target="op">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e3" parent="1" edge="1" value="compute [inputs ready]&lt;br&gt;/ apply statuses; rank and seed" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;verticalAlign=bottom;" source="op" target="pr">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="e4" parent="1" edge="1" value="confirm [judge; inputs current]" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;verticalAlign=bottom;" source="pr" target="of">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="e5" parent="1" edge="1" value="record cutoff shoot-off [unpublished;&lt;br&gt;not cutoffResolved] / apply F-13 order;&lt;br&gt;keep Qualification scores unchanged" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;exitX=0.175;exitY=0;entryX=0.825;entryY=0;verticalAlign=bottom;" source="of" target="of">
+        <mxCell id="e3" parent="1" edge="1" value="recordStatus [entry active; reason given]&lt;br&gt;/ set entry status; void the entry’s&lt;br&gt;unverified qualification cards" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;exitX=0.2;exitY=0;entryX=0.8;entryY=0;verticalAlign=bottom;" source="op" target="op">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="990" y="120" />
-              <mxPoint x="1120" y="120" />
+              <mxPoint x="122.0" y="190" />
+              <mxPoint x="248.0" y="190" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e6" parent="1" edge="1" value="publish [unpublished; cutoffResolved;&lt;br&gt;inputs current] / set publishedAt;&lt;br&gt;freeze snapshot and PDF" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;exitX=1;exitY=0.2;entryX=0.8;entryY=1;" source="of" target="of">
+        <mxCell id="e4" parent="1" edge="1" value="compute [required card missing&lt;br&gt;or unverified] / report missing evidence" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;exitX=0.2;exitY=1;entryX=0.8;entryY=1;verticalAlign=top;" source="op" target="op">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1310" y="210" />
-              <mxPoint x="1310" y="340" />
-              <mxPoint x="1115" y="340" />
+              <mxPoint x="122.0" y="380" />
+              <mxPoint x="248.0" y="380" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e7" parent="1" edge="1" value="correct contributing arrow (UC-08)&lt;br&gt;/ create next Provisional version; leave published version immutable" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;exitX=0.225;exitY=1;entryX=0.5;entryY=1;verticalAlign=top;" source="of" target="pr">
+        <mxCell id="e5" parent="1" edge="1" value="compute [inputs ready]&lt;br&gt;/ apply statuses; rank and seed" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;verticalAlign=bottom;" source="op" target="pr">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" parent="1" edge="1" value="recordStatus [entry active; reason given]&lt;br&gt;/ set entry status; void the entry’s&lt;br&gt;unverified qualification cards" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;exitX=0.08;exitY=0;entryX=0.36;entryY=0;verticalAlign=bottom;" source="pr" target="pr">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1000" y="367" />
-              <mxPoint x="603" y="367" />
+              <mxPoint x="568.8" y="190" />
+              <mxPoint x="669.6" y="190" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e7" parent="1" edge="1" value="compute [inputs ready]&lt;br&gt;/ replace Provisional version" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;exitX=0.64;exitY=0;entryX=0.92;entryY=0;verticalAlign=bottom;" source="pr" target="pr">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="770.4" y="190" />
+              <mxPoint x="871.2" y="190" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e8" parent="1" edge="1" value="finalize [inputs changed]&lt;br&gt;/ report recomputation required" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;exitX=0.15;exitY=1;entryX=0.45;entryY=1;verticalAlign=top;" source="pr" target="pr">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="594.0" y="380" />
+              <mxPoint x="702.0" y="380" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e9" parent="1" edge="1" value="finalize [judge; inputs current]" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;verticalAlign=bottom;" source="pr" target="of">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e10" parent="1" edge="1" value="recordCutoff [unpublished;&lt;br&gt;not cutoffResolved] / apply F-13 order;&lt;br&gt;keep Qualification scores unchanged" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;exitX=0.175;exitY=0;entryX=0.825;entryY=0;verticalAlign=bottom;" source="of" target="of">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1172.0" y="150" />
+              <mxPoint x="1328.0" y="150" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e11" parent="1" edge="1" value="publish [unpublished; cutoffResolved;&lt;br&gt;inputs current] / set publishedAt;&lt;br&gt;freeze snapshot and PDF" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;exitX=0.55;exitY=1;entryX=0.9;entryY=1;verticalAlign=top;" source="of" target="of">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1262.0" y="390" />
+              <mxPoint x="1346.0" y="390" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e12" parent="1" edge="1" value="nextVersion (UC-08)&lt;br&gt;/ create next Provisional version;&lt;br&gt;leave published version immutable" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;endArrow=open;endFill=0;exitX=0.12;exitY=1;entryX=0.9;entryY=1;verticalAlign=top;" source="of" target="pr">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1158.8" y="470" />
+              <mxPoint x="864" y="470" />
             </Array>
           </mxGeometry>
         </mxCell>

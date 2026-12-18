@@ -179,7 +179,7 @@ Actor messages describe user actions. A message between objects names a request,
 | [UC-10 Look up published results](#uc-10-look-up-published-results) | [Sequence](../diagrams/analysis/sequence/UC-10-look-up-published-results.png) | [Communication](../diagrams/analysis/communication/UC-10-look-up-published-results.png) |
 | [UC-11 View live scores](#uc-11-view-live-scores) | [Sequence](../diagrams/analysis/sequence/UC-11-view-live-scores.png) | [Communication](../diagrams/analysis/communication/UC-11-view-live-scores.png) |
 
-The single [integrated communication page](../diagrams/design/integrated-communication.png) joins all eleven SEQ definitions. Each participant appears once, edges carry compact `UC4.20` keys, and the adjacent editable dictionary expands the actual direction, kind, operation text and guard. This page is a cross-check, not a second message source: `tools/build_sequences.py` remains the sole source of truth.
+The single [integrated communication page](../diagrams/design/integrated-communication.png) joins all eleven SEQ definitions, as in Gomaa's integrated communication diagram. Each participant appears once. Each link names the messages it carries across all use cases, merged by direction and without sequence numbers. A filled arrowhead (▶) marks a synchronous request and an open one (▷) an asynchronous signal, pointing to the receiver. Replies are omitted, because each synchronous request returns its result to the sender. This page is a cross-check, not a second message source: `tools/build_sequences.py` remains the sole source of truth.
 
 ### UC-01 Configure event
 
@@ -344,7 +344,7 @@ Figure 30. UC-09 communication: Publish official results. [Open image](../diagra
 
 ### UC-10 Look up published results
 
-The Results Manager or Viewer selects an event, ranking kind and published version. Both see the saved rows and placing basis despite later corrections. The Viewer stops at message 9. Only the Results Manager may download that version as PDF or CSV.
+The Results Manager or Viewer selects an event, ranking kind and published version. Both see the saved rows and placing basis despite later corrections. The Viewer's interaction ends with message 11. Only the Results Manager may download that version as PDF or CSV.
 
 ![UC-10 sequence: Look up published results](../diagrams/analysis/sequence/UC-10-look-up-published-results.png)
 
@@ -380,17 +380,17 @@ Figure 35. ScorecardControl lifecycle. [Open image](../diagrams/analysis/state/s
 
 | From | Trigger and guard | Destination and effect | Message |
 |---|---|---|---|
-| Initial | [UC-03](02-software-requirements.md#uc-03-prepare-scorecards) accepts a valid assignment | NotEntered; create a numbered blank. | UC-03: 24 |
-| NotEntered or Draft | Assigned Scorer saves partial values | Draft; keep entered values. | UC-04: 14 |
-| Returned | Assigned Scorer saves partial values | Returned; keep the reason visible until resubmission. | UC-04: 14 |
-| NotEntered, Draft or Returned | Scorer submits all played ends with both signatures | Submitted; retain the recorded evidence; notify MatchControl after commit. | UC-04: 20–22 |
-| Submitted | Judge re-enters a decided arrow value before verification | Submitted; recalculate totals and reconcile again. | UC-05: 10 |
-| Submitted | Independent Judge reconciles both records and accepts | Verified; link the verifier and lock the card against ordinary edits; notify MatchControl after commit. | UC-05: 18–20 |
-| Submitted | Judge requests a change or pauses verification | Returned or OnHold; record the reason. | UC-05: 24, 28 |
-| OnHold | Judge releases the hold | Submitted; resume review independently of the earlier hold decision. | UC-05: 34 |
-| Unverified (any substate) | Results Manager reassigns the card [replacement is a Scorer; revision current] | Stay in the same substate. Change the assigned Scorer and keep the recorded enterer. | UC-03: 33 |
-| Unverified (any substate) | Judge confirms withdrawal or disqualification | Void; record the reason and retain all evidence. No further transition is allowed. | UC-06: 6–7 |
-| Verified | Judge approves a Correction in [UC-08](02-software-requirements.md#uc-08-correct-verified-score) | Verified; retain old and new values, increment `revision` once and apply the reviewed impact. | UC-08: 11–15 |
+| Initial | `issue` [valid assignment in [UC-03](02-software-requirements.md#uc-03-prepare-scorecards)] / create card | NotEntered; create a numbered blank. | UC-03: 23–24 |
+| NotEntered or Draft | `saveDraft` [assigned scorer] | Draft; keep entered values. | UC-04: 12–14 |
+| Returned | `saveDraft` [assigned scorer] | Returned; keep the reason visible until resubmission. | UC-04: 12–14 |
+| NotEntered, Draft or Returned | `submit` [assigned scorer; all played ends; both signatures] | Submitted; retain the recorded evidence; notify MatchControl after commit. | UC-04: 18–22 |
+| Submitted | `enterDecidedValue` [independent judge] | Submitted; recalculate totals and reconcile again. | UC-05: 9–10 |
+| Submitted | `verify` [judge ≠ enterer; paper evidence reconciled] | Verified; link the verifier and lock the card against ordinary edits; notify MatchControl after commit. | UC-05: 17–20 |
+| Submitted | `returnCard` [judge] or `hold` [judge] | Returned or OnHold; record the reason. | UC-05: 23–24, 27–28 |
+| OnHold | `release` [judge] | Submitted; resume review independently of the earlier hold decision. | UC-05: 33–34 |
+| Unverified (any substate) | `reassign` [Results Manager; new user holds the Scorer role; revision current] | Stay in the same substate. Change the assigned Scorer and keep the recorded enterer. | UC-03: 32–33 |
+| Unverified (any substate) | `voidCard` [Judge confirms withdrawal or disqualification, or a match forfeit] | Void; record the reason and retain all evidence. No further transition is allowed. | UC-06: 6–7; UC-07: 8–9 |
+| Verified | `correct` [judge approves [UC-08](02-software-requirements.md#uc-08-correct-verified-score)] | Verified; retain old and new values, increment `revision` once and apply the reviewed impact. | UC-08: 11–15 |
 
 ### MatchControl
 
@@ -400,15 +400,15 @@ Figure 36. MatchControl lifecycle. [Open image](../diagrams/analysis/state/match
 
 | From | Trigger and guard | Destination and effect | Message |
 |---|---|---|---|
-| Initial | Results Manager records a supplied pairing | Paired; the match exists without cards. | UC-03: 9 |
-| Paired | Results Manager records a bye | Bye; record outcome Bye and the advancing entry, without issuing cards. | UC-03: 16 |
-| Paired | Two eligible entries are assigned cards | Ready; issue both numbered cards. | UC-03: 26 |
-| Ready | First card submitted | Scoring; MatchControl records the submitted-card signal. | UC-04: 21–22 |
-| Scoring | Both cards verified | ReadyToFinalize; compare their scores. | UC-05: 19–20 |
-| Ready or Scoring | Judge confirms a match forfeit and winner, with a current match revision | Finalized directly; void outstanding cards and record the winner in the same action. A stale or invalid request leaves the match unchanged. | UC-07: 7–12 |
-| ReadyToFinalize | Regular scores tie | ReadyToFinalize; repeat tied shoot-offs. Absence at the announcement counts as a forfeit under F-13, without an invented end. | UC-07: 13–18 |
-| ReadyToFinalize | Judge confirms the resolved outcome | Finalized; record outcome and winner. | UC-07: 24–25 |
-| Finalized | Correction impact includes this historical match | Update `Match.reviewRequired` in the audit trail; this is not a state transition and does not block publication. | UC-08: 17 |
+| Initial | `recordPairing`: Results Manager records a supplied pairing | Paired; the match exists without cards. | UC-03: 8–9 |
+| Paired | `recordBye` [committee bye notice] | Bye; record outcome Bye and the advancing entry, without issuing cards. | UC-03: 15–16 |
+| Paired | `markReady` [two entries; both cards issued] | Ready; issue both numbered cards. | UC-03: 25–26 |
+| Ready | `cardSubmitted` | Scoring; MatchControl records the submitted-card signal. | UC-04: 21–22 |
+| Scoring | `cardVerified` [both cards Verified] | ReadyToFinalize; [UC-07](02-software-requirements.md#uc-07-finalize-match-result) compares the scores with `decide`. | UC-05: 19–20 |
+| Ready or Scoring | `recordForfeit` [winner is a contestant] | Finalized directly; void outstanding cards and record the winner and Forfeit outcome in the same action. A stale or invalid request leaves the match unchanged. | UC-07: 7–12 |
+| ReadyToFinalize | `recordTieEnds` [tied] | ReadyToFinalize; compare with F-13 and repeat for tied sides. Absence at the announcement counts as a forfeit under F-13, without an invented end. | UC-07: 17–21 |
+| ReadyToFinalize | `finalize` [winner known] | Finalized; record outcome and winner. | UC-07: 24–25 |
+| Finalized | `flagForReview`: correction impact includes this historical match | Update `Match.reviewRequired` in the audit trail; this is not a state transition and does not block publication. | UC-08: 17 |
 
 **Bye example (C1/C4).** In an 8-slot bracket with 5 entries, the three highest-qualified entries receive byes under the committee's bye notice: each of those three matches is recorded as Bye with the advancing entry, no cards, no score and no opponent. The remaining two entries play a normal contest; winners join the byes in the next round. A forfeit is different: both contestants exist and were paired; the Judge declares the winner while the match is Ready or Scoring, outstanding cards become Void and the match moves directly to Finalized.
 
@@ -420,16 +420,17 @@ Figure 37. RankingControl lifecycle. [Open image](../diagrams/analysis/state/ran
 
 | From | Trigger and guard | Destination and effect | Message |
 |---|---|---|---|
-| Open or Provisional | Judge records a withdrawal or disqualification with a reason | Same state; exclude that entry from places and seeds. Recompute any provisional rows. | UC-06: 5–7 |
-| Open | Required evidence missing | Open; list missing verified cards or unresolved entry statuses. No Ranking exists yet. | UC-06: 11 |
-| Open | Required evidence available | Provisional; compute the first Ranking and its RankingEntry records. | UC-06: 14 |
-| Provisional | Judge confirms but the inputs changed after computation | Provisional; confirmation is refused and A3 recomputes the ranking. | UC-06: 28 |
-| Provisional | Judge confirms the ranking and its inputs are current | Official; scores and counts are fixed. | UC-06: 19 |
-| Official | Judge records a cutoff shoot-off [tie pending; not published] | Official; order the tied entries with F-13 without changing scores. | UC-06: 22–27 |
-| Official | Results Manager publishes this version [unpublished; cutoff resolved; inputs current] | Official; set publishedAt. | UC-09: 15 |
-| Official | Judge approves a correction that affects this ranking | Provisional for the next version; preserve the prior Official version and its publication time. | UC-08: 16–17 |
+| Open or Provisional | `recordStatus` [entry active; reason given] | Same state; set the entry status, void its unverified qualification cards and exclude it from places and seeds. | UC-06: 3–7 |
+| Open | `compute` [required card missing or unverified] | Open; list missing verified cards or unresolved entry statuses. No Ranking exists yet. | UC-06: 8–11 |
+| Open | `compute` [inputs ready] | Provisional; apply statuses, rank and seed the first Ranking and its RankingEntry records. | UC-06: 8–15 |
+| Provisional | `compute` [inputs ready] | Provisional; replace the Provisional version. | UC-06: 8–15 |
+| Provisional | `finalize` [inputs changed] | Provisional; confirmation is refused and A3 recomputes the ranking. | UC-06: 18, 28 |
+| Provisional | `finalize` [judge; inputs current] | Official; scores and counts are fixed. | UC-06: 18–19 |
+| Official | `recordCutoff` [unpublished; not cutoffResolved] | Official; order the tied entries with F-13 without changing scores. | UC-06: 22–27 |
+| Official | `publish` [unpublished; cutoffResolved; inputs current] | Official; set publishedAt and freeze the snapshot. | UC-09: 13–16 |
+| Official | `nextVersion` [correction affects this ranking] | Provisional for the next version; preserve the prior Official version and its publication time. | UC-08: 16 |
 
-Only Qualification follows this lifecycle. [UC-09](02-software-requirements.md#uc-09-publish-official-results) compiles Final from Official sources and saves it as Official at publication, without a Provisional state.
+Only Qualification follows this lifecycle. [UC-09](02-software-requirements.md#uc-09-publish-official-results) compiles Final from Official sources; at publication RankingControl saves it as Official, without a Provisional state.
 
 ## Appendix A. Replay of Paris 2024, men's individual recurve
 

@@ -33,19 +33,19 @@
           <mxGeometry x="20" y="60" width="344" height="138" as="geometry" />
         </mxCell>
         <mxCell id="app1_public" value="&lt;span style=&quot;font-size:11px;color:#116958&quot;&gt;&lt;b&gt;«demand driven»&lt;/b&gt;&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:17px&quot;&gt;&lt;b&gt;Public request handler&lt;/b&gt;&lt;/span&gt;&lt;hr&gt;Access first. LookupCoordinator reads published snapshots; LiveScoreCoordinator registers boards." style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=0;rounded=0;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=12;fontSize=13;fillColor=#edf4fa;strokeColor=#253d38;fontFamily=Segoe UI;strokeWidth=2.5;" parent="app1" vertex="1">
-          <mxGeometry x="486" y="60" width="344" height="138" as="geometry" />
+          <mxGeometry x="486" y="60" width="320" height="138" as="geometry" />
         </mxCell>
         <mxCell id="app1_passive" value="&lt;span style=&quot;font-size:11px;color:#116958&quot;&gt;&lt;b&gt;«passive objects»&lt;/b&gt;&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:17px&quot;&gt;&lt;b&gt;ARSService command objects&lt;/b&gt;&lt;/span&gt;&lt;hr&gt;Coordinators, controls, policies, file adapters, repositories and UnitOfWork.&lt;br&gt;One transaction per write, including the audit record." style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=0;rounded=0;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=12;fontSize=13;fillColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" parent="app1" vertex="1">
           <mxGeometry x="20" y="286" width="344" height="164" as="geometry" />
         </mxCell>
         <mxCell id="app1_feed" value="&lt;span style=&quot;font-size:11px;color:#116958&quot;&gt;&lt;b&gt;«event driven»&lt;/b&gt;&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:17px&quot;&gt;&lt;b&gt;ScoreFeedPublisher&lt;/b&gt;&lt;/span&gt;&lt;hr&gt;Merge per round for 1 s. Read once and send changed rows and removed keys.&lt;br&gt;Refresh on a gap or reconnect." style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=0;rounded=0;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=12;fontSize=13;fillColor=#edf4fa;strokeColor=#253d38;fontFamily=Segoe UI;strokeWidth=2.5;" parent="app1" vertex="1">
-          <mxGeometry x="486" y="286" width="344" height="164" as="geometry" />
+          <mxGeometry x="486" y="286" width="320" height="164" as="geometry" />
         </mxCell>
         <mxCell id="app1_operator_pool" value="&lt;span style=&quot;font-size:11px;color:#116958&quot;&gt;&lt;b&gt;«resource monitor»&lt;/b&gt;&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:17px&quot;&gt;&lt;b&gt;Operator pool × 20&lt;/b&gt;&lt;/span&gt;&lt;hr&gt;Reserved for operator requests." style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=0;rounded=0;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=12;fontSize=13;fillColor=#fff4d9;strokeColor=#253d38;fontFamily=Segoe UI;" parent="app1" vertex="1">
           <mxGeometry x="20" y="540" width="344" height="106" as="geometry" />
         </mxCell>
         <mxCell id="app1_public_pool" value="&lt;span style=&quot;font-size:11px;color:#116958&quot;&gt;&lt;b&gt;«resource monitor»&lt;/b&gt;&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:17px&quot;&gt;&lt;b&gt;Public pool × 10&lt;/b&gt;&lt;/span&gt;&lt;hr&gt;Published lookup and live reads only." style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=0;rounded=0;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=12;fontSize=13;fillColor=#fff4d9;strokeColor=#253d38;fontFamily=Segoe UI;" parent="app1" vertex="1">
-          <mxGeometry x="486" y="540" width="344" height="106" as="geometry" />
+          <mxGeometry x="486" y="540" width="320" height="106" as="geometry" />
         </mxCell>
         <mxCell id="app2" value="&lt;span style=&quot;font-size:11px;color:#116958&quot;&gt;&lt;b&gt;«application node»&lt;/b&gt;&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:17px&quot;&gt;&lt;b&gt;ars-server · instance 2&lt;/b&gt;&lt;/span&gt;" style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=0;rounded=0;html=1;whiteSpace=wrap;align=left;verticalAlign=top;spacingLeft=12;spacingTop=6;fontSize=13;fillColor=#fafcfb;strokeColor=#253d38;fontFamily=Segoe UI;" parent="1" vertex="1">
           <mxGeometry x="904" y="526" width="850" height="678" as="geometry" />
@@ -54,19 +54,19 @@
           <mxGeometry x="20" y="60" width="344" height="138" as="geometry" />
         </mxCell>
         <mxCell id="app2_public" value="&lt;span style=&quot;font-size:11px;color:#116958&quot;&gt;&lt;b&gt;«demand driven»&lt;/b&gt;&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:17px&quot;&gt;&lt;b&gt;Public request handler&lt;/b&gt;&lt;/span&gt;&lt;hr&gt;Access first. LookupCoordinator reads published snapshots; LiveScoreCoordinator registers boards." style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=0;rounded=0;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=12;fontSize=13;fillColor=#edf4fa;strokeColor=#253d38;fontFamily=Segoe UI;strokeWidth=2.5;" parent="app2" vertex="1">
-          <mxGeometry x="486" y="60" width="344" height="138" as="geometry" />
+          <mxGeometry x="486" y="60" width="320" height="138" as="geometry" />
         </mxCell>
         <mxCell id="app2_passive" value="&lt;span style=&quot;font-size:11px;color:#116958&quot;&gt;&lt;b&gt;«passive objects»&lt;/b&gt;&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:17px&quot;&gt;&lt;b&gt;ARSService command objects&lt;/b&gt;&lt;/span&gt;&lt;hr&gt;Coordinators, controls, policies, file adapters, repositories and UnitOfWork.&lt;br&gt;One transaction per write, including the audit record." style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=0;rounded=0;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=12;fontSize=13;fillColor=#ffffff;strokeColor=#253d38;fontFamily=Segoe UI;" parent="app2" vertex="1">
           <mxGeometry x="20" y="286" width="344" height="164" as="geometry" />
         </mxCell>
         <mxCell id="app2_feed" value="&lt;span style=&quot;font-size:11px;color:#116958&quot;&gt;&lt;b&gt;«event driven»&lt;/b&gt;&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:17px&quot;&gt;&lt;b&gt;ScoreFeedPublisher&lt;/b&gt;&lt;/span&gt;&lt;hr&gt;Merge per round for 1 s. Read once and send changed rows and removed keys.&lt;br&gt;Refresh on a gap or reconnect." style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=0;rounded=0;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=12;fontSize=13;fillColor=#edf4fa;strokeColor=#253d38;fontFamily=Segoe UI;strokeWidth=2.5;" parent="app2" vertex="1">
-          <mxGeometry x="486" y="286" width="344" height="164" as="geometry" />
+          <mxGeometry x="486" y="286" width="320" height="164" as="geometry" />
         </mxCell>
         <mxCell id="app2_operator_pool" value="&lt;span style=&quot;font-size:11px;color:#116958&quot;&gt;&lt;b&gt;«resource monitor»&lt;/b&gt;&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:17px&quot;&gt;&lt;b&gt;Operator pool × 20&lt;/b&gt;&lt;/span&gt;&lt;hr&gt;Reserved for operator requests." style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=0;rounded=0;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=12;fontSize=13;fillColor=#fff4d9;strokeColor=#253d38;fontFamily=Segoe UI;" parent="app2" vertex="1">
           <mxGeometry x="20" y="540" width="344" height="106" as="geometry" />
         </mxCell>
         <mxCell id="app2_public_pool" value="&lt;span style=&quot;font-size:11px;color:#116958&quot;&gt;&lt;b&gt;«resource monitor»&lt;/b&gt;&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:17px&quot;&gt;&lt;b&gt;Public pool × 10&lt;/b&gt;&lt;/span&gt;&lt;hr&gt;Published lookup and live reads only." style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=0;rounded=0;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=12;fontSize=13;fillColor=#fff4d9;strokeColor=#253d38;fontFamily=Segoe UI;" parent="app2" vertex="1">
-          <mxGeometry x="486" y="540" width="344" height="106" as="geometry" />
+          <mxGeometry x="486" y="540" width="320" height="106" as="geometry" />
         </mxCell>
         <mxCell id="primary" value="&lt;span style=&quot;font-size:11px;color:#116958&quot;&gt;&lt;b&gt;«database tier»&lt;/b&gt;&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:17px&quot;&gt;&lt;b&gt;PostgreSQL primary / ARS database&lt;/b&gt;&lt;/span&gt;&lt;hr&gt;One backend per pooled connection. max_connections = 80 total; the four application pools reserve at most 60.&lt;br&gt;Lock event, match and cards as applicable. Commit releases cardChanged notifications to both publishers. No live-score table." style="html=1;whiteSpace=wrap;fontSize=11;fillColor=#f3f8f5;strokeColor=#253d38;fontColor=#253d38;fontFamily=Segoe UI;rounded=0;rounded=0;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;spacingLeft=12;spacingRight=12;fontSize=13;fillColor=#fff4d9;strokeColor=#253d38;fontFamily=Segoe UI;strokeWidth=2.5;" parent="1" vertex="1">
           <mxGeometry x="24" y="1282" width="1730" height="144" as="geometry" />
@@ -104,7 +104,7 @@
         <mxCell id="e10" parent="1" edge="1" value="«call»&lt;br&gt;sync · parameterized SQL" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;dashed=1;endArrow=open;endFill=0;html=1;fontSize=11;strokeColor=#253d38;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;endArrow=open;endFill=0;dashed=1;exitX=0.5;exitY=1;entryX=0.11098265895953757;entryY=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" source="app1_operator_pool" target="primary">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e11" parent="1" edge="1" value="«call»&lt;br&gt;sync · Public · lookup / SSE" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;dashed=1;endArrow=open;endFill=0;html=1;fontSize=11;strokeColor=#253d38;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;endArrow=open;endFill=0;dashed=1;exitX=0.38034682080924853;exitY=1;entryX=0.5;entryY=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" source="web" target="app1_public">
+        <mxCell id="e11" parent="1" edge="1" value="«call»&lt;br&gt;sync · Public · lookup / SSE" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;dashed=1;endArrow=open;endFill=0;html=1;fontSize=11;strokeColor=#253d38;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;endArrow=open;endFill=0;dashed=1;exitX=0.37341040462427744;exitY=1;entryX=0.5;entryY=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" source="web" target="app1_public">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="e12" parent="1" edge="1" value="«call»&lt;br&gt;sync · register feed" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;dashed=1;endArrow=open;endFill=0;html=1;fontSize=11;strokeColor=#253d38;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;endArrow=open;endFill=0;dashed=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" source="app1_public" target="app1_feed">
@@ -113,7 +113,7 @@
         <mxCell id="e13" parent="1" edge="1" value="«use»&lt;br&gt;borrow connection" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;dashed=1;endArrow=open;endFill=0;html=1;fontSize=11;strokeColor=#253d38;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;endArrow=open;endFill=0;dashed=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" source="app1_feed" target="app1_public_pool">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e14" parent="1" edge="1" value="«call»&lt;br&gt;sync · read committed rows" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;dashed=1;endArrow=open;endFill=0;html=1;fontSize=11;strokeColor=#253d38;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;endArrow=open;endFill=0;dashed=1;exitX=0.5;exitY=1;entryX=0.38034682080924853;entryY=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" source="app1_public_pool" target="primary">
+        <mxCell id="e14" parent="1" edge="1" value="«call»&lt;br&gt;sync · read committed rows" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;dashed=1;endArrow=open;endFill=0;html=1;fontSize=11;strokeColor=#253d38;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;endArrow=open;endFill=0;dashed=1;exitX=0.5;exitY=1;entryX=0.37341040462427744;entryY=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" source="app1_public_pool" target="primary">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="e15" parent="1" edge="1" value="«send»&lt;br&gt;async · NOTIFY" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;dashed=1;endArrow=open;endFill=0;html=1;fontSize=11;strokeColor=#253d38;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;endArrow=open;endFill=0;dashed=1;exitX=0.24566473988439305;exitY=0;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" source="primary" target="app1_feed">
@@ -126,18 +126,15 @@
         <mxCell id="e16" parent="1" edge="1" value="«use»" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;dashed=1;endArrow=open;endFill=0;html=1;fontSize=11;strokeColor=#253d38;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;endArrow=open;endFill=0;dashed=1;exitX=1;exitY=0.5;entryX=1;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" source="app1_public" target="app1_public_pool">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="864" y="655" />
-              <mxPoint x="864" y="1119" />
+              <mxPoint x="852" y="655" />
+              <mxPoint x="852" y="1119" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e17" parent="1" edge="1" value="«send»&lt;br&gt;async · changed rows / removed keys" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;dashed=1;endArrow=open;endFill=0;html=1;fontSize=11;strokeColor=#253d38;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;endArrow=open;endFill=0;dashed=1;exitX=0.5;exitY=0;entryX=0.5;entryY=1;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" source="app1_feed" target="web">
+        <mxCell id="e17" parent="1" edge="1" value="«send»&lt;br&gt;async ·&lt;br&gt;changed rows /&lt;br&gt;removed keys" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;dashed=1;endArrow=open;endFill=0;html=1;fontSize=11;strokeColor=#253d38;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;endArrow=open;endFill=0;dashed=1;exitX=0;exitY=0.2;entryX=0.2543352601156069;entryY=1;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" source="app1_feed" target="web">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="682" y="286" />
-              <mxPoint x="682" y="442" />
-              <mxPoint x="874" y="442" />
-              <mxPoint x="874" y="306" />
+              <mxPoint x="464" y="844.8" />
             </Array>
           </mxGeometry>
         </mxCell>
@@ -153,7 +150,7 @@
         <mxCell id="e21" parent="1" edge="1" value="«call»&lt;br&gt;sync · parameterized SQL" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;dashed=1;endArrow=open;endFill=0;html=1;fontSize=11;strokeColor=#253d38;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;endArrow=open;endFill=0;dashed=1;exitX=0.5;exitY=1;entryX=0.6196531791907515;entryY=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" source="app2_operator_pool" target="primary">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e22" parent="1" edge="1" value="«call»&lt;br&gt;sync · Public · lookup / SSE" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;dashed=1;endArrow=open;endFill=0;html=1;fontSize=11;strokeColor=#253d38;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;endArrow=open;endFill=0;dashed=1;exitX=0.8890173410404625;exitY=1;entryX=0.5;entryY=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" source="web" target="app2_public">
+        <mxCell id="e22" parent="1" edge="1" value="«call»&lt;br&gt;sync · Public · lookup / SSE" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;dashed=1;endArrow=open;endFill=0;html=1;fontSize=11;strokeColor=#253d38;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;endArrow=open;endFill=0;dashed=1;exitX=0.8820809248554913;exitY=1;entryX=0.5;entryY=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" source="web" target="app2_public">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="e23" parent="1" edge="1" value="«call»&lt;br&gt;sync · register feed" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;dashed=1;endArrow=open;endFill=0;html=1;fontSize=11;strokeColor=#253d38;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;endArrow=open;endFill=0;dashed=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" source="app2_public" target="app2_feed">
@@ -162,7 +159,7 @@
         <mxCell id="e24" parent="1" edge="1" value="«use»&lt;br&gt;borrow connection" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;dashed=1;endArrow=open;endFill=0;html=1;fontSize=11;strokeColor=#253d38;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;endArrow=open;endFill=0;dashed=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" source="app2_feed" target="app2_public_pool">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e25" parent="1" edge="1" value="«call»&lt;br&gt;sync · read committed rows" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;dashed=1;endArrow=open;endFill=0;html=1;fontSize=11;strokeColor=#253d38;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;endArrow=open;endFill=0;dashed=1;exitX=0.5;exitY=1;entryX=0.8890173410404625;entryY=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" source="app2_public_pool" target="primary">
+        <mxCell id="e25" parent="1" edge="1" value="«call»&lt;br&gt;sync · read committed rows" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;dashed=1;endArrow=open;endFill=0;html=1;fontSize=11;strokeColor=#253d38;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;endArrow=open;endFill=0;dashed=1;exitX=0.5;exitY=1;entryX=0.8820809248554913;entryY=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" source="app2_public_pool" target="primary">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="e26" parent="1" edge="1" value="«send»&lt;br&gt;async · NOTIFY" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;dashed=1;endArrow=open;endFill=0;html=1;fontSize=11;strokeColor=#253d38;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;endArrow=open;endFill=0;dashed=1;exitX=0.7543352601156069;exitY=0;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" source="primary" target="app2_feed">
@@ -175,18 +172,15 @@
         <mxCell id="e27" parent="1" edge="1" value="«use»" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;dashed=1;endArrow=open;endFill=0;html=1;fontSize=11;strokeColor=#253d38;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;endArrow=open;endFill=0;dashed=1;exitX=1;exitY=0.5;entryX=1;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" source="app2_public" target="app2_public_pool">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1744" y="655" />
-              <mxPoint x="1744" y="1119" />
+              <mxPoint x="1732" y="655" />
+              <mxPoint x="1732" y="1119" />
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="e28" parent="1" edge="1" value="«send»&lt;br&gt;async · changed rows / removed keys" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;dashed=1;endArrow=open;endFill=0;html=1;fontSize=11;strokeColor=#253d38;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;endArrow=open;endFill=0;dashed=1;exitX=0.5;exitY=0;entryX=0.5;entryY=1;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" source="app2_feed" target="web">
+        <mxCell id="e28" parent="1" edge="1" value="«send»&lt;br&gt;async ·&lt;br&gt;changed rows /&lt;br&gt;removed keys" style="html=1;fontSize=10;strokeColor=#253d38;fontColor=#253d38;labelBackgroundColor=#ffffff;rounded=0;fontFamily=Segoe UI;dashed=1;endArrow=open;endFill=0;html=1;fontSize=11;strokeColor=#253d38;labelBackgroundColor=#ffffff;fontFamily=Segoe UI;endArrow=open;endFill=0;dashed=1;exitX=0;exitY=0.2;entryX=0.7630057803468208;entryY=1;exitDx=0;exitDy=0;entryDx=0;entryDy=0;" source="app2_feed" target="web">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1562" y="286" />
-              <mxPoint x="1562" y="442" />
-              <mxPoint x="1754" y="442" />
-              <mxPoint x="1754" y="306" />
+              <mxPoint x="1344" y="844.8" />
             </Array>
           </mxGeometry>
         </mxCell>

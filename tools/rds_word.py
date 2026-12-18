@@ -340,6 +340,8 @@ class Book:
             title = self.table_caption(caption)
             if bookmark:
                 self.bookmark(bookmark, title)
+        if tuple(rows[0]) == ('Operation', 'Allowed when', 'Result'):
+            size, after = 10.5, 1
         widths = widths or COL_WIDTHS.get(tuple(rows[0])) or [1] * len(rows[0])
         if len(widths) != len(rows[0]):
             raise ValueError(f'Unbalanced widths for {rows[0]}')
@@ -556,8 +558,10 @@ class Book:
                 pf.left_indent = pf.right_indent = pf.first_line_indent = Pt(0)
                 pf.line_spacing, pf.space_after = 0.95,Pt(0)
                 p.runs[0].font.name, p.runs[0].font.size = 'Tahoma',Pt(9)
+        # The revision history spans multiple pages. Keep only its first entry with the heading.
+        table.rows[0]._tr.get_or_add_trPr().append(xml('tblHeader', val='true'))
         for i, row in enumerate(table.rows):
-            self.paginate_row(row, i+1 < len(table.rows))
+            self.paginate_row(row, i == 0)
         f['legend'].paragraph_format.left_indent = Pt(36)
         f['legend'].alignment = WD_ALIGN_PARAGRAPH.LEFT
         f['legend'].paragraph_format.space_after = Pt(0)

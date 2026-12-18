@@ -48,9 +48,10 @@ def entity_classes():
         'verifies': (ports(0, .80, 1, .58), ()),
         'is assigned': (ports(0, .20, 1, .40), ()),
         'enters': (ports(0, .50, 1, .49), ()),
-        'records': (ports(.18, 0, .86, 1), [(917, 595), (666, 595)]),
-        'is shot in': (ports(1, .16, 1, .5), [(1280, 746), (1280, 267)]),
-        'counts': (ports(.5, 1, 0, .13), [(165, 638), (765, 638), (765, 739)]),
+        'records': (ports(.18, 0, .86, 1), [(916.6, 595), (665.8, 595)]),
+        'is shot in': (ports(1, .16, 1, .5), [(1280, 753), (1280, 267)]),
+        # Below MemberAssociation and left of the {xor} constraint, so it crosses no other link.
+        'counts': (ports(.5, 1, 14 / 370, 1), [(165, 1045), (864, 1045)]),
         'records cutoff shoot-off': (ports(.1, 1, 0, .5), [(65, 1136)]),
     }
     for r in RELATIONS:

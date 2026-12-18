@@ -3,9 +3,8 @@ import re
 from html import escape
 from pathlib import Path
 
-from diagram_lib import ACCENT, FONT, INK, Page
+from diagram_lib import ACCENT, FONT, INK, Page, klass
 from domain_model import ENTITIES, RELATIONS
-from build_static import entity_classes
 
 OUT = Path(__file__).resolve().parents[1] / 'diagrams' / 'design'
 PALE = '#f3f8f5'
@@ -133,13 +132,18 @@ def client_structure():
         proxies = [f'{PROXIES[iface]} → {iface}' for iface in CLIENT_PORTS[cid]]
         x = 24 + i*428
         container(p, cid, '«user interaction» «client»', f'{cid.upper()} · {name}', x, 100, 408, 710, BLUE)
-        box(p, cid+'_views', '«view»', 'Screens', views, 20, 62, 368, 206, '#ffffff', 'class', cid)
-        box(p, cid+'_state', '«client state»', 'ClientState', state, 20, 328, 368, 174, PALE, 'class', cid)
-        box(p, cid+'_proxies', '«proxy»', 'ARSService proxies', proxies, 20, 562, 368, 128, GOLD, 'class', cid)
+        # Parts leave a 98 px gutter on the right for the view-to-proxy call and its label.
+        box(p, cid+'_views', '«view»', 'Screens', views, 20, 62, 290, 206, '#ffffff', 'class', cid)
+        box(p, cid+'_state', '«client state»', 'ClientState', state, 20, 328, 290, 174, PALE, 'class', cid)
+        box(p, cid+'_proxies', '«proxy»', 'ARSService proxies', proxies, 20, 562, 290, 128, GOLD, 'class', cid)
         link(p, cid+'_views', cid+'_state', 'reads and updates', ('B', 'T'), 'use')
-        link(p, cid+'_proxies', cid+'_state', 'uses request context', ('T', 'B'), 'use')
-        link(p, cid+'_views', cid+'_proxies', 'calls ICommand / read interface',
-             ('R', 'R'), 'call', points=[(x+398, 265), (x+398, 726)])
+        calls = 'sync ·<br>' + ' /<br>'.join(CLIENT_PORTS[cid])
+        if cid == 'a4':
+            link(p, cid+'_proxies', cid+'_state', 'async · IScoreFeed (SSE)<br>lastRows, lastEvent', ('T', 'B'), 'signal')
+            calls += '<br>.subscribe'
+        else:
+            link(p, cid+'_proxies', cid+'_state', 'uses request context', ('T', 'B'), 'use')
+        link(p, cid+'_views', cid+'_proxies', calls, ('R', 'R'), 'call', points=[(x+359, 265), (x+359, 726)])
     text(p, '<b>Operators:</b> LoginUI establishes a session before any operator command. A1 can also download published results. A4 uses Public Access for lookup and live scores, never downloads.', 24, 828, 1690, 40)
     text(p, '<b>Recovery:</b> after reconnect, A2/A3 may submit the last acknowledged card, revision, state and server time. A1 reviews differences in RecoveryCheckUI (IF-17); receipts never overwrite cards.', 24, 876, 1690, 42)
     return p
@@ -162,20 +166,22 @@ def subsystem(evaluated=False):
         label = ' / '.join(CLIENT_PORTS[key])
         link(p, key, 'access', ('Public · ' if key == 'a4' else '')+label, ('B', ((184 + 438*i)/1682, 0)), 'use')
     modules = [
-        ('setup', 'Setup', 'UC-01 to UC-03', 'Configure events, entries and cards. A1 reviews recovery discrepancies.', 'ICommand', 'Event / Entry / Scorecard'),
-        ('scoring', 'Scoring', 'UC-04, UC-05', 'ScorecardControl calls ScoreCalculator and checks the submitted revision.', 'ICommand', 'ScorecardRepository'),
-        ('live', 'Live scores', 'UC-11', 'Rebuild the round after cardChanged. No live-score table.', 'IScoreFeed', 'Read cards, entries, matches'),
-        ('ranking', 'Ranking and matches', 'UC-06 to UC-08', 'Rank entries, decide matches, correct scores and signal visibility changes.', 'ICommand', 'Ranking / Match / Correction'),
-        ('publication', 'Publication', 'UC-09, UC-10', 'Publish and retrieve frozen versions. Exports require A1.', 'ICommand / IRankingRead', 'RankingRepository'),
+        ('setup', 'Setup', 'UC-01 to UC-03', 'Configure events, entries and cards. A1 reviews recovery discrepancies.', 'Setup coordinators', 'Event / Entry / Scorecard'),
+        ('scoring', 'Scoring', 'UC-04, UC-05', 'ScorecardControl calls ScoreCalculator and checks the submitted revision.', 'ScorecardControl', 'ScorecardRepository'),
+        ('live', 'Live scores', 'UC-11', 'Rebuild the round after cardChanged. No live-score table.', 'IScoreFeed', 'Read cards,<br>entries,<br>matches'),
+        ('ranking', 'Ranking and matches', 'UC-06 to UC-08', 'Rank entries, decide matches and correct scores.', 'RankingControl · MatchControl ·<br>CorrectionCoordinator', 'Ranking / Match / Correction'),
+        ('publication', 'Publication', 'UC-09, UC-10', 'Publish and retrieve frozen versions. Exports require A1.', 'PublicationCoordinator ·<br>IRankingRead', 'RankingRepository'),
     ]
     for i, (key, name, uc, purpose, contract, records) in enumerate(modules):
         x = 24 + 352*i
-        port = (x+137-24)/1682
+        at = .3 if key == 'live' else .5  # Live also receives cardChanged from Persistence at .7.
+        port = (x+274*at-24)/1682
         box(p, key, '«subsystem»', name, [uc, purpose], x, 230, 274, 148, PALE, 'class', 'svc')
-        link(p, 'access', key, contract, ((port, 1), 'T'), 'use')
-        link(p, key, 'data', records, ('B', (port, 0)), 'use')
-    for key, ports in [('scoring', ('R', 'L')), ('ranking', ('L', 'R'))]:
-        link(p, key, 'live', 'async ·<br>cardChanged', ports, 'signal')
+        link(p, 'access', key, contract, (((x+137-24)/1682, 1), 'T'), 'use')
+        link(p, key, 'data', records, ((at, 1), (port, 0)), 'use')
+        if key == 'live':
+            link(p, 'data', key, 'async ·<br>cardChanged ·<br>NOTIFY after<br>commit', (((x+274*.7-24)/1682, 0), (.7, 1)), 'signal')
+    link(p, 'publication', 'ranking', 'publish', ('L', 'R'), 'use')
     box(p, 'data', '«component»', 'Data access / Persistence',
         ['Eight repositories and UnitOfWork isolate SQL. Operators write through the transaction; live and lookup queries read committed records.'],
         24, 455, 1682, 94, GOLD, 'class', 'svc')
@@ -213,7 +219,7 @@ def classifier(p, name, tag, attrs, ops, x, y, w=295, h=142, fill=PALE, abstract
 
 def entities():
     p = sheet('1 · Entity design', 'Design classes  /  Domain and audit',
-              'Fourteen domain classes and one design-only audit record. Selected associations are shown; the analysis class diagram gives the complete graph.', 1832, 1410)
+              'Fourteen domain classes and one design-only audit record. Selected associations are shown; the analysis class diagram gives the complete graph.', 1832, 1450)
     rows = [
         [('Tournament', 'covers(date: Date): Boolean'), ('Event', ['revise(details: EventDetails, rounds: RoundSpec[*]): void', 'open(): void']),
          ('Round', ['isMatchPlay(): Boolean', 'readAffectedRounds(recovery: RecoveryId): RoundId[*]', 'releaseRecoveryHold(): void']),
@@ -226,25 +232,39 @@ def entities():
         [('AuditEntry', 'changes(): ChangeSet'), ('Ranking', 'makeOfficial(): void'), ('RankingEntry', 'isRanked(): Boolean')],
     ]
     positions = {}
+    audit_attrs = ['actor: UserId', 'recordedAt: DateTime', 'action: Text', 'targetRef: Text', 'oldValue, newValue: Text [0..1]']
+    members = {name: (audit_attrs if name == 'AuditEntry' else ENTITIES[name].attributes, op if isinstance(op, list) else [op])
+               for row in rows for name, op in row}
+    # Rendered at 12 px: about 62 characters fit a 355 px box, lines are 14.7 px apart, the
+    # title block and padding take 64 px and the attribute/operation rule 13 px.
+    def height(name):
+        lines = sum((len(v) + 61)//62 for section in members[name] for v in section)
+        return round(77 + 14.7*lines)
+
+    heights = [max(height(n) for n, _ in row) for row in rows]
+    ys = [104]
+    for h, gap in zip(heights, (86, 112, 74)):
+        ys.append(ys[-1] + h + gap)
     for r, row in enumerate(rows):
         for c, (name, op) in enumerate(row):
             positions[name] = (c, r)
             audit = name == 'AuditEntry'
-            attrs = ['actor: UserId', 'recordedAt: DateTime', 'action: Text', 'targetRef: Text', 'oldValue, newValue: Text [0..1]'] if audit else ENTITIES[name].attributes
-            if name == 'Scorecard':
-                attrs = (*attrs, 'revision: Integer')
-            classifier(p, name, 'design record' if audit else 'entity', attrs, op if isinstance(op, list) else [op],
-                       24 + 466*c, [104, 383, 842, 1076][r], 355, [193, 387, 160, 180][r], GOLD if audit else PALE)
+            classifier(p, name, 'design record' if audit else 'entity', *members[name],
+                       24 + 466*c, ys[r], 355, heights[r], GOLD if audit else PALE)
     directions = {(1, 0): ('▶', ('R', 'L')), (-1, 0): ('◀', ('L', 'R')),
                   (0, 1): ('▼', ('B', 'T')), (0, -1): ('▲', ('T', 'B'))}
     for rel in RELATIONS:
         if rel.source == rel.target == 'Ranking':
-            link(p, 'Ranking', 'Ranking', f'{rel.name} · {rel.source_mult} : {rel.target_mult}',
-                 ((.18, 1), (.82, 1)), 'assoc', [(554, 1330), (781, 1330)])
+            loop_y = ys[3] + heights[3] + 40
+            link(p, 'Ranking', 'Ranking', f'{rel.name} ▶ · {rel.source_mult} : {rel.target_mult}',
+                 ((.18, 1), (.82, 1)), 'assoc', [(553.9, loop_y), (781.1, loop_y)])
+            p.items[-1]['labels'] = [('', -.88), ('', .88)]
             continue
         if rel.name == 'enters':
+            lane_y = (ys[1] + heights[1] + ys[2]) / 2
             link(p, rel.source, rel.target, f'enters ▶ · {rel.source_mult} : {rel.target_mult}',
-                 ('T', (.22, 1)), 'assoc', [(201.5, 806), (1500, 806)])
+                 ('T', (.22, 1)), 'assoc', [(201.5, lane_y), (1500.1, lane_y)])
+            p.items[-1]['labels'] = [('', -.97), ('', .97)]
             continue
         sx, sy = positions[rel.source]
         tx, ty = positions[rel.target]
@@ -253,13 +273,15 @@ def entities():
             marker, sides = direction
             label = f'{rel.name} {marker} · {rel.source_mult} : {rel.target_mult}'
             link(p, rel.source, rel.target, label, sides, 'owns' if rel.kind == 'composition' else 'assoc')
+            if rel.kind == 'composition':  # Keep the whole-end multiplicity clear of the diamond.
+                p.items[-1]['labels'] = [('', -.55)]
     return p
 
 
 def controls():
     p = sheet('2 · Control and algorithm design', 'Design classes  /  Controllers and policies',
-              'Seven coordinators and three state-dependent controls. A dashed arrow is a dependency. A hollow triangle marks specialization.', 2030, 1810)
-    xs = [24, 504, 1030, 1540]
+              'Seven coordinators and three state-dependent controls. A dashed arrow is a dependency. A hollow triangle marks specialization.', 2130, 1810)
+    xs = [24, 504, 1130, 1640]
     for x, title in zip(xs, ['USE-CASE COORDINATORS', 'COLLABORATORS', 'STATE-DEPENDENT CONTROLS', 'POLICIES / ALGORITHMS']): section(p, title, x, 101, 420)
     rows = [
         ('EventConfigCoordinator', 'UC-01', ['saveEvent(details: EventDetails, rounds: RoundSpec[*]): EventId', 'reviseEvent(event: EventId, details: EventDetails, rounds: RoundSpec[*]): EventId', 'openEvent(event: EventId): EventStatus'], 'RuleValidator', 'business logic', ['validate(event: EventDetails, rounds: RoundSpec[*], existing: EventId [0..1]): Issues', 'checkOpen(event: EventDetails): Issues']),
@@ -271,7 +293,7 @@ def controls():
         ('LiveScoreCoordinator', 'UC-11', ['subscribe(event: EventId, round: RoundId): ScoreFeed', 'cardChanged(card: CardId, revision: Integer): void', 'unsubscribe(feed: ScoreFeed)'], 'LiveScoreboard', 'algorithm', ['build(cards: CardRef[*]): ScoreRow[*]'])]
     actor = {'UC-08': 'A3', 'UC-10': 'A1, A4', 'UC-11': 'A4'}
     for i, (n, uc, ops, peer, tag, other_ops) in enumerate(rows):
-        y = 145 + 207*i + (30 if i >= 3 else 0)
+        y = 145 + 207*i + (56 if i >= 3 else 0)
         h = 215 if uc == 'UC-03' else 155
         classifier(p, n, 'coordinator', [], ops, xs[0], y, 400, h,
                    trace=actor.get(uc, 'A1')+' · '+uc)
@@ -279,8 +301,11 @@ def controls():
         link(p, n, peer, kind='use')
     link(p, 'ScorecardSetupCoordinator', 'ScorecardControl', 'issue · reassign', ports=((.88, 0), (0, .801)), kind='use',
          points=[(376, 533), (958, 533), (958, 415)])
-    link(p, 'ScorecardSetupCoordinator', 'MatchControl', 'recordPairing · recordBye · markReady', ports=((.96, 1), (0, .5)), kind='use',
-         points=[(408, 785), (978, 785), (978, 1041)])
+    match_h = 333
+    link(p, 'ScorecardSetupCoordinator', 'MatchControl', 'recordPairing ·<br>recordBye · markReady', ports=((.96, 1), (0, .5)), kind='use',
+         points=[(408, 798), (978, 798), (978, 914 + .5*match_h)])
+    link(p, 'PublicationCoordinator', 'RankingControl', 'publish', ports=((.69, 0), (.5, 1)), kind='use',
+         points=[(300, 1003), (943, 1003), (943, 848), (1335, 848)])
     def c(name, tag, col, y, h, attrs, ops, abstract=False, trace=''):
         classifier(p, name, tag, attrs, ops, xs[col], y, 410, h, PALE if col == 2 else BLUE, abstract, trace=trace)
     c('ScorecardControl', 'state dependent control', 2, 145, 337, ['state: ScorecardState'],
@@ -293,32 +318,39 @@ def controls():
        'voidCard(card: CardId, reason: Text): CardRef'], trace='A1 · UC-03   |   A2 · UC-04   |   A3 · UC-05, UC-06, UC-07')
     c('AuthorizationPolicy', 'business logic', 3, 145, 86, [], ['mayVerify(user: UserId, card: CardRef): Boolean'])
     c('ScoreCalculator', 'algorithm', 3, 250, 110, [], ['calculate(values: CardValues): Totals', 'reconcile(card: CardRef, paper: PaperFigures): Totals'])
-    c('RankingControl', 'state dependent control', 2, 545, 210, ['state: RankingState'],
+    ranking_h = 240
+    c('RankingControl', 'state dependent control', 2, 545, ranking_h, ['state: RankingState'],
       ['recordStatus(entry: EntryId, status: EntryStatus, reason: Text): void',
        'compute(event: EventId, entries: EntryId[*]): RankingRef', 'finalize(ranking: RankingRef, inputs: SourceVersions): RankingRef',
-       'recordCutoff(ranking: RankingRef, sides: ShootOffSide[2..*]): ShootOffOrder', 'nextVersion(ranking: RankingRef): RankingRef'], trace='A3 · UC-06, UC-08')
+       'recordCutoff(ranking: RankingRef, sides: ShootOffSide[2..*]): ShootOffOrder', 'nextVersion(ranking: RankingRef): RankingRef',
+       'publish(approved: Preview, sources: SourceVersions, file: FileRef): RankingRef'], trace='A1 · UC-09   |   A3 · UC-06, UC-08')
     c('RankingCalculator', 'algorithm', 3, 520, 112, [], ['rank(cards: CardRef[*], entries: EntryId[*], round: RoundId): RankingRow[*]'])
     c('SeedCalculator', 'algorithm', 3, 650, 102, [], ['seed(entries: EntryId[*], cards: CardRef[*]): Seed[*]'])
     c('ShootOffComparator', 'algorithm', 3, 770, 115, [], ['compare(sides: ShootOffSide[2..*]): ShootOffOrder'], trace='F-13 · UC-06, UC-07')
-    c('MatchControl', 'state dependent control', 2, 914, 288, ['state: MatchState'],
+    c('MatchControl', 'state dependent control', 2, 914, match_h, ['state: MatchState'],
        ['open(id: MatchId): MatchView', 'recordTieEnds(id: MatchId, sides: ShootOffSide[2]): Outcome',
        'recordForfeit(id: MatchId, winner: EntryId): Outcome', 'finalize(id: MatchId): Outcome',
        'readOutcomes(matches: MatchId[*]): Outcome[*]', 'flagForReview(id: MatchId): void',
        'recordPairing(round: RoundId, matchNo: String, entries: EntryId[1..2]): MatchId', 'recordBye(id: MatchId, entry: EntryId, byeNotice: Text): Outcome',
-       'markReady(id: MatchId, cards: CardId[2]): void'], trace='A1 · UC-03   |   A3 · UC-07, UC-08')
+       'markReady(id: MatchId, cards: CardId[2]): void', 'lockForProgress(card: CardId): MatchState',
+       'cardSubmitted(card: CardId): void', 'cardVerified(card: CardId): void'],
+      trace='A1 · UC-03   |   A2 · UC-04   |   A3 · UC-05, UC-07, UC-08')
     decide = ['decide(a: CardRef, b: CardRef): Outcome']
     c('MatchScoringPolicy', 'abstract algorithm', 3, 950, 130, [], decide, True)
-    classifier(p, 'SetSystemPolicy', 'algorithm', [], decide, 1445, 1175, 255, 100, BLUE)
-    classifier(p, 'CumulativeScorePolicy', 'algorithm', [], decide, 1730, 1175, 270, 100, BLUE)
+    classifier(p, 'SetSystemPolicy', 'algorithm', [], decide, 1545, 1175, 255, 100, BLUE)
+    classifier(p, 'CumulativeScorePolicy', 'algorithm', [], decide, 1830, 1175, 270, 100, BLUE)
     link(p, 'RankingControl', 'ScorecardControl', 'voidCard', ports=('T', 'B'), kind='use')
     link(p, 'MatchControl', 'ScorecardControl', 'voidCard', ports=((0, .15), (0, .91)), kind='use',
-         points=[(1001, 952), (1001, 452)])
+         points=[(1001, 914 + .15*match_h), (1001, 452)])
+    # Nested inside the voidCard route so the two dependencies never cross.
+    link(p, 'ScorecardControl', 'MatchControl', 'cardSubmitted ·<br>cardVerified', ports=((0, .964), (0, .07)), kind='use',
+         points=[(1080, 470), (1080, 914 + .07*match_h)])
     for src, dst, exit_y in [('ScorecardControl', 'AuthorizationPolicy', .128), ('ScorecardControl', 'ScoreCalculator', .475),
-                             ('RankingControl', 'RankingCalculator', .15), ('RankingControl', 'SeedCalculator', .74)]:
+                             ('RankingControl', 'RankingCalculator', 31/ranking_h), ('RankingControl', 'SeedCalculator', 156/ranking_h)]:
         link(p, src, dst, ports=((1, exit_y), 'L'), kind='use')
-    link(p, 'RankingControl', 'ShootOffComparator', 'F-09 cutoff tie → F-13', ports=((1, .94), (0, .27)), kind='use')
+    link(p, 'RankingControl', 'ShootOffComparator', 'F-09 cutoff tie<br>→ F-13', ports=((1, .94), (0, .27)), kind='use')
     link(p, 'MatchControl', 'ShootOffComparator', 'F-13 match tie', ports=((1, .12), (0, .73)), kind='use')
-    link(p, 'MatchControl', 'MatchScoringPolicy', 'F-11 / F-12', ports=((1, .55), 'L'), kind='use')
+    link(p, 'MatchControl', 'MatchScoringPolicy', 'F-11 / F-12', ports=((1, 101/match_h), 'L'), kind='use')
     text(p, '<b>Types:</b> operations take identifiers (EventId, EntryId, MatchId, CardId, RoundId), versioned references (CardRef, RankingRef) or value objects; none passes or returns a domain entity.', 24, 1585, 1940, 36)
     for sub, target in [('SetSystemPolicy', .25), ('CumulativeScorePolicy', .78)]:
         link(p, sub, 'MatchScoringPolicy', ports=('T', (target, 1)), kind='general')
@@ -345,11 +377,11 @@ def boundaries():
         ('VerificationUI', 'A3 · UC-05', 'verify(card: CardId, expectedVersion: Integer): CardRef', 'ICommand'),
         ('RankingUI', 'A3 · UC-06', ['recordStatus(entry: EntryId, status: EntryStatus, reason: Text): void', 'finalize(ranking: RankingRef): RankingRef'], 'ICommand'),
         ('MatchResultUI', 'A3 · UC-07', ['recordForfeit(id: MatchId, winner: EntryId): Outcome', 'finalize(id: MatchId): Outcome'], 'ICommand'),
-        ('CorrectionUI', 'A3 · UC-08', 'preview(change: ArrowChange): Impact', 'ICommand'),
+        ('CorrectionUI', 'A3 · UC-08', ['preview(change: ArrowChange): Impact', 'apply(change: ArrowChange, impact: Impact): Receipt'], 'ICommand'),
         ('LoginUI', 'A1, A2, A3', 'login(credentials: Credentials): SessionRef', 'ISession')]
     for i, (n, actor, op, port) in enumerate(uis):
-        classifier(p, n, 'boundary', ['requires: '+port], op if isinstance(op, list) else [op],
-                   24+429*(i%2), 145+160*(i//2), 397, 137, trace=actor)
+        classifier(p, n, 'user interaction', ['requires: '+port], op if isinstance(op, list) else [op],
+                   24+429*(i%2), 145+158*(i//2), 397, 147, trace=actor)
     contracts = [
         ('ICommand', 'CommandGateway', ['submit(c: Command): Receipt'], 'application service'),
         ('IRankingRead', 'LookupCoordinator', ['find(criteria: LookupCriteria): RankingRef[*]', 'detail(version: RankingRef): RankingView', 'export(version: RankingRef, format: Format): FileRef'], 'coordinator'),
@@ -406,7 +438,7 @@ def tasks():
              20, 60, 344, 138, key, '«demand driven»')
         task(public, 'Public request handler',
              ['Access first. LookupCoordinator reads published snapshots; LiveScoreCoordinator registers boards.'],
-             486, 60, 344, 138, key, '«demand driven»', BLUE)
+             486, 60, 320, 138, key, '«demand driven»', BLUE)
         box(p, passive, '«passive objects»', 'ARSService command objects',
             ['Coordinators, controls, policies, file adapters, repositories and UnitOfWork.',
              'One transaction per write, including the audit record.'],
@@ -414,15 +446,15 @@ def tasks():
         task(feed, 'ScoreFeedPublisher',
              ['Merge per round for 1 s. Read once and send changed rows and removed keys.',
               'Refresh on a gap or reconnect.'],
-             486, 286, 344, 164, key, '«event driven»', BLUE)
-        for pool, label, body, offset in [
-            (op_pool, 'Operator pool × 20', 'Reserved for operator requests.', 20),
-            (public_pool, 'Public pool × 10', 'Published lookup and live reads only.', 486),
+             486, 286, 320, 164, key, '«event driven»', BLUE)
+        for pool, label, body, offset, width in [
+            (op_pool, 'Operator pool × 20', 'Reserved for operator requests.', 20, 344),
+            (public_pool, 'Public pool × 10', 'Published lookup and live reads only.', 486, 320),
         ]:
-            box(p, pool, '«resource monitor»', label, [body], offset, 540, 344, 106, GOLD, 'class', key)
+            box(p, pool, '«resource monitor»', label, [body], offset, 540, width, 106, GOLD, 'class', key)
         for offset, handler, obj, pool, route, call in [
             (192, command, passive, op_pool, 'operator', 'call and wait'),
-            (658, public, feed, public_pool, 'Public · lookup / SSE', 'register feed'),
+            (646, public, feed, public_pool, 'Public · lookup / SSE', 'register feed'),
         ]:
             fraction = (x+offset-24)/1730
             link(p, 'web', handler, route, ((fraction, 1), 'T'), 'call')
@@ -433,10 +465,13 @@ def tasks():
         # Notifications go to both listeners, including the instance that did not write the card.
         link(p, 'primary', feed, 'NOTIFY', (((x+425-24)/1730, 0), 'L'), 'signal',
              points=[(x+425, 894)])
+        # Right-hand gutter between the Public column and the node border.
         link(p, public, public_pool, '', ((1, .5), (1, .5)), 'use',
-             points=[(x+840, 655), (x+840, 1119)])
-        link(p, feed, 'web', 'changed rows / removed keys', ('T', 'B'), 'signal',
-             points=[(x+658, 286), (x+658, 442), (x+850, 442), (x+850, 306)])
+             points=[(x+828, 655), (x+828, 1119)])
+        # Up the free lane between the two handler columns into the web tier.
+        send_y = 526 + 286 + .2*164
+        link(p, feed, 'web', 'async ·<br>changed rows /<br>removed keys', ((0, .2), ((x+440-24)/1730, 1)), 'signal',
+             points=[(x+440, send_y)])
     task('primary', 'PostgreSQL primary / ARS database',
          ['One backend per pooled connection. max_connections = 80 total; the four application pools reserve at most 60.',
           'Lock event, match and cards as applicable. Commit releases cardChanged notifications to both publishers. No live-score table.'],
@@ -462,7 +497,7 @@ def packages(class_pages):
         return {it['meta']['name'] for it in page.items if it['kind'] in ('class', 'interface')
                 and (not stereotypes or it['meta']['stereotype'] in stereotypes)}
 
-    presentation = names(boundary_page, 'boundary') | set(PROXIES.values()) | {'ClientState'}
+    presentation = names(boundary_page, 'user interaction') | set(PROXIES.values()) | {'ClientState'}
     access = names(boundary_page, 'application service', 'service boundary') | {'AuthorizationPolicy', 'IAccess'} | set(PROXIES)
     files = names(boundary_page, 'file boundary') | {'IEntryFile', 'IExport'}
     persistence = set(REPOSITORIES) | {'UnitOfWork', 'IUnitOfWork', 'IRankingRepository'}
@@ -532,31 +567,32 @@ def components():
                    source=port, target='access', kind='connector')
 
     modules = [
-        ('setup', 'Setup', 'ICommand', 'Event / Entry / Scorecard / Match',
+        ('setup', 'Setup', 'Setup coordinators', 'Event / Entry / Scorecard / Match',
          ['UC-01 to UC-03', 'EventConfigCoordinator', 'EntryCoordinator', 'ScorecardSetupCoordinator', 'RuleValidator · EntryValidator',
           'AssignmentValidator', 'IEntryFile → EntryFileReader', 'Recovery check: review / confirm']),
-        ('score', 'Scoring', 'ICommand', 'ScorecardRepository',
+        ('score', 'Scoring', 'ScorecardControl', 'ScorecardRepository',
          ['UC-04, UC-05', 'ScorecardControl → ScoreCalculator', 'Submit, verify and close cards.',
           'Check the locked revision before writing.']),
-        ('live', 'Live scores', 'IScoreFeed', 'Read cards, entries and matches',
+        ('live', 'Live scores', 'IScoreFeed', 'Read cards, entries<br>and matches',
          ['UC-11', 'LiveScoreCoordinator', 'LiveScoreboard · ScoreFeedPublisher',
           'NOTIFY reaches both publishers at commit. Rebuild after a gap or reconnect. No live-score table.']),
-        ('rank', 'Ranking and matches', 'ICommand', 'Ranking / Match / Correction',
+        ('rank', 'Ranking and matches', 'RankingControl · MatchControl ·<br>CorrectionCoordinator', 'Ranking / Match / Correction',
          ['UC-06 to UC-08', 'RankingControl · MatchControl', 'CorrectionCoordinator · ImpactAnalyzer',
           'RankingCalculator · SeedCalculator', 'ShootOffComparator', 'MatchScoringPolicy', 'SetSystemPolicy · CumulativeScorePolicy',
-          'Signal changes to eligibility or visibility.']),
-        ('pub', 'Publication', 'ICommand / IRankingRead', 'RankingRepository',
+          'Queue cardChanged through repositories.']),
+        ('pub', 'Publication', 'PublicationCoordinator ·<br>IRankingRead', 'RankingRepository',
          ['UC-09, UC-10', 'PublicationCoordinator', 'LookupCoordinator', 'FinalRankingCalculator',
           'IRankingRepository: published only', 'IExport → ResultExportWriter']),
     ]
     for i, (key, name, contract, repository, lines) in enumerate(modules):
         x = 26 + 412*i
-        fraction = (x+158-26)/1964
+        at = .3 if key == 'live' else .5  # Live also receives cardChanged from Persistence at .7.
         component(key, name, lines, x, 274, 316, 288)
-        link(p, 'access', key, contract, ((fraction, 1), 'T'), 'use')
-        link(p, key, 'data', repository, ('B', (fraction, 0)), 'use')
-    for key, ports in [('score', ('R', 'L')), ('rank', ('L', 'R'))]:
-        link(p, key, 'live', 'async ·<br>cardChanged', ports, 'signal')
+        link(p, 'access', key, contract, (((x+158-26)/1964, 1), 'T'), 'use')
+        link(p, key, 'data', repository, ((at, 1), ((x+316*at-26)/1964, 0)), 'use')
+        if key == 'live':
+            link(p, 'data', key, 'async ·<br>cardChanged ·<br>NOTIFY after commit', (((x+316*.7-26)/1964, 0), (.7, 1)), 'signal')
+    link(p, 'pub', 'rank', 'publish', ('L', 'R'), 'use')
     component('data', 'Data access / Persistence',
               [' · '.join(REPOSITORIES[:4]), ' · '.join(REPOSITORIES[4:]),
                'UnitOfWork: lock event → match → cards, check revisions, append AuditEntry and commit or roll back together.',
@@ -570,7 +606,8 @@ def components():
     box(p, 'db', '«database»', 'ARS database',
         ['PostgreSQL 16 · competition records, revision checks, frozen snapshots and audit rows.',
          'A live rebuild reads committed card values, entry statuses and match outcomes.'],
-        1088, 1320, 952, 156, GOLD, 'artifact')
+        1088, 1320, 952, 156, GOLD, 'class')
+    p.items[-1]['style'] = 'shape=cylinder3;boundedLbl=1;backgroundOutline=1;size=14;' + p.items[-1]['style']
     link(p, 'data', 'entities', 'maps rows to domain objects', ((450/1964, 1), 'T'), 'use')
     link(p, 'data', 'db', 'UnitOfWork · parameterized SQL', ((1514/1964, 1), 'T'), 'call')
     return p
@@ -718,16 +755,89 @@ def schema():
 
 
 def entity_component_map():
-    p = entity_classes()
-    p.width, p.height = 2520, 1410
-    text(p, '<b>Entity ownership by component</b>', 1650, 34, 820, 52, 28, INK, True)
-    text(p, '<b>Access / setup</b><br>Tournament, Event, Round<br>MemberAssociation, Athlete, Entry', 1650, 112, 820, 132, 22)
-    text(p, '<b>Scoring / match progress</b><br>Scorecard, End, Arrow, Match<br>Correction and verified evidence', 1650, 286, 820, 132, 22)
-    text(p, '<b>Ranking</b><br>Ranking and RankingEntry read Scorecard revisions and status; they write ranking versions and counted-card links.', 1650, 460, 820, 132, 22)
-    text(p, '<b>Publication / lookup</b><br>Publication reads official Qualification and finalized Match outcomes. Lookup reads frozen snapshots and writes no competition data.', 1650, 634, 820, 154, 22)
-    text(p, '<b>Live scores</b><br>LiveScoreCoordinator reads current eligible rows only. It does not write a live-score table.', 1650, 828, 820, 116, 22)
-    text(p, '<b>Persistence</b><br>Eight repositories plus UnitOfWork and AuditEntry are persistence mechanisms, not additional domain entities.', 1650, 982, 820, 132, 22)
-    text(p, '<b>Reading rule:</b> arrows show associations from the complete entity diagram at left. The sidebar maps those entities to the components shown in Figure 5.', 1650, 1170, 820, 106, 18, '#5b6b66')
+    p = sheet('Entity ownership', 'Entity ownership by component',
+              'Packages group the domain entities by the component responsible for them. Dashed arrows show read-only access, not ownership.', 2640, 1580)
+    groups = [
+        ('Setup', 24, 110, 972, 630, {
+            'Tournament': (40, 236, 230), 'Event': (380, 222, 230), 'Round': (720, 229, 220),
+            'MemberAssociation': (40, 630, 230), 'Athlete': (40, 450, 230), 'Entry': (380, 450, 230)}),
+        ('Ranking and matches', 1110, 110, 1010, 630, {
+            'Match': (1150, 330, 320), 'Ranking': (1560, 175, 230),
+            'RankingEntry': (1550, 420, 250), 'Correction': (1870, 420, 210)}),
+        ('Scoring', 1110, 800, 830, 530, {
+            'Scorecard': (1150, 840, 370), 'End': (1700, 998, 220), 'Arrow': (1700, 1180, 220)}),
+        ('Access', 1110, 1390, 450, 160, {'User': (1180, 1440, 300)}),
+    ]
+    bounds, packages = {}, {}
+    for title, x, y, w, h, members in groups:
+        tab = 200 if title == 'Ranking and matches' else 100
+        package = p.vertex(title, x, y, w, h, f'tabWidth={tab};tabHeight=28;fontSize=15;spacingLeft=8;spacingTop=-4;'
+                           'fillColor=#fafcfb;', kind='package', meta={'name': title, 'members': sorted(members)})
+        for name, (left, top, width) in members.items():
+            height = klass(p, name, 'entity', name, ENTITIES[name].attributes, left, top, w=width)
+            p.items[-1]['parent'] = package
+            bounds[name] = left, top, width, height
+        packages[title] = package
+
+    # Absolute endpoints keep the segments orthogonal, even between boxes of different heights.
+    routes = {
+        'includes': ('▶', (270, 288), (380, 288)),
+        'consists of': ('▶', (610, 288), (720, 288)),
+        'accepts': ('▼', (495, 354), (495, 450)),
+        'registers': ('▲', (155, 630), (155, 540)),
+        'is formed by': ('◀', (380, 495), (270, 495)),
+        'schedules': ('▶', (940, 340), (1150, 340)),
+        'is contested by': ('◀', (1150, 380), (1030, 380), (1030, 470), (610, 470)),
+        'is won by': ('◀', (1150, 410), (1070, 410), (1070, 500), (610, 500)),
+        'records': ('◀', (1220, 840), (1220, 610), (495, 610), (495, 540)),
+        'is shot in': ('▲', (1495, 840), (1495, 240), (940, 240)),
+        'scores': ('▲', (1350, 840), (1350, 448)),
+        'counts': ('▼', (1590, 552), (1590, 950), (1520, 950)),
+        'records cutoff shoot-off': ('▼', (1740, 552), (1740, 998)),
+        'corrects': ('▼', (1980, 524), (1980, 1239), (1920, 1239)),
+        'approves': ('▲', (1480, 1478), (2050, 1478), (2050, 524)),
+        'is assigned': ('▲', (1240, 1440), (1240, 1140)),
+        'enters': ('▲', (1340, 1440), (1340, 1140)),
+        'verifies': ('▲', (1440, 1440), (1440, 1140)),
+        'ranks': ('◀', (1560, 190), (420, 190), (420, 222)),
+        'uses qualification source': ('▶', (1615, 175), (1615, 145), (1740, 145), (1740, 175)),
+        'lists': ('▼', (1675, 293), (1675, 420)),
+        'places': ('◀', (1550, 529), (610, 529)),
+        ('Scorecard', 'End'): ('▶', (1520, 1050), (1700, 1050)),
+        ('End', 'Arrow'): ('▼', (1810, 1102), (1810, 1180)),
+    }
+
+    def port(name, point):
+        x, y, w, h = bounds[name]
+        return ((point[0]-x)/w, (point[1]-y)/h)
+
+    for rel in RELATIONS:
+        key = (rel.source, rel.target) if rel.name == 'contains' else rel.name
+        marker, *points = routes[key]
+        label = f'{rel.name} {marker} · {rel.source_mult} : {rel.target_mult}'
+        ports = (port(rel.source, points[0]), port(rel.target, points[-1]))
+        link(p, rel.source, rel.target, label, ports, 'owns' if rel.kind == 'composition' else 'assoc', points[1:-1])
+        length = sum(abs(x-a)+abs(y-b) for (x, y), (a, b) in zip(points, points[1:]))
+        # Keep multiplicities near the ends, beyond the whole's composition diamond.
+        p.items[-1]['labels'] = [('', -1 + (50 if rel.kind == 'composition' else 34)/length), ('', 1-34/length)]
+    p.edge('{xor}', 'dashed=1;endArrow=none;labelBackgroundColor=#ffffff;', sp=(1660, 1050), tp=(1740, 945),
+           points=[(1660, 945)], kind='line')
+
+    for name, x, y, body in [
+        ('Live scores', 40, 870, 'LiveScoreCoordinator rebuilds eligible rows from entries, cards and match outcomes.'),
+        ('Publication', 2260, 235, 'PublicationCoordinator reads eligible sources and delegates publication to RankingControl.'),
+        ('Lookup', 2260, 465, 'LookupCoordinator in Publication reads frozen snapshots only.'),
+    ]:
+        box(p, name, '«component»', name, [body], x, y, 350, 130, BLUE)
+        icon(p, name, 350)
+    link(p, 'Publication', packages['Ranking and matches'], 'read only', ('L', (1, 190/630)), 'use')
+    link(p, 'Lookup', packages['Ranking and matches'], 'read only', ('L', (1, 420/630)), 'use')
+    link(p, 'Live scores', packages['Setup'], 'read only', ('T', (191/972, 1)), 'use')
+    link(p, 'Live scores', packages['Scoring'], 'read only', ((1, 90/130), (0, 160/530)), 'use')
+    link(p, 'Live scores', packages['Ranking and matches'], 'read only', ((1, 30/130), (0, 590/630)), 'use',
+         points=[(1050, 900), (1050, 700)])
+    p.vertex('<b>Persistence</b><br>Eight repositories, UnitOfWork and AuditEntry are persistence mechanisms, '
+             'not additional domain entities.', 40, 1100, 840, 110, 'fontSize=15;spacingTop=14;', kind='note')
     return p
 
 

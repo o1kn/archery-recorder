@@ -1,12 +1,12 @@
-"""One editable communication graph, with a keyed operation and guard index on the same sheet."""
+"""One editable communication graph; each link lists the message names it carries, Gomaa-style."""
 from collections import defaultdict
 from html import escape
 from math import dist
 from textwrap import wrap
 
-from build_communication import WIRE, add_header, guard_key, participant, project, text
+from build_communication import WIRE, add_header, participant, project
 from build_sequences import SEQ
-from diagram_lib import ACCENT, Page, plain
+from diagram_lib import ACCENT, Page
 
 
 # The four clients share LookupUI. Login is a precondition, not an extra use case.
@@ -17,6 +17,7 @@ CLIENTS = {
     'JudgeClient': ('Judge', ('VerificationUI', 'RankingUI', 'MatchResultUI', 'CorrectionUI')),
     'ViewerClient': ('Viewer', ('ScoreboardUI',)),
 }
+CLIENT_OF = {view: client for client, (_, views) in CLIENTS.items() for view in views}
 GROUPS = {
     'Setup': ('EventConfigCoordinator', 'EntryCoordinator', 'ScorecardSetupCoordinator'),
     'Publication': ('PublicationCoordinator', 'LookupCoordinator'),
@@ -25,90 +26,55 @@ GROUPS = {
     'Live scores': ('LiveScoreCoordinator',),
 }
 HUBS = [name for group in GROUPS.values() for name in group]
-KIND = {'m': 'request', 'r': 'reply', 'a': 'signal', 'c': 'create'}
 W, H = 214, 46
-ACTOR, VIEW, HUB, POLICY, RECORD = 40, 510, 1410, 2000, 2510
-
-
-def prefix(uc):
-    return f'UC{int(uc[3:])}'
+# Each column gap holds one label column; the hub-to-hub lanes run left of the hub labels.
+ACTOR, VIEW, LANE, LABEL, HUB, POLICY, RECORD = 40, 640, 905, 1060, 1420, 2030, 2520
+WRAP = 40
+# Filled heads are synchronous requests, open heads asynchronous signals.
+GLYPH = {(False, True): '▶', (False, False): '◀', (True, True): '▷', (True, False): '◁'}
+DOWN = {(False, True): '▼', (False, False): '▲', (True, True): '▽', (True, False): '△'}
 
 
 def inventory():
-    """Use the same projected operand stacks as the individual communication views."""
-    roles, links, index = {}, defaultdict(list), {}
-    for uc, (title, parts, rows) in SEQ.items():
+    """Use the same projected messages as the individual communication views."""
+    roles, links = {}, defaultdict(list)
+    for uc, (_, parts, rows) in SEQ.items():
         names = {key: name for key, name, _ in parts}
         for _, name, role in parts:
             if roles.setdefault(name, role) != role:
                 raise ValueError(f'{uc}: inconsistent role for {name}')
-        guards, pairs = project(rows)
-        captions, legend = guard_key(guards)
-        entries = {}
-        for (a, b), exchanges in pairs.items():
+        for (a, b), exchanges in project(rows)[1].items():
             pair = tuple(sorted((names[a], names[b])))
-            for src, kind, label, stack in exchanges:
+            for src, kind, label, _ in exchanges:
                 number, body = label.split(': ', 1)
-                sender, receiver = names[src], names[b if src == a else a]
-                links[pair].append((uc, number, sender))
-                guard = (' ' + captions[stack[-1] - 1]) if stack else ''
-                entries[int(number)] = f'{guard}  {sender} → {receiver}   ·   {KIND[kind]}   ·   {body}'
-        index[uc] = title, entries, legend
-    return roles, links, index
+                links[pair].append((uc, number, names[src], kind, body))
+    return roles, links
 
 
-def line_keys(messages, left):
-    groups = defaultdict(list)
-    for uc, number, sender in messages:
-        groups[uc, '→' if sender == left else '←'].append(number)
+def line_names(messages, first, vertical=False):
+    """Merge each direction's message names across use cases; replies are omitted.
+    An actor's input is a sentence, so each one starts its own line."""
+    groups = defaultdict(dict)
+    for _, _, sender, kind, body in messages:
+        if kind != 'r':
+            groups[kind == 'a', sender == first][body] = None
     lines = []
-    for (uc, arrow), numbers in groups.items():
-        # Repeat the prefix at a wrap so a wrapped key never resembles a different use case.
-        for start in range(0, len(numbers), 6):
-            lines.append(f'{arrow} {prefix(uc)}.' + ','.join(numbers[start:start + 6]))
+    for (signal, forward), names in sorted(groups.items(), key=lambda g: (not g[0][1], g[0][0])):
+        glyph = (DOWN if vertical else GLYPH)[signal, forward]
+        blocks = list(names) if any(' ' in name for name in names) else [', '.join(names)]
+        for block in blocks:
+            for i, line in enumerate(wrap(block, width=WRAP, break_long_words=False, break_on_hyphens=False)):
+                lines.append(f'{glyph} {line}' if i == 0 else line)
     return lines
 
 
-def dictionary(page, index):
-    """One editable row per message; guard numbers are local to the enclosing use case."""
-    width = 870
-    for col, group in enumerate((list(index)[:3], list(index)[3:6], list(index)[6:])):
-        x, y = RECORD + W + 78 + col * (width + 18), 110
-        for uc in group:
-            title, entries, legend = index[uc]
-            text(page, f'<b>{uc}   /   {escape(title)}</b>', x, y, width, 31, 15,
-                 'fillColor=#116958;fontColor=#ffffff;spacingLeft=8;')
-            y += 32
-            for n, body in sorted(entries.items()):
-                key = f'{prefix(uc)}.{n}'
-                lines = wrap(body.strip(), width=106, break_long_words=False, break_on_hyphens=False)
-                value = f'<b>{key}</b> &nbsp; ' + '<br>'.join(map(escape, lines))
-                h = 17 * len(lines) + 4
-                fill = '#f0f6f4' if n % 2 else '#ffffff'
-                page.vertex(value, x, y, width, h,
-                            f'align=left;spacingLeft=7;strokeColor=none;fillColor={fill};fontSize=12;whiteSpace=nowrap;',
-                            kind='text', meta={'text': plain(value), 'message': key})
-                y += h
-            for key, condition in legend.items():
-                lines = wrap(condition, width=107, break_long_words=False, break_on_hyphens=False)
-                h = 16 * len(lines) + 3
-                text(page, f'<b>{key}</b>   ' + '<br>'.join(map(escape, lines)), x, y, width, h, 12,
-                     'fillColor=#fff6de;spacingLeft=7;whiteSpace=nowrap;')
-                y += h
-            y += 16
-        page.height = max(page.height, y + 16)
-        page.width = x + width + 28
-
-
 def integrated_page():
-    roles, links, index = inventory()
-    page = Page('Integrated communication · UC-01 to UC-11', 2800, 100)
+    roles, links = inventory()
+    page = Page('Integrated communication · UC-01 to UC-11', RECORD + W + 40, 100)
     add_header(page, 'Integrated communication · UC-01 to UC-11',
                'INTERACTION MODEL   /   CLIENT AND SERVICE BOUNDARIES',
-               'Each participant appears once. UC4.20 means UC-04 message 20. Commas repeat the prefix. '
-               'Follow the arrows; every operation, reply and guard is indexed on the right.')
-    text(page, '<b>Message index</b>   /   A guard key belongs to its use case. * marks iteration. '
-         'A nested guard inherits the condition printed after “within”.', RECORD + W + 78, 42, 2000, 36, 17)
+               'Each participant appears once; each link names its messages from all use cases. '
+               '▶ ▼ synchronous, ▷ ▽ asynchronous, toward the receiver. Replies are omitted.')
     near = defaultdict(list)
     for a, b in links:
         near[a].append(b)
@@ -124,24 +90,49 @@ def integrated_page():
     def messages(a, b):
         return links[tuple(sorted((a, b)))]
 
-    # A labelled horizontal shelf is reserved for each link. The diagonal fans and
-    # vertical control lanes run in the clear spaces *between* the label columns.
-    def allocate(cursor, a, b, minimum):
-        height = max(minimum, 16 * len(line_keys(messages(a, b), a)) + 18)
-        shelves[a, b] = cursor + height / 2
-        return cursor + height
+    def stack(a, b):
+        return 16 * len(line_names(messages(a, b), a))
+
+    # A labelled horizontal shelf is reserved for each link. The vertical control
+    # lanes run between the view frames and the label column.
+    def allocate(cursor, a, b, minimum, need=0, floor=0):
+        # A hub-to-hub label rides on the first hub's shelf only.
+        height = max(minimum, need + 18, 0 if (b, a) in shelves else stack(a, b) + 18)
+        shelves[a, b] = max(cursor + height / 2, floor)
+        return shelves[a, b] + height / 2
+
+    def actor_stacks(view):
+        actors = [actor for actor in near[view] if roles[actor] == 'actor']
+        return {actor: stack(actor, view) for actor in actors}
 
     cursor = 184
     bounds = {}
+    last_view = None
     policies, data = defaultdict(list), defaultdict(list)
     for section, hubs in GROUPS.items():
         top = cursor - 26
         for hub in hubs:
+            later = {n for h in HUBS[HUBS.index(hub) + 1:] for n in near[h]}
+
+            # A policy shared by two consecutive hubs sits between their shelves,
+            # so no other link passes behind its box.
+            def order(n):
+                shared = roles[n] in ('business logic', 'algorithm') and (n in policies) - (n in later)
+                return n in HUBS, n == 'RecoveryCheckUI', -shared, n
+
             left = right = cursor
-            for other in sorted(near[hub], key=lambda n: (n in HUBS, n == 'RecoveryCheckUI', n)):
+            for other in sorted(near[hub], key=order):
                 if roles[other] == 'user interaction':
-                    left = allocate(left, other, hub, 104 if other == 'LookupUI' else 92)
+                    heights = actor_stacks(other)
+                    # The two actors of the shared view stack their labels above and below its shelf.
+                    need = sum(heights.values()) + 6 * (len(heights) - 1)
+                    client = CLIENT_OF.get(other, other)
+                    floor = 0
+                    if last_view and last_view[0] != client:
+                        floor = last_view[1] + 110  # 90 px of frame around two views and a gap
+                    left = allocate(left, other, hub, 92, need, floor)
                     centers[other] = VIEW, shelves[other, hub]
+                    last_view = client, shelves[other, hub]
                 elif other in HUBS:
                     left = allocate(left, hub, other, 37)
                 else:
@@ -155,7 +146,7 @@ def integrated_page():
         bounds[section] = top, cursor - top - 4
         cursor += 42
     page.height = cursor + 16
-    frame('ARSService', 'service subsystem', 1010, 110, RECORD + W - 978, cursor - 105, '#fbfdfc')
+    frame('ARSService', 'service subsystem', LANE - 20, 110, RECORD + W + 34 - LANE, cursor - 105, '#fbfdfc')
     for section, (top, height) in bounds.items():
         frame(section, 'control and policy group', HUB - 18, top, POLICY + W - HUB + 36, height)
     for client, (actor, views) in CLIENTS.items():
@@ -182,7 +173,7 @@ def integrated_page():
             for i, peer in enumerate(peers, 1):
                 exits[name, peer] = i / (len(peers) + 1)
 
-    def wire(a, b, points, label_segment, left, start_right=True, end_right=False):
+    def wire(a, b, points, label_segment, start_right=True, end_right=False, vertical=False):
         source, target = centers[a], centers[b]
         start, end = exits[a, b], exits[b, a]
         path = [(source[0] + W * start_right, source[1] + H * (start - .5)), *points,
@@ -191,39 +182,41 @@ def integrated_page():
         before = sum(spans[:label_segment]) + spans[label_segment] / 2
         position = 2 * before / sum(spans) - 1
         group = messages(a, b)
-        lines = line_keys(group, left)
+        lines = line_names(group, a, vertical)
         height = 16 * len(lines)
         width = 12 + 7 * max(map(len, lines))
         style = (f'edgeStyle=none;strokeColor=#69877d;exitX={int(start_right)};exitY={start};exitPerimeter=0;'
                  f'entryX={int(end_right)};entryY={end};entryPerimeter=0;')
+        label = '<br>'.join(map(escape, lines))
         page.edge('', WIRE + style, source='o.' + a, target='o.' + b, points=points, kind='link',
-                  meta={'messages': [f'{prefix(uc)}.{n}' for uc, n, _ in group],
-                        'usecases': sorted({uc for uc, _, _ in group}),
-                        'edge_labels': [('keys', '<br>'.join(lines), position, -width / 2, -height / 2, width, height)]})
+                  meta={'messages': [f'UC{int(uc[3:])}.{n}' for uc, n, *_ in group],
+                        'usecases': sorted({uc for uc, *_ in group}),
+                        'edge_labels': [('names', label, position, -width / 2, -height / 2, width, height)]})
 
-    lane = 1040
+    lane = LANE
     for a, b in links:
-        if centers[a][0] > centers[b][0]:
+        if centers[a][0] > centers[b][0] or (centers[a][0] == centers[b][0] and centers[a][1] > centers[b][1]):
             a, b = b, a
         if roles[a] == 'actor':
             x, y = centers[b]
-            if b == 'LookupUI':
-                y += 21 if a == 'Viewer' else -21
-            way = [(ACTOR + W + 26, y), (x - 26, y)]
-            wire(a, b, way, 1, a)
+            shift = 0
+            heights = actor_stacks(b)
+            if len(heights) > 1:
+                # Shared view: the first actor's line and labels above its shelf, the other's below.
+                shift = -(heights[a] / 2 + 3) if a == min(heights) else heights[a] / 2 + 3
+            wire(a, b, [(ACTOR + W + 26, y + shift), (x - 26, y + shift)], 1)
         elif roles[a] == 'user interaction':
             y = shelves[a, b]
-            wire(a, b, [(VIEW + W + 22, y), (992, y), (HUB - 38, y)], 1, a)
+            wire(a, b, [(VIEW + W + 22, y), (LABEL, y), (HUB - 38, y)], 2)
         elif b in HUBS:
             ya, yb = shelves[a, b], shelves[b, a]
-            wire(a, b, [(HUB - 38, ya), (1176, ya), (lane, ya), (lane, yb), (HUB - 38, yb)],
-                 1, a, start_right=False, end_right=False)
+            wire(a, b, [(HUB - 38, ya), (LABEL, ya), (lane, ya), (lane, yb), (HUB - 38, yb)],
+                 1, start_right=False, end_right=False, vertical=True)
             lane += 11
         else:
             y = shelves[a, b]
             way = [(HUB + W + 38, y), (POLICY - 36, y)]
             if b in data:
                 way.extend([(POLICY + W + 28, y), (RECORD - 24, centers[b][1] + H * (exits[b, a] - .5))])
-            wire(a, b, way, 1, a)
-    dictionary(page, index)
+            wire(a, b, way, 1)
     return page

@@ -40,9 +40,9 @@ STATE = {
         '22': 'stale inputs block approval'}),
     'UC-07': ('MatchControl · ScorecardControl', {
         '4': 'Bye is read-only',
-        '6': 'Ready or Scoring → ReadyToFinalize on confirmed match forfeit',
+        '6': 'Ready or Scoring → Finalized directly on confirmed match forfeit',
         '6.2': 'Unverified → Void for either side; keep the reason and all recorded values',
-        '7': 'ReadyToFinalize → Finalized with the confirmed winner and the card changes',
+        '7': 'Finalized: winner and Forfeit outcome recorded with the card changes',
         '19': 'ReadyToFinalize → Finalized after score or shoot-off decision'}),
     'UC-08': ('RankingControl · MatchControl', {
         '6': 'preview only: informational flags; no state change',
@@ -119,15 +119,23 @@ def guard_key(guards):
     return captions, legend
 
 
-def label_stack(exchanges, left, captions):
+def mode(kind, body, actor):
+    """A reply to an actor is display text; a reply already worded as a return keeps its wording."""
+    if kind == 'r' and (actor or body.startswith('return')):
+        return ''
+    return {'m': '', 'r': 'return ', 'a': '«signal» ', 'c': '«create» '}[kind]
+
+
+def label_stack(exchanges, left, captions, actors=()):
     """Lay out editable edge labels above/below their own horizontal link segment."""
     labels = []
+    arrows = {'m': '▶◀', 'a': '▷◁', 'r': '⇢⇠', 'c': '⇢⇠'}
     for src, kind, message, guard in exchanges:
         number, body = message.split(': ', 1)
-        arrow = '→' if src == left else '←'
+        arrow = arrows[kind][src != left]
         tests = f' {captions[guard[-1] - 1]}' if guard else ''
-        mode = {'m': '', 'r': 'return ', 'a': '«signal» ', 'c': '«create» '}[kind]
-        lines = wrap(f'{arrow} {number}{tests}: {mode}{body}', width=43,
+        prefix = mode(kind, body, src != left and left in actors)  # actors always sit on the left
+        lines = wrap(f'{arrow} {number}{tests}: {prefix}{body}', width=43,
                      break_long_words=False, break_on_hyphens=False)
         label = '<br>'.join(map(escape, lines))
         label = label.replace(arrow + ' ' + number, f'<b>{arrow} {escape(number)}</b>', 1)
@@ -153,39 +161,49 @@ def label_stack(exchanges, left, captions):
 
 
 def communication_layout(uc, parts, links, captions):
-    ctl = next(k for k, _, role in parts if role in ('coordinator', 'state dependent control'))
+    roles = {k: role for k, _, role in parts}
+    ctl = next(k for k, role in roles.items() if role in ('coordinator', 'state dependent control'))
     hub_rank = 2
-    rank = {k: {'actor': 0, 'user interaction': 1}.get(role, hub_rank + 1) for k, _, role in parts}
+    rank = {k: {'actor': 0, 'user interaction': 1}.get(role, hub_rank + 1) for k, role in roles.items()}
     rank[ctl] = hub_rank
     actors = [k for k in rank if rank[k] == 0]
     views = [k for k in rank if rank[k] == 1]
-    # An object reached only through a leaf (a state dependent control's own
-    # entity) sits one column further right, level with that leaf.
     near = {k: set() for k in rank}
     for a, b in links:
         near[a].add(b)
         near[b].add(a)
+    leaves = [k for k in rank if rank[k] == hub_rank + 1 and ctl in near[k]]
+    # An object reached only through a leaf (a state dependent control's own
+    # entity) sits one column further right, stacked beside that leaf.
     parent = {}
-    for leaf in [k for k in rank if rank[k] == hub_rank + 1 and ctl in near[k]]:
+    for leaf in leaves:
         for k in near[leaf]:
             if rank[k] == hub_rank + 1 and ctl not in near[k] and k not in parent:
                 parent[k] = leaf
-    for k, leaf in parent.items():
+    # An entity called by the hub and by a leaf control appears once, one column
+    # further right on its own row below that control: the hub's link crosses an
+    # empty row and the control's link enters the entity from above.
+    shared = {k: leaf for k in leaves if roles[k] == 'entity'
+              for leaf in near[k] if leaf in leaves and roles[leaf] != 'entity'}
+    for k in (*parent, *shared):
         rank[k] = hub_rank + 2
     # Each connection owns a clear horizontal shelf. Only the short sloping
     # stretches beside the object boxes fan in/out; no text is put on a bend.
     stacks, lanes = {}, {}
     for (a, b), messages in links.items():
         left, right = sorted((a, b), key=rank.get)
-        stacks[left, right] = label_stack(messages, left, captions)
-        # Give each view (two in UC-03) and each actor (two in UC-10) its own shelf.
-        lanes[left, right] = left if left in views or (left in actors and len(actors) > 1) else right
-    bounds = {k: [NODE_H/2, NODE_H/2] for k in rank}
+        stacks[left, right] = label_stack(messages, left, captions, actors)
+        if shared.get(right) == left:
+            # The control-to-shared-entity shelf is a slot in the control's stack.
+            lanes[left, right] = right + '>'
+            rank[right + '>'] = hub_rank + 2
+        else:
+            # Give each view (two in UC-03) and each actor (two in UC-10) its own shelf.
+            lanes[left, right] = left if left in views or (left in actors and len(actors) > 1) else right
+    bounds = {k: [12, 12] if k.endswith('>') else [NODE_H/2, NODE_H/2] for k in rank}
     for pair, lane in lanes.items():
         _, above, below = stacks[pair]
         bounds[lane] = [max(bounds[lane][0], above), max(bounds[lane][1], below)]
-    for k, leaf in parent.items():
-        bounds[leaf] = [max(bounds[leaf][0], bounds[k][0]), max(bounds[leaf][1], bounds[k][1])]
     def band(keys):
         centers, cursor = {}, 0
         for key in keys:
@@ -193,17 +211,30 @@ def communication_layout(uc, parts, links, captions):
             centers[key] = cursor + top
             cursor += top + bottom + 24
         return centers
+    # Stack each leaf's own objects beside it, the slot to a shared entity last.
+    owner = {**parent, **{k + '>': leaf for k, leaf in shared.items()}}
+    beside = {}
+    for leaf in leaves:
+        group = [k for k, o in owner.items() if o == leaf]
+        if not group:
+            continue
+        centers = band(group)
+        mid = (centers[group[0]] + centers[group[-1]]) / 2
+        beside.update({k: v - mid for k, v in centers.items()})
+        bounds[leaf] = [max(bounds[leaf][0], *(mid - v + bounds[k][0] for k, v in centers.items())),
+                        max(bounds[leaf][1], *(v - mid + bounds[k][1] for k, v in centers.items()))]
     y = {ctl: 0}
-    leaves = [k for k in rank if rank[k] == hub_rank + 1]
+    leaves = [k for k in leaves if k not in shared]
     # A note attached below a leaf needs an unobstructed route to the footer.
-    footer_owner = {'UC-03': 'sctl', 'UC-09': 'rt', 'UC-10': 'rt'}.get(uc)
+    footer_owner = {'UC-03': 'sctl', 'UC-09': 'rctl', 'UC-10': 'rt'}.get(uc)
     if footer_owner in leaves:
         leaves = [k for k in leaves if k != footer_owner] + [footer_owner]
+    leaves = [row for k in leaves for row in (k, *(s for s, leaf in shared.items() if leaf == k))]
     for keys in (actors, views, leaves):
         centers = band(keys)
         mid = (centers[keys[0]] + centers[keys[-1]]) / 2
         y.update({k: v - mid for k, v in centers.items()})
-    y.update({k: y[leaf] for k, leaf in parent.items()})
+    y.update({k: y[leaf] + beside[k] for k, leaf in owner.items()})
     dy = 110 - min(y[k] - bounds[k][0] for k in y)
     coords = {k: (32 + rank[k] * COLUMN, yy + dy) for k, yy in y.items()}
     bottom = max(coords[k][1] + bounds[k][1] for k in coords)
@@ -230,7 +261,7 @@ def notes(p, heading, lines, x, y, w):
 def communication(uc, title, parts, rows, span=None):
     guards, links = project(rows)
     captions, legend = guard_key(guards)
-    info = 'Follow the numbered arrows to their receivers. The guard key includes enclosing conditions.'
+    info = '▶ synchronous call, ▷ signal, ⇢ reply or «create». The guard key includes enclosing conditions.'
     if span:
         first, last = span
         links = {pair: selected for pair, exchanges in links.items()
@@ -240,12 +271,6 @@ def communication(uc, title, parts, rows, span=None):
         used = {i for group in links.values() for *_, stack in group for i in stack}
         legend = {captions[i - 1]: legend[captions[i - 1]] for i in sorted(used)}
         info = f'Messages {first}–{last}. ' + info
-    # The result control reads Scorecard directly, but only ScorecardControl may void it.
-    # Repeat the entity on that branch to avoid a same-column link through the two labels.
-    if ('sctl', 'sc') in links and any((hub, 'sc') in links for hub in ('co', 'ctl')):
-        parts = [*parts, ('sc.sctl', 'Scorecard', 'entity')]
-        links['sctl', 'sc.sctl'] = links.pop(('sctl', 'sc'))
-        info += ' Both Scorecard boxes refer to the same participant.'
     ctl, coords, bottom, lanes, stacks = communication_layout(uc, parts, links, captions)
     p = Page(title if span else uc + ' communication', max(x for x, _ in coords.values()) + NODE_W + 32, 1000)
     loops = [caption for caption in legend if caption.startswith('*')]
@@ -259,20 +284,23 @@ def communication(uc, title, parts, rows, span=None):
         x, y = coords[k]
         participant(p, k, name, role, x, y - NODE_H / 2, NODE_W, NODE_H)
     outgoing = Counter(left for left, _ in lanes)
-    incoming = Counter(right for _, right in lanes)
+    incoming = Counter(right for (_, right), lane in lanes.items() if not lane.endswith('>'))
     for (left, right), lane in lanes.items():
         lx, ly = coords[left]
         rx, ry = coords[right]
         sy = coords[lane][1]
-        start, end = (lx + NODE_W, ly), (rx, ry)
+        start = (lx + NODE_W, ly)
         shelf_l = (start[0] + (FAN if ly != sy or outgoing[left] > 1 else 0), sy)
-        shelf_r = (rx - (FAN if ry != sy or incoming[right] > 1 else 0), sy)
+        if lane.endswith('>'):  # a shared entity is entered from above
+            shelf_r, end, entry = (rx + NODE_W / 2, sy), (rx + NODE_W / 2, ry - NODE_H / 2), 'entryX=0.5;entryY=0;'
+        else:
+            shelf_r, end, entry = (rx - (FAN if ry != sy or incoming[right] > 1 else 0), sy), (rx, ry), 'entryX=0;entryY=0.5;'
         before, shelf, after = dist(start, shelf_l), dist(shelf_l, shelf_r), dist(shelf_r, end)
         position = 2 * (before + shelf / 2) / (before + shelf + after) - 1
         labels = [(num, value, position, -LABEL_W / 2, y, LABEL_W, h)
                   for num, value, y, h in stacks[left, right][0]]
         p.edge('', WIRE + 'edgeStyle=none;strokeColor=#69877d;exitX=1;exitY=0.5;exitPerimeter=0;'
-               'entryX=0;entryY=0.5;entryPerimeter=0;', source=left, target=right,
+               f'{entry}entryPerimeter=0;', source=left, target=right,
                points=([shelf_l] if before else []) + ([shelf_r] if after else []),
                kind='link', meta={'edge_labels': labels})
     y = bottom + 36

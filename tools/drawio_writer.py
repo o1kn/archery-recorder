@@ -120,12 +120,12 @@ class Drawing:
         guards = m.get('operands', ())
         positions = m.get('operand_y', [y+h*i/len(guards) for i in range(len(guards))])
         for i, (guard, gy) in enumerate(zip(guards, positions)):
-            inset = 55 if i == 0 else 8
+            inset = m['guard_x'] - x
             if i:
                 self.wire(f'{cid}.divider{i}', '', f'dashed=1;endArrow=none;strokeColor={ACCENT};',
                           sp=(x, gy), tp=(x+w, gy))
-            self.vertex(f'{cid}.guard{i}', '['+html(guard.strip('[]'))+']', TEXT+'fontStyle=2;fontSize=10;labelBackgroundColor=#ffffff;',
-                        x+inset, gy+1, w-inset-5, 18)
+            self.vertex(f'{cid}.guard{i}', '['+html(guard.strip('[]')).replace('\n','<br>')+']', TEXT+'fontStyle=2;fontSize=10;labelBackgroundColor=#ffffff;',
+                        x+inset, gy+1, w-inset-5, 18 + 13 * guard.count('\n'))
 
     def classifier(self, it, x, y, w, h, parent):
         """Native UML header plus an editable member compartment."""
@@ -182,6 +182,11 @@ class Drawing:
             style = BOX+TOP  # deployment location, not a UML namespace
         elif k in ('package','frame','boundary') and not value:
             value = ' '.join(filter(None,(tag(m.get('stereotype','')), html(m.get('name','')))))
+        elif k == 'object' and m.get('actor'):
+            # Keep the link anchors at the right edge of the participant slot.
+            self.vertex(cid, html(m['name']), ACTOR+'labelPosition=left;align=right;verticalLabelPosition=middle;verticalAlign=middle;spacingRight=8;',
+                        x+w-28, y, 28, h, parent)
+            return
         elif k == 'object' and not it['style']:
             name = m['name']
             value = tag(m.get('stereotype',''))+'<br><u>'+html(name if ':' in name or m.get('actor') else ': '+name)+'</u>'
@@ -214,7 +219,7 @@ class Drawing:
                 obj = self.items[loc]
                 execution = m.get('src_execution' if key=='exit' else 'dst_execution')
                 if execution:
-                    fraction = 1 if key=='exit' else 0
+                    fraction = m.get(key+'_fraction', 1 if key=='exit' else 0)
                     ax = 1 if other and other[0]>=xy[0] else 0
                     if key=='exit': src = execution
                     else: dst = execution
@@ -242,6 +247,8 @@ class Drawing:
             elif k in ('connector','communication_path','fk') and not value:
                 value = html(m.get('interface', m.get('name','')))
         e = self.wire(cid, value, style, src, dst, it['sp'], it['tp'], it['points'])
+        if k == 'message' and m.get('label_dx'):
+            point(e.find('mxGeometry'), (m['label_dx'], 0), 'offset')
         if k == 'link':
             # A relative vertex stays on its connector when participants move.
             for key, label, pos, dx, dy, w, h in m.get('edge_labels', ()):
@@ -294,10 +301,10 @@ def write_drawio(path, pages):
 def export_png(source, index, output):
     if not DRAWIO.is_file():
         raise FileNotFoundError(f'draw.io CLI not found: {DRAWIO}. Set DRAWIO_EXE.')
-    # draw.io clips very wide pages when exported at 2x; a 1x export keeps the whole sheet.
+    # Large canvases can be silently clipped in either dimension by draw.io.
     model = ET.parse(source).getroot().findall('diagram')[index].find('mxGraphModel')
-    page_width = float((model.get('pageWidth') if model is not None else None) or 0)
-    scale = 1 if page_width > 4000 else 2
+    width, height = (float(model.get(key, 0)) if model is not None else 0 for key in ('pageWidth', 'pageHeight'))
+    scale = 1 if max(width, height) > 4000 or width * height > 8_000_000 else 2
     # A distinct output path prevents accepting stale PNGs when Electron exits
     # successfully without rendering. Keep the last good preview on failure.
     with tempfile.TemporaryDirectory(dir=output.parent) as work:

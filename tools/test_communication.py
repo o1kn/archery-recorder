@@ -4,7 +4,7 @@ from html import unescape
 import re
 import unittest
 
-from build_communication import STATE, communication_pages, integrated, project
+from build_communication import STATE, communication_pages, integrated, mode, project
 from build_models import sm_scorecard
 from build_sequences import SEQ
 
@@ -17,11 +17,11 @@ def messages(uc):
         for _, label, *_ in edge['meta']['edge_labels']:
             header, body = label.split('</b>', 1)
             arrow, number = unescape(header.removeprefix('<b>')).split(' ', 1)
-            if arrow not in ('←', '→'):
+            if arrow not in ('▶', '◀', '▷', '◁', '⇢', '⇠'):
                 raise AssertionError(f'Unknown message direction: {header}')
             rest = unescape(body.replace('<br>', ' '))
             ends = tuple(edge[key].split('.')[0] for key in ('source', 'target'))
-            yield edge['id'], number, ends if arrow == '→' else ends[::-1], rest
+            yield edge['id'], number, ends if arrow in ('▶', '▷', '⇢') else ends[::-1], rest
 
 
 class CommunicationTests(unittest.TestCase):
@@ -30,7 +30,7 @@ class CommunicationTests(unittest.TestCase):
         self.assertEqual(len({row[0] for row in pair}), 1)
         self.assertCountEqual([row[1:] for row in pair], [
             ('1', ('a1', 'ui'), ': Add event request'),
-            ('2', ('ui', 'a1'), ': return Event form'),
+            ('2', ('ui', 'a1'), ': Event form'),
         ])
 
     def test_nested_guard_keeps_its_parent_in_the_legend_only(self):
@@ -87,16 +87,33 @@ class CommunicationTests(unittest.TestCase):
                     else:
                         self.assertRegex(label, r'^[a-z][a-zA-Z]*$')
 
+    def test_reply_labels_never_repeat_return(self):
+        rests = [rest for uc in SEQ for *_, rest in messages(uc)]
+        self.assertFalse([rest for rest in rests if 'return return' in rest])
+        actor_replies = [rest for _, _, (_, dst), rest in messages('UC-04') if dst == 'a2']
+        self.assertTrue(actor_replies)
+        self.assertFalse([rest for rest in actor_replies if ': return ' in rest])
+
+    def test_each_participant_appears_once_per_communication_view(self):
+        for uc in SEQ:
+            for page in communication_pages(uc, *SEQ[uc]):
+                with self.subTest(uc=uc, page=page.name):
+                    objects = [item for item in page.items if item['kind'] == 'object']
+                    names = [item['meta']['name'] for item in objects]
+                    self.assertEqual(len(names), len(set(names)))
+                    places = [(item['x'], item['y']) for item in objects]
+                    self.assertEqual(len(places), len(set(places)))
+
     def test_every_sequence_message_reaches_its_receiver(self):
-        for uc, (_, _, rows) in SEQ.items():
+        for uc, (_, parts, rows) in SEQ.items():
+            actors = {k for k, _, role in parts if role == 'actor'}
             with self.subTest(uc=uc):
                 expected = Counter()
                 for kind, *args in rows:
                     if kind in ('m', 'r', 'a', 'c'):
                         src, dst, msg = args
                         num, body = msg.split(': ', 1)
-                        prefix = {'m': '', 'r': 'return ', 'a': '«signal» ', 'c': '«create» '}[kind]
-                        expected[num, (src, dst), prefix + body] += 1
+                        expected[num, (src, dst), mode(kind, body, dst in actors) + body] += 1
                 actual = Counter((num, ends, re.sub(r'^(?: \*?\[.*\])?: ', '', rest))
                                  for _, num, ends, rest in messages(uc))
                 self.assertEqual(actual, expected)
@@ -111,13 +128,14 @@ class CommunicationTests(unittest.TestCase):
             ('UC-07', ('cmp', 'compare'), ('ui', 'Confirm winner')),
             ('UC-09', ('final', 'compile'), ('writer', 'write')),
             ('UC-09', ('mt', 'recheck'), ('rt', 'saveOfficialFinal')),
+            ('UC-09', ('rctl', 'publish'), ('rt', 'recheck')),
             ('UC-09', ('rt', 'recheck'), ('rt', 'setPublishedAt')),
         ):
             with self.subTest(uc=uc, before=before):
                 numbers = {(dst, rest.split(': ', 1)[1]): int(n) for _, n, (_, dst), rest in messages(uc)}
                 self.assertLess(numbers[before], numbers[after])
 
-    def test_integrated_page_carries_every_participant_and_message_key(self):
+    def test_integrated_page_carries_every_participant_and_message_name(self):
         pages = integrated()
         self.assertEqual(len(pages), 1)
         page = pages[0]
@@ -147,8 +165,20 @@ class CommunicationTests(unittest.TestCase):
                     expected_ids.add(f'UC{int(uc[3:])}.{number}')
         self.assertEqual(actual, expected)
         self.assertEqual(message_ids, expected_ids)
-        dictionary = '\n'.join(item['meta'].get('text', '') for item in page.items if item['kind'] == 'text')
-        self.assertTrue(expected_ids <= set(re.findall(r'UC\d+\.\d+', dictionary)))
+        # Links carry merged operation names; no keyed message index remains on the sheet.
+        texts = '\n'.join(item['meta'].get('text', '') for item in page.items if item['kind'] == 'text')
+        self.assertNotRegex(texts, r'UC\d+\.\d+')
+        labels = {tuple(sorted((edge['source'][2:], edge['target'][2:]))):
+                  ' '.join(unescape(label.replace('<br>', ' ')) for _, label, *_ in edge['meta']['edge_labels'])
+                  for edge in edges}
+        for uc, (_, parts, rows) in SEQ.items():
+            local = {key: name for key, name, _ in parts}
+            for kind, *args in rows:
+                if kind in ('m', 'a', 'c'):
+                    src, dst, message = args
+                    with self.subTest(uc=uc, message=message):
+                        self.assertIn(message.split(': ', 1)[1], labels[tuple(sorted((local[src], local[dst])))])
+                        self.assertNotRegex(labels[tuple(sorted((local[src], local[dst])))], r'UC\d')
         boundaries = {item['meta']['name'] for item in page.items if item['kind'] == 'package'}
         self.assertTrue({'ARSService', 'ResultsManagerClient', 'ScorerClient', 'JudgeClient',
                          'ViewerClient', 'Domain records', 'File exchange'} <= boundaries)
